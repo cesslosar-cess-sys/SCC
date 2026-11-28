@@ -1127,23 +1127,26 @@
             <!-- Chips de Unidades Populares / Acceso Rápido (1 Clic) -->
             <div class="flex items-center gap-2 flex-wrap pt-2 border-t border-[#3A3D42]/80 text-xs">
                 <span class="text-slate-500 text-[11px] font-bold uppercase">Acceso Rápido:</span>
+                <button onclick="seleccionarUnidadHistorial('77')" class="bg-[#141518] hover:bg-[#282A2E] text-[#DFB743] border border-[#C59B27]/60 px-2.5 py-1 rounded-lg font-mono font-bold transition">
+                    Unidad 77 (14 Refacciones)
+                </button>
+                <button onclick="seleccionarUnidadHistorial('63')" class="bg-[#141518] hover:bg-[#282A2E] text-slate-200 border border-[#3A3D42] px-2.5 py-1 rounded-lg font-mono font-bold transition">
+                    Unidad 63 ($65,388 MXN)
+                </button>
+                <button onclick="seleccionarUnidadHistorial('30')" class="bg-[#141518] hover:bg-[#282A2E] text-slate-200 border border-[#3A3D42] px-2.5 py-1 rounded-lg font-mono font-bold transition">
+                    Unidad 30 ($27,467 MXN)
+                </button>
+                <button onclick="seleccionarUnidadHistorial('48')" class="bg-[#141518] hover:bg-[#282A2E] text-slate-200 border border-[#3A3D42] px-2.5 py-1 rounded-lg font-mono font-bold transition">
+                    Unidad 48 ($25,127 MXN)
+                </button>
                 <button onclick="seleccionarUnidadHistorial('96')" class="bg-[#141518] hover:bg-[#282A2E] text-slate-200 border border-[#3A3D42] px-2.5 py-1 rounded-lg font-mono font-bold transition">
                     Unidad 96 (Querétaro)
                 </button>
                 <button onclick="seleccionarUnidadHistorial('91')" class="bg-[#141518] hover:bg-[#282A2E] text-slate-200 border border-[#3A3D42] px-2.5 py-1 rounded-lg font-mono font-bold transition">
                     Unidad 91 ($60,984 MXN)
                 </button>
-                <button onclick="seleccionarUnidadHistorial('97')" class="bg-[#141518] hover:bg-[#282A2E] text-slate-200 border border-[#3A3D42] px-2.5 py-1 rounded-lg font-mono font-bold transition">
-                    Unidad 97 (Motor Montado)
-                </button>
-                <button onclick="seleccionarUnidadHistorial('11')" class="bg-[#141518] hover:bg-[#282A2E] text-slate-200 border border-[#3A3D42] px-2.5 py-1 rounded-lg font-mono font-bold transition">
-                    Unidad 11 (Sitrak)
-                </button>
                 <button onclick="seleccionarUnidadHistorial('45')" class="bg-[#141518] hover:bg-[#282A2E] text-slate-200 border border-[#3A3D42] px-2.5 py-1 rounded-lg font-mono font-bold transition">
                     Unidad 45 (Lista)
-                </button>
-                <button onclick="seleccionarUnidadHistorial('59')" class="bg-[#141518] hover:bg-[#282A2E] text-slate-200 border border-[#3A3D42] px-2.5 py-1 rounded-lg font-mono font-bold transition">
-                    Unidad 59 (Lista)
                 </button>
             </div>
         </div>
@@ -4990,16 +4993,31 @@
             }
         }
 
-        function actualizarSelectoresUnidades() {
+        async function actualizarSelectoresUnidades() {
             const selHist = document.getElementById('select-unidades-historial');
-            if (selHist) {
-                const ids = baseDatos.map(u => u.id).sort((a,b) => String(a).localeCompare(String(b), undefined, {numeric: true}));
-                selHist.innerHTML = '<option value="">Seleccionar Unidad...</option>' + 
-                    ids.map(id => {
-                        const u = baseDatos.find(x => String(x.id) === String(id));
-                        return `<option value="${id}">Unidad ${id} (${u ? u.sucursal : 'Patio'})</option>`;
-                    }).join('');
-            }
+            if (!selHist) return;
+
+            try {
+                const res = await fetch('/api/flota/unidades');
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.unidades && data.unidades.length > 0) {
+                        selHist.innerHTML = '<option value="">Seleccionar Unidad de Flota (' + data.unidades.length + ' disponibles)...</option>' + 
+                            data.unidades.map(u => {
+                                const estadoTxt = u.en_taller ? (u.estado === 'listo' ? 'Lista' : (u.estado === 'mayor' ? 'Mayor' : 'En Taller')) : 'Liberada / Flota';
+                                return `<option value="${u.id}">Unidad ${u.id} - ${u.sucursal} [${estadoTxt}]</option>`;
+                            }).join('');
+                        return;
+                    }
+                }
+            } catch(e) {}
+
+            const ids = baseDatos.map(u => u.id).sort((a,b) => String(a).localeCompare(String(b), undefined, {numeric: true}));
+            selHist.innerHTML = '<option value="">Seleccionar Unidad...</option>' + 
+                ids.map(id => {
+                    const u = baseDatos.find(x => String(x.id) === String(id));
+                    return `<option value="${id}">Unidad ${id} (${u ? u.sucursal : 'Patio'})</option>`;
+                }).join('');
         }
 
         // --- FORMATO UNIVERSAL DE PESOS MEXICANOS ($ MXN - SIEMPRE 2 DECIMALES) ---
@@ -6349,234 +6367,594 @@
             };
         }
 
+        // --- VARIABLES GLOBALES DE NAVEGACIÓN EN HISTORIAL POR UNIDAD ---
+        window.historialUnidadData = null;
+        window.subtabHistorialActiva = 'timeline';
+        window.filtroTimelineActivo = 'todos';
+
         function buscarHistorialUnidadManual() {
-            const id = document.getElementById('input-buscar-historial-id').value.trim();
-            if (id) seleccionarUnidadHistorial(id);
+            let id = document.getElementById('input-buscar-historial-id').value.trim();
+            if (id) {
+                // Si el usuario escribe prefijos como "CTS77" o "CTS-77", limpiarlo
+                const matchNum = id.match(/\d+/);
+                if (matchNum && id.toUpperCase().includes('CTS')) {
+                    id = matchNum[0];
+                }
+                seleccionarUnidadHistorial(id);
+            }
         }
 
         async function seleccionarUnidadHistorial(unitId) {
             if (!unitId) return;
             document.getElementById('input-buscar-historial-id').value = unitId;
-            document.getElementById('select-unidades-historial').value = unitId;
+            const sel = document.getElementById('select-unidades-historial');
+            if (sel) sel.value = unitId;
 
             const cont = document.getElementById('contenedor-historial-unidad');
-            cont.innerHTML = '<div class="p-8 text-center text-slate-500 font-mono text-xs"><i class="fa-solid fa-spinner fa-spin mr-2 text-[#C59B27]"></i> Cargando historial clínico día por día de la Unidad ' + unitId + '...</div>';
+            cont.innerHTML = `<div class="p-10 text-center text-slate-400 font-mono text-xs bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl shadow-xl">
+                <i class="fa-solid fa-spinner fa-spin mr-2 text-[#C59B27] text-base"></i> Cargando expediente e historial completo de la <b>Unidad ${unitId}</b>...
+            </div>`;
 
             try {
                 const res = await fetch(`/api/unidad/${unitId}/historial-diario`);
                 if (res.ok) {
                     const json = await res.json();
+                    window.historialUnidadData = json;
                     renderizarHistorialDiaPorDia(json);
                 } else {
                     renderizarHistorialLocalFallback(unitId);
                 }
             } catch (err) {
+                console.warn('Fallback local para historial de unidad:', err);
                 renderizarHistorialLocalFallback(unitId);
             }
         }
 
+        function cambiarSubtabHistorial(subtab) {
+            window.subtabHistorialActiva = subtab;
+            if (window.historialUnidadData) {
+                renderizarHistorialDiaPorDia(window.historialUnidadData);
+            }
+        }
+
+        function filtrarTimelineHistorial(tipo) {
+            window.filtroTimelineActivo = tipo;
+            if (window.historialUnidadData) {
+                renderizarHistorialDiaPorDia(window.historialUnidadData);
+            }
+        }
+
         function renderizarHistorialDiaPorDia(data) {
+            window.historialUnidadData = data;
             const cont = document.getElementById('contenedor-historial-unidad');
-            const u = data.unidad;
+            const u = data.unidad || {};
             const resumen = data.resumen || {};
             const dias = data.dias || [];
+            const refacciones = data.refacciones_desglosadas || u.piezas || [];
+            const antecedentes = data.antecedentes_intervenciones || [];
+
+            const subtab = window.subtabHistorialActiva || 'timeline';
+            const filtroTimeline = window.filtroTimelineActivo || 'todos';
 
             const estilosEstado = {
                 mayor: 'bg-red-950 text-red-300 border border-red-800',
                 proceso: 'bg-[#2D2612] text-[#DFB743] border border-[#C59B27]/70',
-                listo: 'bg-emerald-950 text-emerald-300 border border-emerald-800'
+                listo: 'bg-emerald-950 text-emerald-300 border border-emerald-800',
+                archivada: 'bg-blue-950 text-blue-300 border border-blue-800',
+                operativa: 'bg-emerald-950 text-emerald-300 border border-emerald-800'
             };
-            const nombresEstado = { mayor: 'Reparación Mayor ($$)', proceso: 'En Proceso', listo: 'Lista para Entrega' };
+            const nombresEstado = {
+                mayor: 'Reparación Mayor ($$)',
+                proceso: 'En Proceso (Taller)',
+                listo: 'Lista para Entrega',
+                archivada: 'Liberada a Viaje / Operativa',
+                operativa: 'En Operación / Flota'
+            };
 
-            let reincidenciaHtml = '';
-            const reinc = detectarReincidenciaUnidad(u);
-            if (reinc.esReincidente) {
-                reincidenciaHtml = `
-                    <div class="bg-amber-950/60 border border-amber-600/70 p-3 rounded-xl flex items-start gap-3 mt-2 text-xs">
-                        <i class="fa-solid fa-triangle-exclamation text-amber-400 text-lg mt-0.5"></i>
+            const estadoLabel = u.archivada ? (nombresEstado.archivada) : (nombresEstado[u.estado] || u.estado);
+            const estadoStyle = u.archivada ? estilosEstado.archivada : (estilosEstado[u.estado] || 'bg-[#282A2E] text-slate-200');
+
+            const costoSinIva = Number(resumen.costo_sin_iva || u.costo_refacciones_sin_iva || u.costo || 0);
+            const costoConIva = Number(resumen.costo_con_iva || u.costo_refacciones_con_iva || (costoSinIva * 1.16));
+
+            let html = `
+                <!-- FICHA SUPERIOR EJECUTIVA DE LA UNIDAD -->
+                <div class="bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl p-4 sm:p-6 shadow-xl flex flex-col gap-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-[#3A3D42]">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <span class="text-3xl font-black text-white tracking-wide">Unidad ${u.id}</span>
+                            <span class="text-xs font-bold px-3 py-1 rounded-full ${estadoStyle}">
+                                <i class="fa-solid fa-circle-dot mr-1"></i> ${estadoLabel}
+                            </span>
+                            <span class="text-xs bg-[#141518] border border-[#3A3D42] text-slate-300 px-3 py-1 rounded-lg">
+                                <i class="fa-solid fa-location-dot text-[#C59B27] mr-1"></i> ${u.sucursal || 'Apodaca'}
+                            </span>
+                            ${u.folio_almacen ? `<span class="text-xs bg-purple-950/80 border border-purple-700/80 text-purple-200 px-3 py-1 rounded-lg font-mono font-bold">
+                                <i class="fa-solid fa-file-lines mr-1 text-purple-300"></i> O.T. / Folio #${u.folio_almacen}
+                            </span>` : ''}
+                        </div>
+
+                        <!-- Botones de Acción Rápida -->
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <button onclick="cambiarSubtabHistorial('nuevo_avance')" class="btn-cess-gold px-3.5 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition">
+                                <i class="fa-solid fa-plus-circle"></i> Registrar Avance
+                            </button>
+                            <button onclick="abrirModalDictadoPara('${u.id}')" class="bg-[#282A2E] hover:bg-[#3A3D42] text-slate-200 border border-[#3A3D42] px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition">
+                                <i class="fa-solid fa-microphone text-[#C59B27]"></i> Dictar
+                            </button>
+                            <button onclick="copiarHistorialUnidadWA('${u.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition" title="Copiar resumen para WhatsApp">
+                                <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Diagnóstico / Motivo de Ingreso o Último Reporte -->
+                    <div class="bg-[#141518] p-3.5 rounded-xl border border-[#3A3D42] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
-                            <p class="font-bold text-amber-300">Alerta de Falla Reincidente: ${reinc.sistema}</p>
-                            <p class="text-amber-200/90 text-[11px] mt-0.5">Esta unidad registra ${reinc.conteo} eventos previos en "${reinc.palabra}". Auditoría recomendada.</p>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Diagnóstico / Trabajo Realizado:</span>
+                            <p class="text-slate-100 font-bold text-sm">${u.reporte || u.defecto || 'Mantenimiento General'}</p>
+                        </div>
+                        ${u.fecha_salida ? `
+                            <div class="text-right text-xs bg-emerald-950/50 border border-emerald-800/60 px-3 py-1.5 rounded-lg">
+                                <span class="text-[10px] text-emerald-400 uppercase font-bold block">Liberada de Taller:</span>
+                                <span class="font-mono text-emerald-200 font-bold">${u.fecha_salida} ${u.hora_salida || ''}</span>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- 4 TARJETAS DE MÉTRICAS CLAVE (FINANZAS Y OPERACIÓN) -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 font-mono text-xs">
+                        <div class="bg-[#141518] p-3 rounded-xl border border-[#3A3D42] flex flex-col justify-between">
+                            <span class="text-slate-400 text-[11px] font-bold uppercase">Inversión Refacciones:</span>
+                            <div class="mt-1">
+                                <span class="text-sm sm:text-base font-black text-amber-400 block">$${costoSinIva.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} MXN</span>
+                                <span class="text-[10px] text-emerald-400 font-bold block mt-0.5">+16% IVA: $${costoConIva.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-[#141518] p-3 rounded-xl border border-[#3A3D42] flex flex-col justify-between">
+                            <span class="text-slate-400 text-[11px] font-bold uppercase">Refacciones Instaladas:</span>
+                            <div class="mt-1">
+                                <span class="text-sm sm:text-base font-black text-emerald-300 block">${resumen.total_refacciones || refacciones.length} piezas</span>
+                                <span class="text-[10px] text-slate-400 block mt-0.5">En ${(resumen.folios || []).length || 1} orden(es) de taller</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-[#141518] p-3 rounded-xl border border-[#3A3D42] flex flex-col justify-between">
+                            <span class="text-slate-400 text-[11px] font-bold uppercase">Intervenciones Taller:</span>
+                            <div class="mt-1">
+                                <span class="text-sm sm:text-base font-black text-blue-400 block">${resumen.total_intervenciones || 1} ingreso(s)</span>
+                                <span class="text-[10px] text-slate-400 block mt-0.5">Estatus: ${estadoLabel}</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-[#141518] p-3 rounded-xl border border-[#3A3D42] flex flex-col justify-between">
+                            <span class="text-slate-400 text-[11px] font-bold uppercase">Avances & Trazabilidad:</span>
+                            <div class="mt-1">
+                                <span class="text-sm sm:text-base font-black text-[#C59B27] block">${resumen.total_avances || (u.avances||[]).length} avances</span>
+                                <span class="text-[10px] text-slate-400 block mt-0.5">${resumen.dias_con_actividad || dias.length} días con registro</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BARRA DE NAVEGACIÓN DE SUB-PESTAÑAS -->
+                <div class="flex items-center gap-2 border-b border-[#3A3D42] pb-1 overflow-x-auto">
+                    <button onclick="cambiarSubtabHistorial('timeline')" class="px-4 py-2 font-bold text-xs rounded-xl flex items-center gap-2 transition ${subtab === 'timeline' ? 'bg-[#C59B27] text-black shadow-lg' : 'bg-[#1E1E1E] text-slate-300 hover:text-white border border-[#3A3D42]'}">
+                        <i class="fa-solid fa-timeline"></i> Línea de Tiempo (${resumen.total_eventos || 0})
+                    </button>
+                    <button onclick="cambiarSubtabHistorial('refacciones')" class="px-4 py-2 font-bold text-xs rounded-xl flex items-center gap-2 transition ${subtab === 'refacciones' ? 'bg-[#C59B27] text-black shadow-lg' : 'bg-[#1E1E1E] text-slate-300 hover:text-white border border-[#3A3D42]'}">
+                        <i class="fa-solid fa-boxes-stacked"></i> Refacciones & Costos (${refacciones.length})
+                    </button>
+                    <button onclick="cambiarSubtabHistorial('antecedentes')" class="px-4 py-2 font-bold text-xs rounded-xl flex items-center gap-2 transition ${subtab === 'antecedentes' ? 'bg-[#C59B27] text-black shadow-lg' : 'bg-[#1E1E1E] text-slate-300 hover:text-white border border-[#3A3D42]'}">
+                        <i class="fa-solid fa-file-invoice"></i> Antecedentes & Folios (${(resumen.folios || []).length || 1})
+                    </button>
+                    <button onclick="cambiarSubtabHistorial('nuevo_avance')" class="px-4 py-2 font-bold text-xs rounded-xl flex items-center gap-2 transition ${subtab === 'nuevo_avance' ? 'bg-[#C59B27] text-black shadow-lg' : 'bg-[#1E1E1E] text-slate-300 hover:text-white border border-[#3A3D42]'}">
+                        <i class="fa-solid fa-comment-medical"></i> + Nuevo Avance
+                    </button>
+                </div>
+            `;
+
+            // CONTENIDO DE SUB-PESTAÑA 1: LÍNEA DE TIEMPO
+            if (subtab === 'timeline') {
+                html += `
+                    <!-- Filtros Rápidos de la Línea de Tiempo -->
+                    <div class="flex items-center justify-between flex-wrap gap-2 pt-1">
+                        <div class="flex items-center gap-1.5 flex-wrap text-xs">
+                            <span class="text-slate-500 font-bold uppercase text-[10px] mr-1">Filtrar por:</span>
+                            <button onclick="filtrarTimelineHistorial('todos')" class="px-3 py-1 rounded-lg font-bold text-[11px] transition ${filtroTimeline === 'todos' ? 'bg-[#C59B27] text-black' : 'bg-[#141518] text-slate-400 border border-[#3A3D42] hover:text-white'}">
+                                Todos (${resumen.total_eventos || 0})
+                            </button>
+                            <button onclick="filtrarTimelineHistorial('refaccion')" class="px-3 py-1 rounded-lg font-bold text-[11px] transition ${filtroTimeline === 'refaccion' ? 'bg-emerald-600 text-white' : 'bg-[#141518] text-slate-400 border border-[#3A3D42] hover:text-emerald-300'}">
+                                <i class="fa-solid fa-box-open mr-1"></i> Refacciones (${resumen.total_refacciones || refacciones.length})
+                            </button>
+                            <button onclick="filtrarTimelineHistorial('avance')" class="px-3 py-1 rounded-lg font-bold text-[11px] transition ${filtroTimeline === 'avance' ? 'bg-amber-600 text-white' : 'bg-[#141518] text-slate-400 border border-[#3A3D42] hover:text-amber-300'}">
+                                <i class="fa-solid fa-comment-dots mr-1"></i> Avances & Notas (${resumen.total_avances || (u.avances||[]).length})
+                            </button>
+                            <button onclick="filtrarTimelineHistorial('orden')" class="px-3 py-1 rounded-lg font-bold text-[11px] transition ${filtroTimeline === 'orden' ? 'bg-blue-600 text-white' : 'bg-[#141518] text-slate-400 border border-[#3A3D42] hover:text-blue-300'}">
+                                <i class="fa-solid fa-wrench mr-1"></i> Órdenes / Estados
+                            </button>
+                        </div>
+                        <span class="text-[11px] text-slate-500 font-mono">${dias.length} día(s) con actividad</span>
+                    </div>
+
+                    <div class="flex flex-col gap-4 mt-2">
+                `;
+
+                if (dias.length === 0) {
+                    html += `<div class="p-8 text-center text-slate-500 italic bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl text-xs">
+                        Sin eventos registrados para la Unidad ${u.id}.
+                    </div>`;
+                } else {
+                    let totalEventosMostrados = 0;
+
+                    dias.forEach(dia => {
+                        // Filtrar eventos de este día según el filtro activo
+                        const eventosFiltrados = (dia.eventos || []).filter(ev => {
+                            if (filtroTimeline === 'todos') return true;
+                            if (filtroTimeline === 'refaccion') return ev.tipo === 'refaccion';
+                            if (filtroTimeline === 'avance') return ev.tipo === 'avance' || ev.tipo === 'nota';
+                            if (filtroTimeline === 'orden') return ev.tipo === 'ingreso' || ev.tipo === 'salida' || ev.tipo === 'cambio_estatus' || ev.tipo === 'vinculacion_almacen';
+                            return true;
+                        });
+
+                        if (eventosFiltrados.length === 0) return;
+                        totalEventosMostrados += eventosFiltrados.length;
+
+                        html += `
+                            <div class="bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl p-4 shadow-lg flex flex-col gap-3">
+                                <!-- Cabecera del Día -->
+                                <div class="flex items-center justify-between pb-2 border-b border-[#3A3D42]">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-[#C59B27] shadow"></span>
+                                        <span class="font-black text-white text-sm tracking-wide">${dia.fechaTitulo || dia.fechaTexto}</span>
+                                        <span class="text-[10px] bg-[#141518] border border-[#3A3D42] text-slate-400 px-2 py-0.5 rounded font-mono">${dia.fechaISO}</span>
+                                    </div>
+                                    <span class="text-[11px] text-slate-400 font-mono font-bold">${eventosFiltrados.length} evento(s)</span>
+                                </div>
+
+                                <!-- Lista de Eventos -->
+                                <div class="flex flex-col gap-2.5 pl-3 border-l-2 border-[#C59B27]/40 ml-2">
+                        `;
+
+                        eventosFiltrados.forEach(ev => {
+                            if (ev.tipo === 'refaccion') {
+                                html += `
+                                    <div class="bg-[#141518] p-3.5 rounded-xl border border-emerald-900/50 hover:border-emerald-700/80 transition text-xs flex flex-col gap-1.5">
+                                        <div class="flex justify-between items-start gap-2">
+                                            <div class="flex items-center gap-2 flex-wrap">
+                                                <span class="bg-emerald-950 text-emerald-300 border border-emerald-700 px-2 py-0.5 rounded font-bold text-[10px] uppercase flex items-center gap-1">
+                                                    <i class="fa-solid fa-box-open"></i> Refacción Instalada
+                                                </span>
+                                                <span class="font-bold text-white text-sm">${ev.titulo || ev.evento}</span>
+                                            </div>
+                                            <div class="text-right font-mono">
+                                                <span class="font-black text-emerald-400 text-sm block">$${(ev.costo_sin_iva || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} MXN</span>
+                                                <span class="text-[10px] text-slate-400 font-bold block">+16% IVA: $${(ev.costo_con_iva || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-3 text-[11px] text-slate-400 font-mono flex-wrap pt-1 border-t border-[#3A3D42]/60">
+                                            <span><b class="text-slate-300">Folio:</b> #${ev.folio || 'S/F'}</span>
+                                            <span><b class="text-slate-300">N/P:</b> ${ev.numero_parte || 'S/N'}</span>
+                                            <span><b class="text-slate-300">Marca:</b> ${ev.marca || 'GENÉRICA'}</span>
+                                            <span><b class="text-slate-300">Recibió:</b> ${ev.autor || 'Taller'}</span>
+                                            <span class="text-[#C59B27] ml-auto">${ev.hora || ''}</span>
+                                        </div>
+                                    </div>
+                                `;
+                            } else if (ev.tipo === 'avance') {
+                                let fotoHtml = '';
+                                if (ev.foto) {
+                                    fotoHtml = `
+                                        <div class="mt-2 rounded-xl overflow-hidden border border-[#3A3D42] bg-black max-w-md">
+                                            <img src="${ev.foto}" class="w-full max-h-64 object-contain cursor-zoom-in" onclick="verFotoCompleta('${ev.foto}')" alt="Evidencia">
+                                        </div>
+                                    `;
+                                }
+
+                                html += `
+                                    <div class="bg-[#141518] p-3.5 rounded-xl border border-amber-900/40 hover:border-amber-700/70 transition text-xs flex flex-col gap-1.5">
+                                        <div class="flex justify-between items-center">
+                                            <div class="flex items-center gap-2">
+                                                <span class="bg-amber-950 text-amber-300 border border-amber-700 px-2 py-0.5 rounded font-bold text-[10px] uppercase flex items-center gap-1">
+                                                    <i class="fa-solid fa-comment-dots"></i> Avance Técnico
+                                                </span>
+                                                <span class="font-bold text-white">${ev.titulo || 'Avance Técnico'}</span>
+                                            </div>
+                                            <span class="text-[10px] text-slate-400 font-mono">${ev.hora || ''}</span>
+                                        </div>
+                                        <p class="text-slate-200 leading-relaxed font-medium mt-0.5 text-xs bg-[#1A1C20] p-2.5 rounded-lg border border-[#3A3D42]/60">${ev.evento}</p>
+                                        <div class="flex justify-between items-center text-[10px] text-slate-400 font-mono pt-1">
+                                            <span>Registrado por: <b class="text-slate-300">${ev.autor}</b></span>
+                                            ${ev.porcentaje ? `<span class="text-amber-400 font-bold">${ev.porcentaje}% Completado</span>` : ''}
+                                        </div>
+                                        ${fotoHtml}
+                                    </div>
+                                `;
+                            } else {
+                                // Eventos de estatus, orden, ingreso, salida
+                                const esSalida = ev.tipo === 'salida';
+                                const esIngreso = ev.tipo === 'ingreso';
+                                const badgeColor = esSalida ? 'bg-purple-950 text-purple-300 border-purple-700' : (esIngreso ? 'bg-blue-950 text-blue-300 border-blue-700' : 'bg-[#1E1E1E] text-slate-300 border-[#3A3D42]');
+
+                                html += `
+                                    <div class="bg-[#141518] p-3 rounded-xl border border-[#3A3D42] text-xs flex flex-col gap-1">
+                                        <div class="flex justify-between items-center">
+                                            <div class="flex items-center gap-2">
+                                                <span class="${badgeColor} border px-2 py-0.5 rounded font-bold text-[10px] uppercase">
+                                                    ${ev.titulo || 'Orden de Taller'}
+                                                </span>
+                                            </div>
+                                            <span class="text-[10px] text-slate-400 font-mono">${ev.autor || 'Control Flota'}</span>
+                                        </div>
+                                        <p class="text-slate-200 leading-relaxed font-medium mt-1">${ev.evento}</p>
+                                    </div>
+                                `;
+                            }
+                        });
+
+                        html += `
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    if (totalEventosMostrados === 0) {
+                        html += `<div class="p-8 text-center text-slate-500 italic bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl text-xs">
+                            No hay eventos con el filtro seleccionado.
+                        </div>`;
+                    }
+                }
+
+                html += `</div>`;
+            }
+
+            // CONTENIDO DE SUB-PESTAÑA 2: DESGLOSE DE REFACCIONES & COSTOS (TABLA)
+            else if (subtab === 'refacciones') {
+                html += `
+                    <div class="bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col gap-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-[#3A3D42]">
+                            <div>
+                                <h3 class="text-sm font-black text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-boxes-stacked text-[#C59B27]"></i> Catálogo de Refacciones Instaladas (${refacciones.length} piezas)
+                                </h3>
+                                <p class="text-xs text-slate-400">Desglose oficial de partes suministradas por Almacén CESS para la Unidad ${u.id}.</p>
+                            </div>
+                            <div class="text-right font-mono">
+                                <span class="text-xs text-slate-400 block">Total con IVA (16%):</span>
+                                <span class="text-base font-black text-emerald-400">$${costoConIva.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} MXN</span>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs font-mono">
+                                <thead>
+                                    <tr class="bg-[#141518] text-slate-400 border-b border-[#3A3D42] text-[11px] uppercase">
+                                        <th class="p-2.5">Fecha</th>
+                                        <th class="p-2.5">Folio / O.T.</th>
+                                        <th class="p-2.5 text-center">Cant.</th>
+                                        <th class="p-2.5">Artículo / Descripción</th>
+                                        <th class="p-2.5">Marca</th>
+                                        <th class="p-2.5">Recibió / Solicitante</th>
+                                        <th class="p-2.5 text-right">P. Unitario</th>
+                                        <th class="p-2.5 text-right">Subtotal s/IVA</th>
+                                        <th class="p-2.5 text-right text-emerald-400">Total c/IVA 16%</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-[#3A3D42]/60">
+                `;
+
+                if (refacciones.length === 0) {
+                    html += `<tr><td colspan="9" class="p-8 text-center text-slate-500 italic">No se registran refacciones despachadas para esta unidad.</td></tr>`;
+                } else {
+                    refacciones.forEach(r => {
+                        const pu = Number(r.precio_unitario) || 0;
+                        const sIva = Number(r.costo_total_sin_iva || r.costo_total || (pu * Number(r.cantidad || 1)));
+                        const cIva = Number(r.costo_total_con_iva || (sIva * 1.16));
+
+                        html += `
+                            <tr class="hover:bg-[#141518] transition">
+                                <td class="p-2.5 text-slate-300">${r.fecha || '-'}</td>
+                                <td class="p-2.5 text-[#DFB743] font-bold">#${r.folio || r.folio_almacen || 'S/F'}</td>
+                                <td class="p-2.5 text-center font-bold text-white">${r.cantidad || 1}</td>
+                                <td class="p-2.5 font-sans">
+                                    <span class="font-bold text-slate-100 block">${r.descripcion}</span>
+                                    <span class="text-[10px] text-slate-500 font-mono">N/P: ${r.numero_parte || 'S/N'}</span>
+                                </td>
+                                <td class="p-2.5 text-slate-400">${r.marca || 'GENÉRICA'}</td>
+                                <td class="p-2.5 text-slate-300 font-sans text-[11px]">${r.solicitante || 'Mecánico'}</td>
+                                <td class="p-2.5 text-right text-slate-400">$${pu.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                                <td class="p-2.5 text-right font-bold text-slate-200">$${sIva.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                                <td class="p-2.5 text-right font-black text-emerald-400">$${cIva.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                            </tr>
+                        `;
+                    });
+
+                    // Fila de Totales
+                    html += `
+                        <tr class="bg-[#141518] font-bold border-t-2 border-[#C59B27]/80 text-sm">
+                            <td colspan="2" class="p-3 text-white uppercase tracking-wider">TOTALES ACUMULADOS:</td>
+                            <td class="p-3 text-center text-white font-black">${refacciones.reduce((acc, r) => acc + (Number(r.cantidad) || 1), 0)} PZ</td>
+                            <td colspan="4" class="p-3 text-slate-400 text-xs font-sans">Suma total de refacciones aplicadas a la Unidad ${u.id}</td>
+                            <td class="p-3 text-right text-amber-400 font-black">$${costoSinIva.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                            <td class="p-3 text-right text-emerald-400 font-black">$${costoConIva.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        </tr>
+                    `;
+                }
+
+                html += `
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 `;
             }
 
-            let html = `
-                <!-- Ficha Superior de la Unidad -->
-                <div class="bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col gap-3">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="flex items-center gap-3">
-                            <span class="text-3xl font-black text-white">Unidad ${u.id}</span>
-                            <span class="text-xs font-bold px-3 py-1 rounded-full ${estilosEstado[u.estado] || 'bg-[#282A2E]'}">
-                                ${nombresEstado[u.estado] || u.estado}
-                            </span>
-                            <span class="text-xs bg-[#141518] border border-[#3A3D42] text-slate-300 px-2.5 py-1 rounded-lg">
-                                <i class="fa-solid fa-location-dot text-[#C59B27] mr-1"></i> ${u.sucursal}
-                            </span>
+            // CONTENIDO DE SUB-PESTAÑA 3: ANTECEDENTES & ÓRDENES DE TALLER
+            else if (subtab === 'antecedentes') {
+                html += `
+                    <div class="bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col gap-4">
+                        <div class="pb-2 border-b border-[#3A3D42]">
+                            <h3 class="text-sm font-black text-white flex items-center gap-2">
+                                <i class="fa-solid fa-file-invoice text-[#C59B27]"></i> Antecedentes e Intervenciones de Taller
+                            </h3>
+                            <p class="text-xs text-slate-400">Registro histórico de ingresos, órdenes de trabajo y cierres de la Unidad ${u.id}.</p>
                         </div>
 
-                        <!-- Botones de Acción Rápida -->
-                        <div class="flex items-center gap-2">
-                            <button onclick="abrirEdicionRapida(null, '${u.id}')" class="bg-[#282A2E] hover:bg-[#3A3D42] text-white border border-[#3A3D42] px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition">
-                                <i class="fa-solid fa-pen-to-square text-[#C59B27]"></i> Editar
-                            </button>
-                            <button onclick="abrirModalDictadoPara('${u.id}')" class="btn-cess-gold px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition">
-                                <i class="fa-solid fa-microphone"></i> Dictar Avance
-                            </button>
-                            <button onclick="copiarHistorialUnidadWA('${u.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition" title="Copiar resumen clínico">
-                                <i class="fa-brands fa-whatsapp"></i> WhatsApp
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="bg-[#141518] p-3 rounded-xl border border-[#3A3D42] text-xs">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Diagnóstico / Trabajo Actual:</span>
-                        <p class="text-slate-100 font-medium">${u.reporte || u.defecto}</p>
-                    </div>
-
-                    <!-- Métricas de Trazabilidad -->
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 font-mono text-xs">
-                        <div class="bg-[#141518] p-2.5 rounded-xl border border-[#3A3D42]">
-                            <span class="text-slate-500 block text-[10px]">Inversión Refacciones:</span>
-                            <span class="font-bold text-red-400 text-sm">${formatearMoneda(u.costo || 0)}</span>
-                        </div>
-                        <div class="bg-[#141518] p-2.5 rounded-xl border border-[#3A3D42]">
-                            <span class="text-slate-500 block text-[10px]">Días con Actividad:</span>
-                            <span class="font-bold text-[#C59B27] text-sm">${resumen.dias_con_actividad || dias.length} días</span>
-                        </div>
-                        <div class="bg-[#141518] p-2.5 rounded-xl border border-[#3A3D42]">
-                            <span class="text-slate-500 block text-[10px]">Categoría Sistema:</span>
-                            <span class="font-bold text-blue-400 text-sm">${u.categoriaFalla || 'General'}</span>
-                        </div>
-                        <div class="bg-[#141518] p-2.5 rounded-xl border border-[#3A3D42]">
-                            <span class="text-slate-500 block text-[10px]">Prog. Llegada Pieza:</span>
-                            <span class="font-bold text-emerald-400 text-sm">${u.fechaRefaccion || 'Sin programar'}</span>
-                        </div>
-                    </div>
-
-                    ${reincidenciaHtml}
-                </div>
-
-                <!-- LÍNEA DE TIEMPO AGRUPADA DÍA POR DÍA -->
-                <div class="flex flex-col gap-4">
-                    <div class="flex justify-between items-center px-1">
-                        <h3 class="text-sm font-black text-slate-300 uppercase tracking-wider flex items-center gap-2">
-                            <i class="fa-solid fa-calendar-day text-[#C59B27]"></i> Línea de Tiempo Día a Día (${dias.length} días registrados)
-                        </h3>
-                    </div>
-            `;
-
-            if (dias.length === 0) {
-                html += '<div class="p-8 text-center text-slate-500 italic bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl text-xs">Sin registros históricos para esta unidad aún.</div>';
-            } else {
-                dias.forEach((dia) => {
-                    html += `
-                        <div class="bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl p-4 shadow-lg flex flex-col gap-3">
-                            <!-- Cabecera del Día -->
-                            <div class="flex items-center justify-between pb-2 border-b border-[#3A3D42]">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-[#C59B27] shadow"></span>
-                                    <span class="font-black text-white text-sm tracking-wide">${dia.fechaTitulo || dia.fechaTexto}</span>
-                                    <span class="text-[10px] bg-[#141518] border border-[#3A3D42] text-slate-400 px-2 py-0.5 rounded font-mono">${dia.fechaISO}</span>
+                        <!-- ORDEN ACTUAL O RECIENTE -->
+                        <div class="bg-[#141518] border border-purple-800/60 rounded-xl p-4 flex flex-col gap-2">
+                            <div class="flex justify-between items-start flex-wrap gap-2">
+                                <div>
+                                    <span class="text-[10px] font-bold uppercase bg-purple-950 text-purple-300 border border-purple-700 px-2.5 py-0.5 rounded">
+                                        Última Orden Registrada: #${u.folio_almacen || (resumen.folios && resumen.folios[0]) || '4115'}
+                                    </span>
+                                    <h4 class="font-bold text-white text-base mt-2">${u.reporte || u.defecto}</h4>
                                 </div>
-                                <span class="text-[11px] text-slate-500 font-mono">${dia.eventos.length} evento(s)</span>
+                                <span class="text-xs font-mono font-bold px-3 py-1 rounded-full ${estadoStyle}">
+                                    ${estadoLabel}
+                                </span>
                             </div>
-
-                            <!-- Lista de Eventos de ese Día -->
-                            <div class="flex flex-col gap-2.5 pl-3 border-l-2 border-[#C59B27]/40 ml-2">
-                    `;
-
-                    dia.eventos.forEach(ev => {
-                        let fotoHtml = '';
-                        if (ev.foto) {
-                            fotoHtml = `
-                                <div class="mt-2 rounded-xl overflow-hidden border border-[#3A3D42] bg-black max-w-md">
-                                    <img src="${ev.foto}" class="w-full max-h-64 object-contain cursor-zoom-in" onclick="verFotoCompleta('${ev.foto}')" alt="Evidencia">
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-[#3A3D42]/60 text-xs font-mono">
+                                <div>
+                                    <span class="text-slate-500 block text-[10px]">Sucursal:</span>
+                                    <span class="text-slate-200 font-bold">${u.sucursal || 'Apodaca'}</span>
                                 </div>
-                            `;
-                        }
-
-                        let badgeTipo = `<span class="text-[9px] uppercase font-mono px-2 py-0.5 rounded bg-[#141518] text-slate-400 border border-[#3A3D42]">${ev.tipo || 'Avance'}</span>`;
-                        let horaStr = ev.fecha && ev.fecha.includes(',') ? ev.fecha.split(',')[1].trim() : '';
-
-                        html += `
-                            <div class="bg-[#141518] p-3 rounded-xl border border-[#3A3D42] text-xs">
-                                <div class="flex justify-between items-center mb-1">
-                                    <div class="flex items-center gap-1.5">
-                                        <span class="font-mono text-[#DFB743] font-bold">${horaStr || 'Hora de patio'}</span>
-                                        ${badgeTipo}
-                                    </div>
-                                    <span class="text-[10px] text-slate-500 font-medium">${ev.autor || 'Jefe de Taller'}</span>
+                                <div>
+                                    <span class="text-slate-500 block text-[10px]">Fecha Ingreso:</span>
+                                    <span class="text-slate-200 font-bold">${u.fecha_ingreso || 'Registrado'}</span>
                                 </div>
-                                <p class="text-slate-200 leading-relaxed font-medium mt-1">${ev.evento}</p>
-                                ${fotoHtml}
+                                <div>
+                                    <span class="text-slate-500 block text-[10px]">Liberación:</span>
+                                    <span class="text-emerald-300 font-bold">${u.fecha_salida ? (u.fecha_salida + ' ' + (u.hora_salida || '')) : 'En seguimiento'}</span>
+                                </div>
+                                <div>
+                                    <span class="text-slate-500 block text-[10px]">Gasto Refacciones:</span>
+                                    <span class="text-emerald-400 font-bold">$${costoSinIva.toFixed(2)} MXN</span>
+                                </div>
                             </div>
-                        `;
-                    });
-
-                    html += `
-                            </div>
+                            ${u.motivo_salida ? `
+                                <div class="bg-[#1E1E1E] p-2.5 rounded-lg border border-[#3A3D42] text-xs mt-1">
+                                    <span class="text-[10px] uppercase font-bold text-slate-400 block">Detalles de Liberación:</span>
+                                    <p class="text-slate-200 mt-0.5">${u.motivo_salida} ${u.km_salida ? ' (KM: ' + u.km_salida + ')' : ''} ${u.notas_salida ? ' - ' + u.notas_salida : ''}</p>
+                                </div>
+                            ` : ''}
                         </div>
-                    `;
-                });
+                    </div>
+                `;
             }
 
-            html += `</div>`;
+            // CONTENIDO DE SUB-PESTAÑA 4: REGISTRAR NUEVO AVANCE / COMENTARIO
+            else if (subtab === 'nuevo_avance') {
+                html += `
+                    <div class="bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl p-5 shadow-xl flex flex-col gap-4 max-w-2xl mx-auto w-full">
+                        <div class="pb-2 border-b border-[#3A3D42]">
+                            <h3 class="text-sm font-black text-white flex items-center gap-2">
+                                <i class="fa-solid fa-comment-medical text-[#C59B27]"></i> Registrar Avance o Nota Técnica en Unidad ${u.id}
+                            </h3>
+                            <p class="text-xs text-slate-400">Agrega comentarios sobre el trabajo realizado, piezas cambiadas o novedades mecánicas.</p>
+                        </div>
+
+                        <div class="flex flex-col gap-3 text-xs">
+                            <div>
+                                <label class="text-slate-300 font-bold block mb-1">Descripción del Avance / Comentario:</label>
+                                <textarea id="input-historial-avance-texto" rows="3" placeholder="Ej: Se instaló boster doble T30, se purgaron líneas y se realizaron pruebas de frenado..." class="w-full bg-[#141518] border border-[#3A3D42] rounded-xl p-3 text-white focus:border-[#C59B27] focus:outline-none"></textarea>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="text-slate-300 font-bold block mb-1">Mecánico / Responsable:</label>
+                                    <input type="text" id="input-historial-avance-mecanico" placeholder="Ej: Martin Alvarado" class="w-full bg-[#141518] border border-[#3A3D42] rounded-xl px-3 py-2 text-white focus:border-[#C59B27] focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="text-slate-300 font-bold block mb-1">% de Progreso (Opcional):</label>
+                                    <input type="number" id="input-historial-avance-porcentaje" placeholder="100" min="0" max="100" class="w-full bg-[#141518] border border-[#3A3D42] rounded-xl px-3 py-2 text-white focus:border-[#C59B27] focus:outline-none">
+                                </div>
+                            </div>
+
+                            <div class="flex justify-end gap-2 mt-2">
+                                <button onclick="cambiarSubtabHistorial('timeline')" class="bg-[#282A2E] hover:bg-[#3A3D42] text-slate-300 px-4 py-2 rounded-xl font-bold transition">
+                                    Cancelar
+                                </button>
+                                <button onclick="guardarNuevoAvanceDesdeHistorial('${u.id}')" class="btn-cess-gold px-5 py-2 rounded-xl font-bold transition flex items-center gap-2">
+                                    <i class="fa-solid fa-floppy-disk"></i> Guardar Avance en Historial
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
             cont.innerHTML = html;
         }
 
-        function renderizarHistorialLocalFallback(unitId) {
-            const u = baseDatos.find(x => String(x.id) === String(unitId));
-            if (!u) {
-                document.getElementById('contenedor-historial-unidad').innerHTML = `<div class="p-8 text-center text-red-400 text-xs">Unidad ${unitId} no encontrada.</div>`;
+        async function guardarNuevoAvanceDesdeHistorial(unitId) {
+            const texto = (document.getElementById('input-historial-avance-texto').value || '').trim();
+            const mecanico = (document.getElementById('input-historial-avance-mecanico').value || '').trim();
+            const porcentaje = document.getElementById('input-historial-avance-porcentaje').value;
+
+            if (!texto) {
+                mostrarToast('Por favor escribe la descripción del avance');
                 return;
             }
 
-            const mapa = new Map();
-            (u.historial || []).forEach(ev => {
-                const match = String(ev.fecha || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
-                let fechaTexto = match ? `${match[1]}/${match[2]}/${match[3]}` : 'Fecha de Registro';
-                if (!mapa.has(fechaTexto)) {
-                    mapa.set(fechaTexto, { fechaTexto, fechaTitulo: fechaTexto, eventos: [] });
+            try {
+                const res = await fetch(`/api/unidad/${unitId}/avance`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        texto,
+                        mecanico,
+                        porcentaje: porcentaje ? Number(porcentaje) : null,
+                        autor: mecanico || 'Jefe de Taller'
+                    })
+                });
+
+                if (res.ok) {
+                    mostrarToast('Avance guardado exitosamente');
+                    window.subtabHistorialActiva = 'timeline';
+                    seleccionarUnidadHistorial(unitId);
+                } else {
+                    mostrarToast('Error guardando el avance');
                 }
-                mapa.get(fechaTexto).eventos.push(ev);
-            });
-
-            renderizarHistorialDiaPorDia({
-                unidad: u,
-                resumen: { dias_con_actividad: mapa.size, total_eventos: (u.historial||[]).length },
-                dias: Array.from(mapa.values())
-            });
-        }
-
-        function verUnidadEnVistaHistorial(unitId) {
-            cerrarModalExpediente();
-            cambiarVistaPrincipal('historial');
-            seleccionarUnidadHistorial(unitId);
-        }
-
-        function abrirModalDictadoPara(unitId) {
-            unidadActiva = baseDatos.find(u => String(u.id) === String(unitId));
-            iniciarDictadoUnidadActiva();
+            } catch(e) {
+                mostrarToast('Error de red al guardar avance');
+            }
         }
 
         function copiarHistorialUnidadWA(unitId) {
-            const u = baseDatos.find(x => String(x.id) === String(unitId));
+            const data = window.historialUnidadData;
+            const u = (data && data.unidad) ? data.unidad : baseDatos.find(x => String(x.id) === String(unitId));
             if (!u) return;
 
-            let txt = `*EXPEDIENTE CLÍNICO - UNIDAD ${u.id} (${u.sucursal.toUpperCase()})*\n`;
-            txt += `*Estatus:* ${u.estado.toUpperCase()} | *Falla:* ${u.reporte || u.defecto}\n`;
-            if (u.costo > 0) txt += `*Costo Refacciones:* ${formatearMoneda(u.costo)}\n`;
-            if (u.fechaRefaccion) txt += `*Prog. Entrega:* ${u.fechaRefaccion}\n`;
-            txt += `------------------------------------\n*HISTORIAL DÍA POR DÍA:*\n`;
+            const resumen = (data && data.resumen) ? data.resumen : {};
+            const refacciones = (data && data.refacciones_desglosadas) ? data.refacciones_desglosadas : (u.piezas || []);
 
-            (u.historial || []).forEach(h => {
-                txt += `• [${h.fecha}] ${h.evento}\n`;
+            const sIva = Number(resumen.costo_sin_iva || u.costo || 0);
+            const cIva = Number(resumen.costo_con_iva || (sIva * 1.16));
+
+            let txt = `*EXPEDIENTE CLÍNICO - UNIDAD ${u.id} (${(u.sucursal || 'PATIO').toUpperCase()})*\n`;
+            txt += `*Estatus:* ${(u.archivada ? 'LIBERADA A VIAJE' : u.estado).toUpperCase()} | *O.T. / Folio:* #${u.folio_almacen || 'S/F'}\n`;
+            txt += `*Diagnóstico / Trabajo:* ${u.reporte || u.defecto || 'Mantenimiento'}\n`;
+            if (sIva > 0) {
+                txt += `*Inversión Refacciones:* $${sIva.toFixed(2)} MXN (+16% IVA: $${cIva.toFixed(2)} MXN)\n`;
+            }
+            if (u.fecha_salida) {
+                txt += `*Salida:* ${u.fecha_salida} (${u.motivo_salida || 'Asignada a viaje'})\n`;
+            }
+            txt += `------------------------------------\n*REFACCIONES INSTALADAS (${refacciones.length} PZ):*\n`;
+
+            refacciones.slice(0, 10).forEach(r => {
+                const sub = Number(r.costo_total_sin_iva || r.costo_total || 0);
+                txt += `• ${r.cantidad || 1}x ${r.descripcion} ($${sub.toFixed(2)} s/IVA)\n`;
             });
+            if (refacciones.length > 10) {
+                txt += `... y ${refacciones.length - 10} refacciones más.\n`;
+            }
 
             navigator.clipboard.writeText(txt).then(() => {
                 mostrarToast(`Historial de Unidad ${u.id} copiado para WhatsApp`);
+            }).catch(() => {
+                mostrarToast('Historial listo');
             });
         }
 
@@ -6616,7 +6994,22 @@
             const cont = document.getElementById('contenedor-detalle-bitacora');
             const res = data.resumen || {};
             const unidades = data.unidades || [];
-            const movimientos = data.movimientos || [];
+            const parseT = m => {
+                if (m.timestamp) { const t = new Date(m.timestamp).getTime(); if (!isNaN(t)) return t; }
+                if (m.hora) {
+                    let h = String(m.hora).trim().toLowerCase();
+                    let isPM = h.includes('p.m.') || h.includes('pm');
+                    let isAM = h.includes('a.m.') || h.includes('am');
+                    let cleanH = h.replace(/[^\d:]/g, '');
+                    let [hh, mm, ss] = cleanH.split(':').map(Number);
+                    hh = hh || 0; mm = mm || 0; ss = ss || 0;
+                    if (isPM && hh < 12) hh += 12;
+                    if (isAM && hh === 12) hh = 0;
+                    return (hh * 3600 + mm * 60 + ss);
+                }
+                return 0;
+            };
+            const movimientos = [...(data.movimientos || [])].sort((a, b) => parseT(b) - parseT(a));
 
             const bannerTipo = esEnCurso ? `
                 <div class="bg-[#1E1E1E] border border-[#C59B27]/70 p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shadow-lg">
@@ -6702,6 +7095,7 @@
                                             <span class="font-mono text-[#DFB743] font-bold text-[11px] shrink-0">${m.hora}</span>
                                             ${m.unidad_id && m.unidad_id !== 'TODAS' && m.unidad_id !== 'ALMACÉN' && m.unidad_id !== 'PROVEEDOR' ? `<span class="font-black text-white font-mono px-1.5 py-0.5 bg-[#282A2E] rounded border border-[#3A3D42] shrink-0">Unidad ${m.unidad_id}</span>` : ''}
                                             <span class="text-slate-200 font-medium">${m.descripcion}</span>
+                                            ${m.costo_unitario > 0 ? `<span class="px-2 py-0.5 rounded font-mono text-[10px] bg-[#1E1E1E] text-slate-300 border border-[#C59B27]/40 shrink-0">${Number(m.costo_unitario).toLocaleString('es-MX', {minimumFractionDigits: 2, maximumFractionDigits: 2})} <span class="text-slate-400 font-bold">s/IVA</span> <span class="text-emerald-400 font-bold">(${Number(m.costo_con_iva || m.costo_unitario * 1.16).toLocaleString('es-MX', {minimumFractionDigits: 2, maximumFractionDigits: 2})} c/IVA)</span></span>` : ''}
                                         </div>
                                         <div class="flex items-center gap-2 shrink-0 text-slate-400 font-mono text-[10px] justify-end">
                                             <span>${m.autor || 'Sistema'}</span>

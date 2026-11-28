@@ -4172,7 +4172,37 @@ app.get('/api/bitacora', async (req, res) => {
     );
   }
 
-  res.json({ total: list.length, movimientos: list });
+    // Ordenar cronológicamente descendente (lo más reciente arriba con soporte 12h/24h/ISO)
+  function parseMovTime(m) {
+    if (m.timestamp) {
+      const t = new Date(m.timestamp).getTime();
+      if (!isNaN(t)) return t;
+    }
+    if (m.id) {
+      const match = String(m.id).match(/\b(?:mov|ajuste|sal|ent)_(\d{13})\b/);
+      if (match) return parseInt(match[1], 10);
+    }
+    if (m.fecha) {
+      let dateStr = m.fecha;
+      if (m.hora) {
+        let h = String(m.hora).trim().toLowerCase();
+        let isPM = h.includes('p.m.') || h.includes('pm');
+        let isAM = h.includes('a.m.') || h.includes('am');
+        let cleanH = h.replace(/[^\d:]/g, '');
+        let [hh, mm, ss] = cleanH.split(':').map(Number);
+        hh = hh || 0; mm = mm || 0; ss = ss || 0;
+        if (isPM && hh < 12) hh += 12;
+        if (isAM && hh === 12) hh = 0;
+        const t = new Date(dateStr + 'T' + String(hh).padStart(2,'0') + ':' + String(mm).padStart(2,'0') + ':' + String(ss).padStart(2,'0')).getTime();
+        if (!isNaN(t)) return t;
+      }
+      const t = new Date(dateStr).getTime();
+      if (!isNaN(t)) return t;
+    }
+    return 0;
+  }
+  const sorted = [...list].sort((a, b) => parseMovTime(b) - parseMovTime(a));
+  res.json({ total: sorted.length, movimientos: sorted });
 });
 
 // 8.1 Editar movimiento de Bitácora (corrección de fecha, hora, folio, solicitante, etc.)
@@ -4621,13 +4651,54 @@ app.get('/api/reportes', (req, res) => {
 
         const un = (m.unidad_camion || 'SIN UNIDAD').toUpperCase().trim();
         if (!gastoPorUnidad[un]) {
-          gastoPorUnidad[un] = { unidad: un, monto: 0, piezas: 0, movimientos: 0, refacciones: {} };
+          gastoPorUnidad[un] = { unidad: un, monto: 0, piezas: 0, movimientos: 0, refacciones: {}, items: [], ordenes: {} };
         }
         gastoPorUnidad[un].monto += monto;
         gastoPorUnidad[un].piezas += cant;
         gastoPorUnidad[un].movimientos += 1;
         const refKey = m.numero_parte || m.descripcion || 'Sin Código';
         gastoPorUnidad[un].refacciones[refKey] = (gastoPorUnidad[un].refacciones[refKey] || 0) + cant;
+
+        const folKey = (m.folio && m.folio.trim() && m.folio !== 'S/N' && m.folio !== '-') 
+          ? m.folio.trim() 
+          : (m.factura && m.factura.trim() ? ('Factura ' + m.factura.trim()) : 'Sin Folio / Reporte');
+        
+        const itemDetalle = {
+          id: m.id,
+          fecha: m.fecha || 'Sin fecha',
+          hora: m.hora || '',
+          folio: m.folio || '',
+          orden: folKey,
+          numero_parte: m.numero_parte || itemCat.numero_parte || 'S/N',
+          descripcion: m.descripcion || itemCat.descripcion || 'Refacción de Mantenimiento',
+          marca: m.marca || itemCat.marca || 'GENÉRICA',
+          cantidad: cant,
+          precio_unitario: Number(precioUnit.toFixed(2)),
+          precio_con_iva: Number((precioUnit * 1.16).toFixed(2)),
+          subtotal: Number(monto.toFixed(2)),
+          total_con_iva: Number((monto * 1.16).toFixed(2)),
+          solicitante: m.solicitante || m.entregado_por || 'Taller',
+          tipo: m.tipo,
+          motivo: m.motivo || 'Mantenimiento'
+        };
+        gastoPorUnidad[un].items.push(itemDetalle);
+
+        if (!gastoPorUnidad[un].ordenes[folKey]) {
+          gastoPorUnidad[un].ordenes[folKey] = {
+            orden: folKey,
+            fecha: m.fecha || '',
+            hora: m.hora || '',
+            solicitante: m.solicitante || m.entregado_por || 'Taller',
+            piezas: 0,
+            subtotal: 0,
+            total_con_iva: 0,
+            items: []
+          };
+        }
+        gastoPorUnidad[un].ordenes[folKey].piezas += cant;
+        gastoPorUnidad[un].ordenes[folKey].subtotal += monto;
+        gastoPorUnidad[un].ordenes[folKey].total_con_iva += Number((monto * 1.16).toFixed(2));
+        gastoPorUnidad[un].ordenes[folKey].items.push(itemDetalle);
 
         const pKey = m.id_pieza || m.numero_parte || m.descripcion;
         if (!topPiezasSalidas[pKey]) {
@@ -4686,6 +4757,15 @@ app.get('/api/reportes', (req, res) => {
     const rankingUnidades = Object.values(gastoPorUnidad)
       .map(u => ({
         ...u,
+        subtotal: Number(u.monto.toFixed(2)),
+        iva_16: Number((u.monto * 0.16).toFixed(2)),
+        total_con_iva: Number((u.monto * 1.16).toFixed(2)),
+        ordenes_lista: Object.values(u.ordenes || {}).map(o => ({
+          ...o,
+          subtotal: Number(o.subtotal.toFixed(2)),
+          iva_16: Number((o.subtotal * 0.16).toFixed(2)),
+          total_con_iva: Number((o.subtotal * 1.16).toFixed(2))
+        })).sort((a, b) => b.subtotal - a.subtotal),
         top_refacciones: Object.entries(u.refacciones)
           .sort((a, b) => b[1] - a[1])
           .slice(0, 3)
