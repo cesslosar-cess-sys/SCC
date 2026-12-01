@@ -1,53 +1,5 @@
 [
   {
-    "id": "5550",
-    "tipo": "Caja Seca 53'",
-    "marca": "",
-    "anio": "",
-    "placas": "",
-    "estado": "listo",
-    "sistema": "Estructural / Patines",
-    "defecto": "Bisagra dañada se pasa a cobro con martin seguridad",
-    "reporte": "Bisagra dañada se pasa a cobro con martin seguridad",
-    "mecanico": "vallejo",
-    "costo": 507.69,
-    "sucursal": "Apodaca",
-    "folio_almacen": "4140",
-    "fecha": "2026-11-27",
-    "fechaIngreso": "27/11/2026",
-    "costo_refacciones": 507.69,
-    "piezas": [
-      {
-        "id": "mov_1795818155820_0_2680",
-        "id_pieza": "FLT022-00407",
-        "numero_parte": "FLT022-00407",
-        "descripcion": "BISAGRA DE PUERTA 3 BARRENOS TRIANGULAR GREAT DANE",
-        "marca": "GENÉRICA",
-        "cantidad": 1,
-        "unidad_medida": "5550",
-        "precio_unitario": 507.69,
-        "costo_total": 507.69,
-        "folio_almacen": "4140",
-        "solicitante": "EDELMIRO VALLEJO",
-        "estado": "RECIBIDA_TALLER",
-        "tipo_trabajo": "correctivo",
-        "fecha_recepcion": "2026-11-27",
-        "hora_recepcion": "10:22:35 p.m."
-      }
-    ],
-    "costo_preventivo": 0,
-    "costo_correctivo": 507.69,
-    "tipo_procedimiento": "correctivo",
-    "historial": [
-      {
-        "fecha": "27/11/2026 11:06 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (507.69 MXN) [Prev: $0 | Corr: $507.69]",
-        "tipo": "almacen_sync",
-        "autor": "Guardar Todo"
-      }
-    ]
-  },
-  {
     "id": "12354",
     "tipo": "Caja Seca 53",
     "marca": "CESS",
@@ -85,15 +37,7 @@
     ],
     "costo_preventivo": 0,
     "costo_correctivo": 1209.92,
-    "tipo_procedimiento": "correctivo",
-    "historial": [
-      {
-        "fecha": "27/11/2026 10:59 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (1,209.92 MXN) [Prev: $0 | Corr: $1,209.92]",
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real"
-      }
-    ]
+    "tipo_procedimiento": "correctivo"
   },
   {
     "id": "3132601",
@@ -371,21 +315,7 @@
     ],
     "costo_preventivo": 15852.55,
     "costo_correctivo": 4896.2,
-    "tipo_procedimiento": "mixto",
-    "historial": [
-      {
-        "fecha": "27/11/2026 11:54 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (17,737.95 MXN) [Prev: $12,841.75 | Corr: $4,896.2]",
-        "tipo": "almacen_sync",
-        "autor": "Guardar Todo"
-      },
-      {
-        "fecha": "27/11/2026 10:59 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]",
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real"
-      }
-    ]
+    "tipo_procedimiento": "mixto"
   },
   {
     "id": "34808",
@@ -493,21 +423,7 @@
     ],
     "costo_preventivo": 0,
     "costo_correctivo": 1992.89,
-    "tipo_procedimiento": "correctivo",
-    "historial": [
-      {
-        "fecha": "27/11/2026 11:54 p.m.",
-        "evento": "Sincronizacion Almacen: 5 piezas (1,992.89 MXN) [Prev: $0 | Corr: $1,992.89]",
-        "tipo": "almacen_sync",
-        "autor": "Guardar Todo"
-      },
-      {
-        "fecha": "27/11/2026 10:59 p.m.",
-        "evento": "Sincronizacion Almacen: 5 piezas (2,932.89 MXN) [Prev: $0 | Corr: $2,932.89]",
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real"
-      }
-    ]
+    "tipo_procedimiento": "correctivo"
   },
   {
     "id": "3G830",
@@ -547,15 +463,69 @@
     ],
     "costo_preventivo": 0,
     "costo_correctivo": 420,
-    "tipo_procedimiento": "correctivo",
-    "historial": [
+    "tipo_procedimiento": "correctivo"
+  },
+  {
+    "id": "526",
+    "tipo": "Caja Seca 53'",
+    "marca": "",
+    "anio": "",
+    "placas": "",
+    "estado": "proceso",
+    "sistema": "Suspensión / Bolsas",
+    "defecto": "Bolsa de aire dañada",
+    "reporte": "Bolsa de aire dañada",
+    "mecanico": "Juan Santillan",
+    "costo": 0,
+    "costo_refacciones": 0,
+    "sucursal": "Apodaca",
+    "folio_almacen": "4202",
+    "fecha": "2026-12-01",
+    "fechaIngreso": "01/12/2026",
+    "piezas": [],
+    "costo_preventivo": 0,
+    "costo_correctivo": 0,
+    "tipo_procedimiento": "correctivo"
+  },
+  {
+    "id": "5550",
+    "tipo": "Caja Seca 53'",
+    "marca": "",
+    "anio": "",
+    "placas": "",
+    "estado": "listo",
+    "sistema": "Estructural / Patines",
+    "defecto": "Bisagra dañada se pasa a cobro con martin seguridad",
+    "reporte": "Bisagra dañada se pasa a cobro con martin seguridad",
+    "mecanico": "vallejo",
+    "costo": 507.69,
+    "costo_refacciones": 507.69,
+    "sucursal": "Apodaca",
+    "folio_almacen": "4140",
+    "fecha": "2026-11-27",
+    "fechaIngreso": "27/11/2026",
+    "piezas": [
       {
-        "fecha": "27/11/2026 10:59 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (420 MXN) [Prev: $0 | Corr: $420]",
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real"
+        "id": "mov_1795818155820_0_2680",
+        "id_pieza": "FLT022-00407",
+        "numero_parte": "FLT022-00407",
+        "descripcion": "BISAGRA DE PUERTA 3 BARRENOS TRIANGULAR GREAT DANE",
+        "marca": "GENÉRICA",
+        "cantidad": 1,
+        "unidad_medida": "5550",
+        "precio_unitario": 507.69,
+        "costo_total": 507.69,
+        "folio_almacen": "4140",
+        "solicitante": "EDELMIRO VALLEJO",
+        "estado": "RECIBIDA_TALLER",
+        "tipo_trabajo": "correctivo",
+        "fecha_recepcion": "2026-11-27",
+        "hora_recepcion": "10:22:35 p.m."
       }
-    ]
+    ],
+    "costo_preventivo": 0,
+    "costo_correctivo": 507.69,
+    "tipo_procedimiento": "correctivo"
   },
   {
     "id": "565",
@@ -595,14 +565,28 @@
     ],
     "costo_preventivo": 0,
     "costo_correctivo": 42,
-    "tipo_procedimiento": "correctivo",
-    "historial": [
-      {
-        "fecha": "27/11/2026 10:59 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (42 MXN) [Prev: $0 | Corr: $42]",
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real"
-      }
-    ]
+    "tipo_procedimiento": "correctivo"
+  },
+  {
+    "id": "588",
+    "tipo": "Caja Seca 53'",
+    "marca": "",
+    "anio": "",
+    "placas": "",
+    "estado": "proceso",
+    "sistema": "Estructural / Patines",
+    "defecto": "Empaque de puerta dañada",
+    "reporte": "Empaque de puerta dañada",
+    "mecanico": "vallejo",
+    "costo": 0,
+    "costo_refacciones": 0,
+    "sucursal": "Apodaca",
+    "folio_almacen": "4135",
+    "fecha": "2026-12-01",
+    "fechaIngreso": "01/12/2026",
+    "piezas": [],
+    "costo_preventivo": 0,
+    "costo_correctivo": 0,
+    "tipo_procedimiento": "correctivo"
   }
 ]

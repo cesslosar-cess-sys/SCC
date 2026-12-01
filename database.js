@@ -322,6 +322,24 @@ async function inicializarEsquemaPostgres() {
                 estado VARCHAR(64) DEFAULT 'abierto',
                 timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
+
+            ALTER TABLE almacen_catalog
+                ALTER COLUMN numero_parte TYPE TEXT,
+                ALTER COLUMN marca TYPE TEXT,
+                ALTER COLUMN rack TYPE TEXT,
+                ALTER COLUMN nivel TYPE TEXT,
+                ALTER COLUMN almacen TYPE TEXT,
+                ALTER COLUMN almacen_id TYPE TEXT,
+                ALTER COLUMN unidad_medida TYPE TEXT;
+
+            ALTER TABLE almacen_movimientos
+                ALTER COLUMN folio TYPE TEXT,
+                ALTER COLUMN numero_parte TYPE TEXT,
+                ALTER COLUMN marca TYPE TEXT,
+                ALTER COLUMN factura TYPE TEXT,
+                ALTER COLUMN proveedor TYPE TEXT,
+                ALTER COLUMN solicitante TYPE TEXT,
+                ALTER COLUMN unidad_camion TYPE TEXT;
         `);
 
         await client.query('COMMIT');
@@ -707,7 +725,13 @@ async function guardarRemolquesTaller(remolques) {
                         r.fecha || null, r.fechaIngreso || null, JSON.stringify(r.piezas || [])
                     ]);
                 }
-                // Actualización segura de remolques activos sin sobreescritura destructiva
+                const activeIds = remolques.map(r => String(r.id));
+                if (activeIds.length > 0) {
+                    await client.query(
+                        'DELETE FROM taller_remolques WHERE (archivado = false OR archivado IS NULL) AND NOT (id = ANY($1));',
+                        [activeIds]
+                    );
+                }
                 await client.query('COMMIT');
                 return true;
             } catch (err) {
@@ -1401,8 +1425,9 @@ async function guardarAlmacenData(almData) {
 
             const movs = almData.movimientos || almData.salidas || [];
             for (const m of movs) {
-                const pu = Number(m.costo_unitario || m.precio_unitario) || 0;
-                const tot = Number(m.costo_total !== undefined ? m.costo_total : (m.total_costo || (m.cantidad * pu))) || 0;
+                const pu = Number(m.costo_unitario !== undefined ? m.costo_unitario : m.precio_unitario) || 0;
+                const cantVal = (m.cantidad !== undefined && m.cantidad !== null && m.cantidad !== '') ? Number(m.cantidad) : 1;
+                const tot = Number(m.costo_total !== undefined ? m.costo_total : (m.total_costo !== undefined ? m.total_costo : (cantVal * pu))) || 0;
                 await client.query(`
                     INSERT INTO almacen_movimientos (
                         id, tipo, folio, fecha, hora, id_pieza, numero_parte, descripcion, marca,
@@ -1410,15 +1435,29 @@ async function guardarAlmacenData(almData) {
                         proveedor, ubicacion, motivo, anulado, datos_extra
                     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)
                     ON CONFLICT (id) DO UPDATE SET
-                        anulado = EXCLUDED.anulado,
-                        costo_total = EXCLUDED.costo_total,
+                        tipo = EXCLUDED.tipo,
+                        folio = EXCLUDED.folio,
+                        fecha = EXCLUDED.fecha,
+                        hora = EXCLUDED.hora,
+                        id_pieza = EXCLUDED.id_pieza,
+                        numero_parte = EXCLUDED.numero_parte,
+                        descripcion = EXCLUDED.descripcion,
+                        marca = EXCLUDED.marca,
+                        cantidad = EXCLUDED.cantidad,
+                        unidad_camion = EXCLUDED.unidad_camion,
+                        solicitante = EXCLUDED.solicitante,
                         precio_unitario = EXCLUDED.precio_unitario,
+                        costo_total = EXCLUDED.costo_total,
+                        factura = EXCLUDED.factura,
+                        proveedor = EXCLUDED.proveedor,
+                        ubicacion = EXCLUDED.ubicacion,
                         motivo = EXCLUDED.motivo,
-                        solicitante = EXCLUDED.solicitante;
+                        anulado = EXCLUDED.anulado,
+                        datos_extra = EXCLUDED.datos_extra;
                 `, [
                     String(m.id), String(m.tipo || 'S'), String(m.folio || ''), String(m.fecha || ''), String(m.hora || ''),
                     String(m.id_pieza || ''), String(m.numero_parte || ''), String(m.descripcion || ''), String(m.marca || ''),
-                    Number(m.cantidad) || 1, String(m.unidad_camion || m.unidad || ''), String(m.solicitante || ''),
+                    cantVal, String(m.unidad_camion || m.unidad || ''), String(m.solicitante || ''),
                     pu, tot, String(m.factura || ''), String(m.proveedor || ''), String(m.ubicacion || ''), String(m.motivo || ''),
                     Boolean(m.anulado), JSON.stringify(m)
                 ]);

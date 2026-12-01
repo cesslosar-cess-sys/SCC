@@ -592,13 +592,15 @@ function saveStore() {
 
     // Sincronización empresarial en tiempo real con Supabase PostgreSQL
     if (dbERP && typeof dbERP.guardarAlmacenData === 'function') {
-      dbERP.guardarAlmacenData(store).catch(err => {
+      return dbERP.guardarAlmacenData(store).catch(err => {
         console.error('[dbERP] Error sincronizando Almacén con PostgreSQL:', err.message);
+        return false;
       });
     }
   } catch (e) {
     console.error('Error guardando base de datos local:', e);
   }
+  return Promise.resolve(false);
 }
 
 // Configuración de Multer para fotos
@@ -4407,13 +4409,21 @@ app.get('/api/almacen/descargar-respaldo', (req, res) => {
 });
 
 // Restaurar respaldo completo de Almacén desde JSON
-app.post('/api/almacen/restaurar-respaldo', (req, res) => {
+app.post('/api/almacen/restaurar-respaldo', async (req, res) => {
   try {
     const backupData = req.body;
     if (!backupData || (!backupData.catalog && !backupData.movimientos)) {
       return res.status(400).json({ success: false, error: 'Archivo de respaldo inválido o sin datos.' });
     }
-    if (backupData.catalog && typeof backupData.catalog === 'object') {
+    if (Array.isArray(backupData.catalog)) {
+      const catObj = {};
+      backupData.catalog.forEach(item => {
+        if (item && (item.id || item.numero_parte)) {
+          catObj[item.id || item.numero_parte] = item;
+        }
+      });
+      store.catalog = catObj;
+    } else if (backupData.catalog && typeof backupData.catalog === 'object') {
       store.catalog = backupData.catalog;
     }
     if (Array.isArray(backupData.movimientos)) {
@@ -4425,8 +4435,16 @@ app.post('/api/almacen/restaurar-respaldo', (req, res) => {
     if (Array.isArray(backupData.facturas_registradas)) {
       store.facturas_registradas = backupData.facturas_registradas;
     }
-    if (backupData.folios_taller && typeof backupData.folios_taller === 'object') {
-      store.folios_taller = { ...store.folios_taller, ...backupData.folios_taller };
+    if (Array.isArray(backupData.folios_taller)) {
+      store.folios_taller = backupData.folios_taller;
+    } else if (backupData.folios_taller && typeof backupData.folios_taller === 'object') {
+      const vals = Object.values(backupData.folios_taller);
+      store.folios_taller = Array.isArray(store.folios_taller)
+        ? (vals.length > 0 ? vals : store.folios_taller)
+        : vals;
+    }
+    if (!Array.isArray(store.folios_taller)) {
+      store.folios_taller = [];
     }
     if (Array.isArray(backupData.almacenes)) {
       store.almacenes = backupData.almacenes;
@@ -4437,9 +4455,10 @@ app.post('/api/almacen/restaurar-respaldo', (req, res) => {
     if (backupData.config) {
       store.config = { ...store.config, ...backupData.config };
     }
-    saveStore();
+    const pgOk = await saveStore();
     res.json({
       success: true,
+      postgresSynced: Boolean(pgOk),
       message: `Respaldo restaurado con éxito: ${store.movimientos.length} movimientos y ${Object.keys(store.catalog).length} refacciones activas.`,
       movimientos: store.movimientos.length,
       catalog: Object.keys(store.catalog).length
@@ -6598,8 +6617,11 @@ app.get('/api/taller/ordenes', (req, res) => {
     try { reconciliarAlmacenConTaller(); } catch(e) {}
     const rawUnidades = getTallerUnidades();
     const foliosAlmacenMap = {};
-    (store.folios_taller || []).forEach(f => {
-      foliosAlmacenMap[String(f.unidad).trim()] = f;
+    const foliosLista = Array.isArray(store.folios_taller)
+      ? store.folios_taller
+      : (store.folios_taller && typeof store.folios_taller === 'object' ? Object.values(store.folios_taller) : []);
+    foliosLista.forEach(f => {
+      if (f && f.unidad !== undefined) foliosAlmacenMap[String(f.unidad).trim()] = f;
     });
 
     const salidasPorFolio = {};
