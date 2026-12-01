@@ -6091,6 +6091,24 @@
       "stock_inicial": 1,
       "foto_referencia": ""
     },
+    "14-20739-001": {
+      "id": "14-20739-001",
+      "rack": "Rack 1",
+      "nivel": "Nivel 1",
+      "descripcion": "BOMBA DE DIRECCION 14 20358 001",
+      "marca": "FREIGHTLINER",
+      "numero_parte": "14-20739-001",
+      "equivalencias": [],
+      "alias": [],
+      "es_a_granel": false,
+      "unidad": "PZ",
+      "precio_unitario": 6290,
+      "stock_inicial": 0,
+      "stock_actual": 2,
+      "tipo": "PRODUCTO",
+      "almacen": "Almacén de Refacciones",
+      "almacen_id": "refacciones"
+    },
     "14574360330CY": {
       "id": "14574360330CY",
       "numero_parte": "14574360330CY",
@@ -7775,6 +7793,24 @@
       "equivalencias": [],
       "stock_inicial": 2,
       "foto_referencia": ""
+    },
+    "6170114N": {
+      "id": "6170114N",
+      "rack": "Rack 1",
+      "nivel": "Nivel 1",
+      "descripcion": "CABLE FLEXIBLE AUTOMOTRIZ CDC CAL 14 NEGRO X 1 METRO",
+      "marca": "GENÉRICA",
+      "numero_parte": "6170114N",
+      "equivalencias": [],
+      "alias": [],
+      "es_a_granel": false,
+      "unidad": "PZ",
+      "precio_unitario": 14.82,
+      "stock_inicial": 0,
+      "stock_actual": 15,
+      "tipo": "PRODUCTO",
+      "almacen": "Almacén de Refacciones",
+      "almacen_id": "refacciones"
     },
     "62032RSH": {
       "id": "62032RSH",
@@ -12214,6 +12250,24 @@
       "stock_inicial": 0,
       "foto_referencia": ""
     },
+    "F4HZ_3K506_C": {
+      "id": "F4HZ_3K506_C",
+      "rack": "Rack 1",
+      "nivel": "Nivel 1",
+      "descripcion": "EMPAQUE PARA BOMBA DIRECCION",
+      "marca": "FREIGHTLINER",
+      "numero_parte": "F4HZ 3K506 C",
+      "equivalencias": [],
+      "alias": [],
+      "es_a_granel": false,
+      "unidad": "PZ",
+      "precio_unitario": 154,
+      "stock_inicial": 0,
+      "stock_actual": 2,
+      "tipo": "PRODUCTO",
+      "almacen": "Almacén de Refacciones",
+      "almacen_id": "refacciones"
+    },
     "FA_6918": {
       "id": "FA_6918",
       "numero_parte": "FA 6918",
@@ -13284,6 +13338,25 @@
       "fecha_creacion": "2026-11-25",
       "foto_referencia": "",
       "creado_en_salida": true
+    },
+    "INT-7795": {
+      "id": "INT-7795",
+      "rack": "Rack 1",
+      "nivel": "Nivel 1",
+      "descripcion": "HORQUILLA PARA CASCADIA DD 15",
+      "marca": "GENÉRICA",
+      "numero_parte": "INT-7795",
+      "equivalencias": [],
+      "alias": [],
+      "es_a_granel": false,
+      "unidad": "PZ",
+      "precio_unitario": 2563,
+      "stock_inicial": 0,
+      "stock_actual": 0,
+      "tipo": "PRODUCTO",
+      "almacen": "Almacén de Refacciones",
+      "almacen_id": "refacciones",
+      "foto_referencia": "/uploads/foto_1796081058451_37000.jpg"
     },
     "INT-9014": {
       "id": "INT-9014",
@@ -18340,79 +18413,6 @@
       "equivalencias": [],
       "stock_inicial": 8,
       "foto_referencia": "/uploads/foto_1792701817767_29490.jpg"
-    },
-    "INT-7795": {
-      "id": "INT-7795",
-      "rack": "Rack 1",
-      "nivel": "Nivel 1",
-      "descripcion": "HORQUILLA PARA CASCADIA DD 15",
-      "marca": "GENÉRICA",
-      "numero_parte": "INT-7795",
-      "equivalencias": [],
-      "alias": [],
-      "es_a_granel": false,
-      "unidad": "PZ",
-      "precio_unitario": 2563,
-      "stock_inicial": 0,
-      "stock_actual": 0,
-      "tipo": "PRODUCTO",
-      "almacen": "Almacén de Refacciones",
-      "almacen_id": "refacciones",
-      "foto_referencia": "/uploads/foto_1796081058451_37000.jpg"
-    },
-    "6170114N": {
-      "id": "6170114N",
-      "rack": "Rack 1",
-      "nivel": "Nivel 1",
-      "descripcion": "CABLE FLEXIBLE AUTOMOTRIZ CDC CAL 14 NEGRO X 1 METRO",
-      "marca": "GENÉRICA",
-      "numero_parte": "6170114N",
-      "equivalencias": [],
-      "alias": [],
-      "es_a_granel": false,
-      "unidad": "PZ",
-      "precio_unitario": 14.82,
-      "stock_inicial": 0,
-      "stock_actual": 15,
-      "tipo": "PRODUCTO",
-      "almacen": "Almacén de Refacciones",
-      "almacen_id": "refacciones"
-    },
-    "14-20739-001": {
-      "id": "14-20739-001",
-      "rack": "Rack 1",
-      "nivel": "Nivel 1",
-      "descripcion": "BOMBA DE DIRECCION 14 20358 001",
-      "marca": "FREIGHTLINER",
-      "numero_parte": "14-20739-001",
-      "equivalencias": [],
-      "alias": [],
-      "es_a_granel": false,
-      "unidad": "PZ",
-      "precio_unitario": 6290,
-      "stock_inicial": 0,
-      "stock_actual": 2,
-      "tipo": "PRODUCTO",
-      "almacen": "Almacén de Refacciones",
-      "almacen_id": "refacciones"
-    },
-    "F4HZ_3K506_C": {
-      "id": "F4HZ_3K506_C",
-      "rack": "Rack 1",
-      "nivel": "Nivel 1",
-      "descripcion": "EMPAQUE PARA BOMBA DIRECCION",
-      "marca": "FREIGHTLINER",
-      "numero_parte": "F4HZ 3K506 C",
-      "equivalencias": [],
-      "alias": [],
-      "es_a_granel": false,
-      "unidad": "PZ",
-      "precio_unitario": 154,
-      "stock_inicial": 0,
-      "stock_actual": 2,
-      "tipo": "PRODUCTO",
-      "almacen": "Almacén de Refacciones",
-      "almacen_id": "refacciones"
     }
   },
   "movimientos": [
@@ -37836,117 +37836,6 @@
   ],
   "facturas_procesadas": [
     {
-      "id": "fac_1796083356124_gubbp",
-      "factura": "FRM231008",
-      "factura_normalizada": "FRM231008",
-      "orden_compra": "",
-      "proveedor": "DIFRENOSA",
-      "proveedor_normalizado": "DIFRENOSA",
-      "fecha_factura": "2026-11-30",
-      "fecha_ingreso": "2026-11-30",
-      "hora_ingreso": "12:02:36 a.m.",
-      "total_monto": 12888,
-      "total_piezas": 4,
-      "total_items": 2,
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "fecha_vencimiento": "2026-11-30",
-      "estado_pago": "PAGADO",
-      "fecha_pago": "2026-11-30",
-      "referencia_pago": "",
-      "notas_pago": "",
-      "image_sha256": "9a5d1ca7a7e3adce8d4661f92607f31b747900287017d9017cbf0287dccde8d8",
-      "entregado_por": "César Almacén (Administrador)",
-      "piezas_resumen": [
-        {
-          "numero_parte": "14-20739-001",
-          "cantidad": 2,
-          "descripcion": "BOMBA DE DIRECCION 14 20358 001",
-          "costo_unitario": 6290
-        },
-        {
-          "numero_parte": "F4HZ 3K506 C",
-          "cantidad": 2,
-          "descripcion": "EMPAQUE PARA BOMBA DIRECCION",
-          "costo_unitario": 154
-        }
-      ]
-    },
-    {
-      "id": "fac_1796083093621_5dc6w",
-      "factura": "108699",
-      "factura_normalizada": "108699",
-      "orden_compra": "",
-      "proveedor": "AUTOELECTRICA FIRO S.A. DE C.V.",
-      "proveedor_normalizado": "AUTOELECTRICAFIRO",
-      "fecha_factura": "2026-11-30",
-      "fecha_ingreso": "2026-11-30",
-      "hora_ingreso": "11:58:13 p.m.",
-      "total_monto": 5161.8099999999995,
-      "total_piezas": 19,
-      "total_items": 3,
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "fecha_vencimiento": "2026-11-30",
-      "estado_pago": "PAGADO",
-      "fecha_pago": "2026-11-30",
-      "referencia_pago": "",
-      "notas_pago": "",
-      "image_sha256": "6210203d162ed788811006ed2e274c0a25d2f30661bc12af576dd5bf0163b4a5",
-      "entregado_por": "César Almacén (Administrador)",
-      "piezas_resumen": [
-        {
-          "numero_parte": "6170114N",
-          "cantidad": 15,
-          "descripcion": "CABLE FLEXIBLE AUTOMOTRIZ CDC CAL 14 NEGRO X 1 METRO",
-          "costo_unitario": 14.82
-        },
-        {
-          "numero_parte": "5150313",
-          "cantidad": 1,
-          "descripcion": "SENSOR TEMPERATURA PRESION DE AIRE KENWORTH T680",
-          "costo_unitario": 1534.48
-        },
-        {
-          "numero_parte": "6250250-15",
-          "cantidad": 3,
-          "descripcion": "ARNES 7L NEGRO 15 PIES GROTE",
-          "costo_unitario": 1135.01
-        }
-      ]
-    },
-    {
-      "id": "fac_1796081048630_sjmov",
-      "factura": "19236",
-      "factura_normalizada": "19236",
-      "orden_compra": "",
-      "proveedor": "LG EMBRAGUES Y FRENOS",
-      "proveedor_normalizado": "LGEMBRAGUESYFRENOS",
-      "fecha_factura": "2026-11-30",
-      "fecha_ingreso": "2026-11-30",
-      "hora_ingreso": "11:24:08 p.m.",
-      "total_monto": 2563,
-      "total_piezas": 1,
-      "total_items": 1,
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "fecha_vencimiento": "2026-11-30",
-      "estado_pago": "PAGADO",
-      "fecha_pago": "2026-11-30",
-      "referencia_pago": "",
-      "notas_pago": "",
-      "image_sha256": "cfe20e6fd875e40828e8bd82563cbb55ae7047b1817b15a310bf3459251b5814",
-      "entregado_por": "César Almacén (Administrador)",
-      "piezas_resumen": [
-        {
-          "numero_parte": "INT-7795",
-          "cantidad": 1,
-          "descripcion": "HORQUILLA PARA CASCADIA DD 15",
-          "costo_unitario": 2563
-        }
-      ]
-    },
-    {
       "id": "fac_hist_3711",
       "factura": "3711",
       "factura_normalizada": "3711",
@@ -37965,11 +37854,7 @@
           "descripcion": "CODO 3/4 A 1/2",
           "costo_unitario": 360
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-27"
+      ]
     },
     {
       "id": "fac_hist_1777",
@@ -38032,11 +37917,7 @@
           "descripcion": "TAMBOR DE FRENO UNEMOUNT PARA EJE DE REMOLQUE",
           "costo_unitario": 1800
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-27"
+      ]
     },
     {
       "id": "fac_hist_FAC20260410",
@@ -38069,11 +37950,7 @@
           "descripcion": "MANIVELA LARGA 21",
           "costo_unitario": 299.07
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-27"
+      ]
     },
     {
       "id": "fac_hist_MTY33193",
@@ -38094,11 +37971,7 @@
           "descripcion": "POSTENFRIADOR P/KENWORTH T680 DPKW11 / W6924002",
           "costo_unitario": 8500
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-26"
+      ]
     },
     {
       "id": "fac_hist_PE14827",
@@ -38167,11 +38040,7 @@
           "descripcion": "A05 FILTRO DE AIRE PRIMARIO",
           "costo_unitario": 1450
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-26"
+      ]
     },
     {
       "id": "fac_hist_MTY33139",
@@ -38192,11 +38061,7 @@
           "descripcion": "BOLSA DE AIRE PARA CABINA FREIGHTLINER",
           "costo_unitario": 500
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-26"
+      ]
     },
     {
       "id": "fac_hist_444134468",
@@ -38259,11 +38124,7 @@
           "descripcion": "FILTRO SEPARADOR DE COMBUSTIBLE",
           "costo_unitario": 128.18
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-26"
+      ]
     },
     {
       "id": "fac_hist_3705",
@@ -38296,11 +38157,7 @@
           "descripcion": "REDUCCION BUSHING DE LATON 1/2 A 3/8",
           "costo_unitario": 110
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-26"
+      ]
     },
     {
       "id": "fac_hist_FRM230650",
@@ -38321,11 +38178,7 @@
           "descripcion": "PEDAL ACELERADOR FREIGTHLINER",
           "costo_unitario": 2733
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-25"
+      ]
     },
     {
       "id": "fac_hist_1776",
@@ -38346,11 +38199,7 @@
           "descripcion": "CAJA DE DIRECCION HIDRÁULICA DE SERVICIO PESADO CASCADIA",
           "costo_unitario": 8500
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-25"
+      ]
     },
     {
       "id": "fac_hist_FAC20260363",
@@ -38371,11 +38220,7 @@
           "descripcion": "BASE PARA PATIN JOST",
           "costo_unitario": 1831.28
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-25"
+      ]
     },
     {
       "id": "fac_hist_F138318",
@@ -38396,11 +38241,7 @@
           "descripcion": "BALERO DE CENTRO CARDAN / SOPORTE CARDAN",
           "costo_unitario": 1717
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-25"
+      ]
     },
     {
       "id": "fac_hist_MTY33120",
@@ -38427,11 +38268,7 @@
           "descripcion": "BOLSA DE AIRE",
           "costo_unitario": 1100
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-25"
+      ]
     },
     {
       "id": "fac_hist_F138207",
@@ -38452,11 +38289,7 @@
           "descripcion": "BOLSA DE AIRE",
           "costo_unitario": 1100
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-19"
+      ]
     },
     {
       "id": "fac_hist_LA58925",
@@ -38489,11 +38322,7 @@
           "descripcion": "LLANTA 11 R 24.5 TRACCION NIPON",
           "costo_unitario": 3932.5
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-19"
+      ]
     },
     {
       "id": "fac_hist_F138173",
@@ -38526,11 +38355,7 @@
           "descripcion": "TAMBOR TRASERO 4707-4515",
           "costo_unitario": 1400
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-19"
+      ]
     },
     {
       "id": "fac_hist_F138175",
@@ -38557,11 +38382,7 @@
           "descripcion": "CRUCETA",
           "costo_unitario": 3105
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-19"
+      ]
     },
     {
       "id": "fac_hist_8558",
@@ -38594,11 +38415,7 @@
           "descripcion": "TUERCA DE SEGURIDAD PARA YUGO DE FLECHA CARDÁN",
           "costo_unitario": 320
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-19"
+      ]
     },
     {
       "id": "fac_hist_9410",
@@ -38619,11 +38436,7 @@
           "descripcion": "ABRAZ SIN FIN 6 3/4 - 7 5/8 BREEZE 25750",
           "costo_unitario": 196
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-19"
+      ]
     },
     {
       "id": "fac_hist_00114C",
@@ -38644,11 +38457,7 @@
           "descripcion": "LLANTA 11R22.6 ILINK AD683 148/145 M BL18PR TL",
           "costo_unitario": 3699
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-19"
+      ]
     },
     {
       "id": "fac_hist_0006",
@@ -38669,11 +38478,7 @@
           "descripcion": "LLANTA 11 R 24.5 TRACCION NIPON",
           "costo_unitario": 3932.5
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-19"
+      ]
     },
     {
       "id": "fac_hist_8548",
@@ -38694,11 +38499,7 @@
           "descripcion": "BOLSA DE AIRE PARA CABINA FREIGHTLINER",
           "costo_unitario": 500
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-19"
+      ]
     },
     {
       "id": "fac_hist_0763",
@@ -38719,11 +38520,7 @@
           "descripcion": "CODO TUERCA BARRIL 45 GRADOS 5/8 A 1/2",
           "costo_unitario": 365
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-19"
+      ]
     },
     {
       "id": "fac_hist_MTY32765",
@@ -38762,11 +38559,7 @@
           "descripcion": "AMORTIGUADOR TRASERO INTERNACIONAL",
           "costo_unitario": 985.5
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-16"
+      ]
     },
     {
       "id": "fac_hist_51237",
@@ -38787,11 +38580,7 @@
           "descripcion": "CONEXION RAPIDA TIPO Y 3/8 -3/8 A 1/4",
           "costo_unitario": 300
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-13"
+      ]
     },
     {
       "id": "fac_hist_F138054",
@@ -38824,11 +38613,7 @@
           "descripcion": "CAMARA DE SUSPENSION",
           "costo_unitario": 1209.92
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-13"
+      ]
     },
     {
       "id": "fac_hist_COMPROBANTESINFOLIO",
@@ -38849,11 +38634,7 @@
           "descripcion": "FILTRO SEPARADOR AIRE ACEITE",
           "costo_unitario": 200
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-13"
+      ]
     },
     {
       "id": "fac_hist_4441344156",
@@ -38922,11 +38703,7 @@
           "descripcion": "FILTRO DE ACEITE",
           "costo_unitario": 527.9
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-13"
+      ]
     },
     {
       "id": "fac_hist_F138006",
@@ -38947,11 +38724,7 @@
           "descripcion": "BOLSA DE AIRE",
           "costo_unitario": 1100
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-12"
+      ]
     },
     {
       "id": "fac_hist_ENTFOTOMWCP8WY4",
@@ -38972,11 +38745,7 @@
           "descripcion": "EMPAQUE JAULA TAPA PUNTERIAS /ADMICION",
           "costo_unitario": 620
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-11"
+      ]
     },
     {
       "id": "fac_hist_ENTFOTOMWCP2ZGV",
@@ -38997,11 +38766,7 @@
           "descripcion": "EMPAQUE PARA JAULA DE FRENO DE MOTOR",
           "costo_unitario": 742.6944
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-11"
+      ]
     },
     {
       "id": "fac_hist_ENTFOTOMWCOUXJ0",
@@ -39022,11 +38787,7 @@
           "descripcion": "EMPAQUE DE TURBO Y ESCAPE",
           "costo_unitario": 550
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-11"
+      ]
     },
     {
       "id": "fac_hist_3072",
@@ -39047,11 +38808,7 @@
           "descripcion": "INYECTORES ISM CUMMINS",
           "costo_unitario": 4200
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-11"
+      ]
     },
     {
       "id": "fac_hist_3651",
@@ -39072,11 +38829,7 @@
           "descripcion": "HUASA DE PARO 2\"",
           "costo_unitario": 125
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-11"
+      ]
     },
     {
       "id": "fac_hist_J4310",
@@ -39097,11 +38850,7 @@
           "descripcion": "CODO 3/8 * 11 CONEXIÓN RAPIDA",
           "costo_unitario": 300.44
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-11"
+      ]
     },
     {
       "id": "fac_hist_FRES37800",
@@ -39122,11 +38871,7 @@
           "descripcion": "VALVULA DE PROTECCION DE PRESION DE 3 PUERTOS",
           "costo_unitario": 1010
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-11"
+      ]
     },
     {
       "id": "fac_hist_1320",
@@ -39201,11 +38946,7 @@
           "descripcion": "CUBIERTA DEFENSA CASCADIA IZQUIERDA 08-17",
           "costo_unitario": 1199
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-10"
+      ]
     },
     {
       "id": "fac_hist_FRM229693",
@@ -39232,11 +38973,7 @@
           "descripcion": "KIT DE BUJES",
           "costo_unitario": 3750
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-10"
+      ]
     },
     {
       "id": "fac_hist_8544",
@@ -39257,11 +38994,7 @@
           "descripcion": "VALVULA NIVELADORA SUSPENSIÓN DELANTERA",
           "costo_unitario": 900
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-10"
+      ]
     },
     {
       "id": "fac_hist_ENTFOTOMWBCV3T5",
@@ -39282,11 +39015,7 @@
           "descripcion": "LODERA PARA TRACTOCAMION",
           "costo_unitario": 125
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-09"
+      ]
     },
     {
       "id": "fac_hist_MTY32451",
@@ -39307,11 +39036,7 @@
           "descripcion": "CUBETA DE GRASA P/CHASIS MERCEDES 16 KGS",
           "costo_unitario": 1500
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-09"
+      ]
     },
     {
       "id": "fac_hist_0241",
@@ -39332,11 +39057,7 @@
           "descripcion": "HORQUILLA PARA MATRACA (10019)",
           "costo_unitario": 190
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-09"
+      ]
     },
     {
       "id": "fac_hist_FRM229577",
@@ -39357,11 +39078,7 @@
           "descripcion": "PEDAL ACELERADOR FREIGTHLINER",
           "costo_unitario": 2733
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-07"
+      ]
     },
     {
       "id": "fac_hist_441343620",
@@ -39412,11 +39129,7 @@
           "descripcion": "FILTRO DE AIRE TIPO PANEL",
           "costo_unitario": 303.98
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-05"
+      ]
     },
     {
       "id": "fac_hist_HX1000",
@@ -39437,11 +39150,7 @@
           "descripcion": "PEDAL ACELERADOR FREIGTHLINER",
           "costo_unitario": 2733
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-05"
+      ]
     },
     {
       "id": "fac_hist_32247",
@@ -39462,11 +39171,7 @@
           "descripcion": "LIMPIAPARABRISAS 22\"",
           "costo_unitario": 80
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-03"
+      ]
     },
     {
       "id": "fac_hist_FRM229218",
@@ -39487,11 +39192,7 @@
           "descripcion": "PASTILLAS DE FRENO",
           "costo_unitario": 1850
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-03"
+      ]
     },
     {
       "id": "fac_hist_I39",
@@ -39518,11 +39219,7 @@
           "descripcion": "BALATA 4707 ",
           "costo_unitario": 280
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-03"
+      ]
     },
     {
       "id": "fac_hist_32180",
@@ -39549,11 +39246,7 @@
           "descripcion": "RETEN TRASERO",
           "costo_unitario": 0
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-02"
+      ]
     },
     {
       "id": "fac_hist_32196",
@@ -39592,11 +39285,7 @@
           "descripcion": "TAMBOR DE FRENO UNEMOUNT PARA EJE DE REMOLQUE",
           "costo_unitario": 1800
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-02"
+      ]
     },
     {
       "id": "fac_hist_ENTFOTOMVZIWIZH",
@@ -39617,11 +39306,7 @@
           "descripcion": "BOLSA DE AIRE",
           "costo_unitario": 1638.42
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-11-02"
+      ]
     },
     {
       "id": "fac_hist_ENTFOTOMVWOIK60",
@@ -39642,11 +39327,7 @@
           "descripcion": "CINTA GRIS PARA DUCTO",
           "costo_unitario": 58.8
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-31"
+      ]
     },
     {
       "id": "fac_hist_3621",
@@ -39673,11 +39354,7 @@
           "descripcion": "CONECTOR RAPIDO PARA MANGUERA DE AIRE / UNION PLASTICA / CONEXION RAPIDA 4MM",
           "costo_unitario": 125
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-31"
+      ]
     },
     {
       "id": "fac_hist_4441343233",
@@ -39698,11 +39375,7 @@
           "descripcion": "FILTRO DE AIRE PRIMARIO",
           "costo_unitario": 1447.03
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-30"
+      ]
     },
     {
       "id": "fac_hist_R028211",
@@ -39729,11 +39402,7 @@
           "descripcion": "CONEXION AQ71-P-4X4",
           "costo_unitario": 160
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-29"
+      ]
     },
     {
       "id": "fac_hist_1734",
@@ -39754,11 +39423,7 @@
           "descripcion": "BASE DE FAN CLUTCH DD15",
           "costo_unitario": 10100
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-29"
+      ]
     },
     {
       "id": "fac_hist_ENTFOTOMVSNE628",
@@ -39779,11 +39444,7 @@
           "descripcion": "CRUCETA",
           "costo_unitario": 3105
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-28"
+      ]
     },
     {
       "id": "fac_hist_32000",
@@ -39804,11 +39465,7 @@
           "descripcion": "BALERO DE CENTRO CARDAN / SOPORTE CARDAN",
           "costo_unitario": 1717
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-28"
+      ]
     },
     {
       "id": "fac_hist_31967",
@@ -39865,11 +39522,7 @@
           "descripcion": "SOPORTE  / BUJE DE CABINA",
           "costo_unitario": 1657
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-27"
+      ]
     },
     {
       "id": "fac_hist_2667",
@@ -39890,11 +39543,7 @@
           "descripcion": "FILTRO DE COMBUSTIBLE",
           "costo_unitario": 593.8
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-27"
+      ]
     },
     {
       "id": "fac_hist_ENTFOTOMVR6EHPO",
@@ -39957,11 +39606,7 @@
           "descripcion": "FILTRO DE COMBUSTIBLE",
           "costo_unitario": 734.3027999999999
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-27"
+      ]
     },
     {
       "id": "fac_hist_22430",
@@ -39994,11 +39639,7 @@
           "descripcion": "REP. SECADOR WABCO SS1200 PLUS",
           "costo_unitario": 5200
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-27"
+      ]
     },
     {
       "id": "fac_hist_ENTFOTOMVPXWKVA",
@@ -40019,11 +39660,7 @@
           "descripcion": "RETEN DE CIGUEÑAL TRASERO CUMMINS",
           "costo_unitario": 1590
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-26"
+      ]
     },
     {
       "id": "fac_hist_ENTFOTOMVMNOG2V",
@@ -40044,11 +39681,7 @@
           "descripcion": "VALVULA / CONEXION RAPIDA CODO 90 GRADOS 1/2 A 3/4",
           "costo_unitario": 125
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-24"
+      ]
     },
     {
       "id": "fac_hist_ENTFOTOMVLIEVLR",
@@ -40069,11 +39702,7 @@
           "descripcion": "EMPAQUE",
           "costo_unitario": 0
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-23"
+      ]
     },
     {
       "id": "fac_hist_ENTFOTOMVLIET8F",
@@ -40094,11 +39723,7 @@
           "descripcion": "TORNILLO",
           "costo_unitario": 178
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-23"
+      ]
     },
     {
       "id": "fac_hist_ENTFOTOMVLIER3I",
@@ -40119,11 +39744,7 @@
           "descripcion": "TORNILLO",
           "costo_unitario": 0
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-23"
+      ]
     },
     {
       "id": "fac_hist_ENTFOTOMVLHVNIG",
@@ -40144,11 +39765,7 @@
           "descripcion": "BUJE DE QUINTA RUEDA FONTAINE",
           "costo_unitario": 485
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-23"
+      ]
     },
     {
       "id": "fac_hist_ENTFOTOMVPIE7WO",
@@ -40169,11 +39786,7 @@
           "descripcion": "ACUMULADOR / BATERIA / PILA",
           "costo_unitario": 3888
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-23"
+      ]
     },
     {
       "id": "fac_hist_FACTEST7789",
@@ -40194,11 +39807,7 @@
           "descripcion": "FOCO H11 12V",
           "costo_unitario": 4.2
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-22"
+      ]
     },
     {
       "id": "fac_hist_ENTFOTOMVK6XBRL",
@@ -40219,11 +39828,7 @@
           "descripcion": "AMORTIGUADOR",
           "costo_unitario": 1250
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-22"
+      ]
     },
     {
       "id": "fac_hist_ENTFOTOMVK6OLVA",
@@ -40244,11 +39849,7 @@
           "descripcion": "AMORTIGUADOR TRASERO",
           "costo_unitario": 1250
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-22"
+      ]
     },
     {
       "id": "fac_hist_247047",
@@ -40275,11 +39876,7 @@
           "descripcion": "SOPORTE  / BUJE DE CABINA",
           "costo_unitario": 1657
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-22"
+      ]
     },
     {
       "id": "fac_hist_ENTFOTOMVK7GJ0M",
@@ -40300,11 +39897,7 @@
           "descripcion": "RETEN CIGÜEÑAL DELANTERO",
           "costo_unitario": 820
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-21"
+      ]
     },
     {
       "id": "fac_hist_ENTFOTOMVK7BOSR",
@@ -40315,7 +39908,7 @@
       "fecha_factura": "2026-10-21",
       "fecha_ingreso": "2026-10-21",
       "hora_ingreso": "05:58:08 p.m.",
-      "total_monto": 378,
+      "total_monto": 0,
       "total_piezas": 1,
       "total_items": 1,
       "piezas_resumen": [
@@ -40323,13 +39916,9 @@
           "numero_parte": "6306 2RS C3",
           "cantidad": 1,
           "descripcion": "BALERO",
-          "costo_unitario": 378
+          "costo_unitario": 0
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-21"
+      ]
     },
     {
       "id": "fac_hist_ENTFOTOMVK77KPA",
@@ -40350,11 +39939,7 @@
           "descripcion": "HUASA DE PARO 2\"",
           "costo_unitario": 125
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-21"
+      ]
     },
     {
       "id": "fac_hist_FERRETERIA",
@@ -40375,11 +39960,7 @@
           "descripcion": "VALVULA DE ESFERA NIQUELADA ROSCABLE / PASO",
           "costo_unitario": 78.5
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-21"
+      ]
     },
     {
       "id": "fac_hist_R028115",
@@ -40400,11 +39981,7 @@
           "descripcion": "MANG. BOOSTER 3/8 X 3.40 MT CON HEMBRAS REUSABLE FRENOS",
           "costo_unitario": 450
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-21"
+      ]
     },
     {
       "id": "fac_hist_F88429",
@@ -40467,11 +40044,7 @@
           "descripcion": "FILTRO PARA COMBUSTIBLE CARBURANTE",
           "costo_unitario": 890
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-20"
+      ]
     },
     {
       "id": "fac_hist_106761",
@@ -40492,11 +40065,7 @@
           "descripcion": "BOLSA DE AIRE",
           "costo_unitario": 1875.8621
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-19"
+      ]
     },
     {
       "id": "fac_hist_PE14148",
@@ -40507,7 +40076,7 @@
       "fecha_factura": "2026-10-19",
       "fecha_ingreso": "2026-10-19",
       "hora_ingreso": "04:08:11 p.m.",
-      "total_monto": 17219.98,
+      "total_monto": 0,
       "total_piezas": 1,
       "total_items": 1,
       "piezas_resumen": [
@@ -40515,13 +40084,9 @@
           "numero_parte": "97701-D3101",
           "cantidad": 1,
           "descripcion": "Compresor de Aire Acondicionado Automotriz",
-          "costo_unitario": 17219.98
+          "costo_unitario": 0
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-19"
+      ]
     },
     {
       "id": "fac_hist_4441342258",
@@ -40532,7 +40097,7 @@
       "fecha_factura": "2026-10-19",
       "fecha_ingreso": "2026-10-19",
       "hora_ingreso": "03:59:34 p.m.",
-      "total_monto": 1011.82,
+      "total_monto": 0,
       "total_piezas": 2,
       "total_items": 1,
       "piezas_resumen": [
@@ -40540,13 +40105,9 @@
           "numero_parte": "P555776",
           "cantidad": 2,
           "descripcion": "Filtro de combustible secundario enroscable",
-          "costo_unitario": 505.91
+          "costo_unitario": 0
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-19"
+      ]
     },
     {
       "id": "fac_hist_441342258",
@@ -40567,11 +40128,7 @@
           "descripcion": "FILTRO DE AIRE INTERNACIONAL",
           "costo_unitario": 2219.31
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-19"
+      ]
     },
     {
       "id": "fac_hist_ENTFOTOMVPY93YJ",
@@ -40592,11 +40149,7 @@
           "descripcion": "CAMARA DE SUSPENSION",
           "costo_unitario": 1209.92
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-16"
+      ]
     },
     {
       "id": "fac_hist_ENTFOTOMVK0HCU6",
@@ -40617,11 +40170,7 @@
           "descripcion": "TORNILLO BARRA CARDAN DE CABEZA HEXAGONAL M14 * 1,5",
           "costo_unitario": 70
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-16"
+      ]
     },
     {
       "id": "fac_hist_ENTFOTOMVK0GNAP",
@@ -40642,11 +40191,7 @@
           "descripcion": "TUERCA BARRA CARDAN HEXAGONAL TIPO 2 M14 * 1,5",
           "costo_unitario": 35
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-16"
+      ]
     },
     {
       "id": "fac_hist_1718",
@@ -40679,11 +40224,7 @@
           "descripcion": "MANGUERA PARA POST ENFRIADOR 4*8",
           "costo_unitario": 386
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-16"
+      ]
     },
     {
       "id": "fac_hist_8499",
@@ -40704,11 +40245,7 @@
           "descripcion": "MANGUERA PARA POST ENFRIADOR 4*8",
           "costo_unitario": 386
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-16"
+      ]
     },
     {
       "id": "fac_hist_4441342002",
@@ -40719,7 +40256,7 @@
       "fecha_factura": "2026-10-15",
       "fecha_ingreso": "2026-10-15",
       "hora_ingreso": "06:05:29 p.m.",
-      "total_monto": 20618.11,
+      "total_monto": 15992.79,
       "total_piezas": 24,
       "total_items": 9,
       "piezas_resumen": [
@@ -40733,7 +40270,7 @@
           "numero_parte": "P551858",
           "cantidad": 2,
           "descripcion": "P551858 COMBUSTIBLE",
-          "costo_unitario": 728.96
+          "costo_unitario": 0
         },
         {
           "numero_parte": "P609422",
@@ -40775,13 +40312,9 @@
           "numero_parte": "P559000",
           "cantidad": 6,
           "descripcion": "FILTROS DE ACEITE DONALDSON (LF14000)",
-          "costo_unitario": 527.9
+          "costo_unitario": 0
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-15"
+      ]
     },
     {
       "id": "fac_hist_83729",
@@ -40802,11 +40335,7 @@
           "descripcion": "RETEN CIGÜEÑAL DELANTERO",
           "costo_unitario": 820
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-12"
+      ]
     },
     {
       "id": "fac_hist_14146",
@@ -40827,11 +40356,7 @@
           "descripcion": "VALVULA REDUCTORA DE PRESIOM",
           "costo_unitario": 1832
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-10-12"
+      ]
     },
     {
       "id": "fac_hist_40998",
@@ -40870,11 +40395,7 @@
           "descripcion": "FILTRO DE ACEITE",
           "costo_unitario": 850
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-09-29"
+      ]
     },
     {
       "id": "fac_hist_226560",
@@ -40895,11 +40416,7 @@
           "descripcion": "DEPOSITO DE DIRECCION",
           "costo_unitario": 3393.9
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-09-28"
+      ]
     },
     {
       "id": "fac_hist_A142",
@@ -40910,7 +40427,7 @@
       "fecha_factura": "2026-09-24",
       "fecha_ingreso": "2026-09-24",
       "hora_ingreso": "10:00:00",
-      "total_monto": 20306.21,
+      "total_monto": 9528,
       "total_piezas": 84,
       "total_items": 19,
       "piezas_resumen": [
@@ -40930,55 +40447,51 @@
           "numero_parte": "",
           "cantidad": 5,
           "descripcion": "UNIO TUERCA BARRIL 1/4",
-          "costo_unitario": 79.85
+          "costo_unitario": 0
         },
         {
           "numero_parte": "",
           "cantidad": 5,
           "descripcion": "UNIO TUERCA BARRIL 1/8",
-          "costo_unitario": 117.18
+          "costo_unitario": 0
         },
         {
           "numero_parte": "",
           "cantidad": 5,
           "descripcion": "UNION TUERCA BARRIL 1/2",
-          "costo_unitario": 163.09
+          "costo_unitario": 0
         },
         {
           "numero_parte": "",
           "cantidad": 5,
           "descripcion": "UNIDAD RAPIDA 1/4",
-          "costo_unitario": 100.05
+          "costo_unitario": 0
         },
         {
           "numero_parte": "",
           "cantidad": 5,
           "descripcion": "UNIDAD RAPIDA 3/8",
-          "costo_unitario": 123.66
+          "costo_unitario": 0
         },
         {
           "numero_parte": "",
           "cantidad": 5,
           "descripcion": "UNIDAD RAPIDA 1/2",
-          "costo_unitario": 163.69
+          "costo_unitario": 0
         },
         {
           "numero_parte": "",
           "cantidad": 2,
           "descripcion": "UNIDAD RAPIDA 5/8",
-          "costo_unitario": 249.93
+          "costo_unitario": 0
         },
         {
           "numero_parte": "",
           "cantidad": 5,
           "descripcion": "GRIFO DE TIRON 1/4",
-          "costo_unitario": 135.85
+          "costo_unitario": 0
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-09-24"
+      ]
     },
     {
       "id": "fac_hist_1679",
@@ -40989,7 +40502,7 @@
       "fecha_factura": "2026-09-24",
       "fecha_ingreso": "2026-09-24",
       "hora_ingreso": "10:00:00",
-      "total_monto": 7619.6,
+      "total_monto": 7418,
       "total_piezas": 19,
       "total_items": 5,
       "piezas_resumen": [
@@ -41015,7 +40528,7 @@
           "numero_parte": "",
           "cantidad": 8,
           "descripcion": "JUNTA / EMPAQUE MAZA EJE DELANTERA 6 BARRENOS",
-          "costo_unitario": 25.2
+          "costo_unitario": 0
         },
         {
           "numero_parte": "1R12432",
@@ -41023,11 +40536,7 @@
           "descripcion": "BOLSA DE AIRE CABINA CASCADIA",
           "costo_unitario": 1596
         }
-      ],
-      "condicion_pago": "CONTADO",
-      "dias_credito": 0,
-      "estado_pago": "PAGADO",
-      "fecha_vencimiento": "2026-09-24"
+      ]
     }
   ],
   "usuarios": [

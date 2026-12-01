@@ -1394,12 +1394,28 @@ async function guardarAlmacenData(almData) {
         try {
             await client.query('BEGIN');
             const catalog = almData.catalog || {};
-            for (const [idPieza, item] of Object.entries(catalog)) {
+            const catEntries = Object.entries(catalog);
+            const CAT_BATCH = 200;
+            for (let i = 0; i < catEntries.length; i += CAT_BATCH) {
+                const chunk = catEntries.slice(i, i + CAT_BATCH);
+                const values = [];
+                const placeholders = chunk.map(([idPieza, item], idx) => {
+                    const base = idx * 13;
+                    values.push(
+                        String(idPieza), String(item.numero_parte || ''), String(item.descripcion || ''), String(item.marca || ''),
+                        Number(item.stock_actual) || 0, Number(item.stock_minimo) || 0,
+                        String(item.rack || ''), String(item.nivel || ''), Number(item.precio_unitario) || 0,
+                        String(item.almacen || 'Almacén de Refacciones'), String(item.almacen_id || 'refacciones'),
+                        String(item.unidad || item.unidad_medida || 'PZ'), JSON.stringify(item)
+                    );
+                    return `($${base+1}, $${base+2}, $${base+3}, $${base+4}, $${base+5}, $${base+6}, $${base+7}, $${base+8}, $${base+9}, $${base+10}, $${base+11}, $${base+12}, $${base+13}, CURRENT_TIMESTAMP)`;
+                }).join(', ');
+
                 await client.query(`
                     INSERT INTO almacen_catalog (
                         id_pieza, numero_parte, descripcion, marca, stock_actual, stock_minimo,
                         rack, nivel, precio_unitario, almacen, almacen_id, unidad_medida, datos_extra, updated_at
-                    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, CURRENT_TIMESTAMP)
+                    ) VALUES ${placeholders}
                     ON CONFLICT (id_pieza) DO UPDATE SET
                         numero_parte = EXCLUDED.numero_parte,
                         descripcion = EXCLUDED.descripcion,
@@ -1414,26 +1430,41 @@ async function guardarAlmacenData(almData) {
                         unidad_medida = EXCLUDED.unidad_medida,
                         datos_extra = EXCLUDED.datos_extra,
                         updated_at = CURRENT_TIMESTAMP;
-                `, [
-                    String(idPieza), String(item.numero_parte || ''), String(item.descripcion || ''), String(item.marca || ''),
-                    Number(item.stock_actual) || 0, Number(item.stock_minimo) || 0,
-                    String(item.rack || ''), String(item.nivel || ''), Number(item.precio_unitario) || 0,
-                    String(item.almacen || 'Almacén de Refacciones'), String(item.almacen_id || 'refacciones'),
-                    String(item.unidad || item.unidad_medida || 'PZ'), JSON.stringify(item)
-                ]);
+                `, values);
             }
 
-            const movs = almData.movimientos || almData.salidas || [];
-            for (const m of movs) {
-                const pu = Number(m.costo_unitario !== undefined ? m.costo_unitario : m.precio_unitario) || 0;
-                const cantVal = (m.cantidad !== undefined && m.cantidad !== null && m.cantidad !== '') ? Number(m.cantidad) : 1;
-                const tot = Number(m.costo_total !== undefined ? m.costo_total : (m.total_costo !== undefined ? m.total_costo : (cantVal * pu))) || 0;
+            const rawMovs = almData.movimientos || almData.salidas || [];
+            // Deduplicar por id para evitar conflicto doble dentro del mismo lote
+            const movsById = new Map();
+            for (const m of rawMovs) {
+                if (m && m.id) movsById.set(String(m.id), m);
+            }
+            const movs = Array.from(movsById.values());
+            const MOV_BATCH = 200;
+            for (let i = 0; i < movs.length; i += MOV_BATCH) {
+                const chunk = movs.slice(i, i + MOV_BATCH);
+                const values = [];
+                const placeholders = chunk.map((m, idx) => {
+                    const base = idx * 20;
+                    const pu = Number(m.costo_unitario !== undefined ? m.costo_unitario : m.precio_unitario) || 0;
+                    const cantVal = (m.cantidad !== undefined && m.cantidad !== null && m.cantidad !== '') ? Number(m.cantidad) : 1;
+                    const tot = Number(m.costo_total !== undefined ? m.costo_total : (m.total_costo !== undefined ? m.total_costo : (cantVal * pu))) || 0;
+                    values.push(
+                        String(m.id), String(m.tipo || 'S'), String(m.folio || ''), String(m.fecha || ''), String(m.hora || ''),
+                        String(m.id_pieza || ''), String(m.numero_parte || ''), String(m.descripcion || ''), String(m.marca || ''),
+                        cantVal, String(m.unidad_camion || m.unidad || ''), String(m.solicitante || ''),
+                        pu, tot, String(m.factura || ''), String(m.proveedor || ''), String(m.ubicacion || ''), String(m.motivo || ''),
+                        Boolean(m.anulado), JSON.stringify(m)
+                    );
+                    return `($${base+1}, $${base+2}, $${base+3}, $${base+4}, $${base+5}, $${base+6}, $${base+7}, $${base+8}, $${base+9}, $${base+10}, $${base+11}, $${base+12}, $${base+13}, $${base+14}, $${base+15}, $${base+16}, $${base+17}, $${base+18}, $${base+19}, $${base+20})`;
+                }).join(', ');
+
                 await client.query(`
                     INSERT INTO almacen_movimientos (
                         id, tipo, folio, fecha, hora, id_pieza, numero_parte, descripcion, marca,
                         cantidad, unidad_camion, solicitante, precio_unitario, costo_total, factura,
                         proveedor, ubicacion, motivo, anulado, datos_extra
-                    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)
+                    ) VALUES ${placeholders}
                     ON CONFLICT (id) DO UPDATE SET
                         tipo = EXCLUDED.tipo,
                         folio = EXCLUDED.folio,
@@ -1454,13 +1485,7 @@ async function guardarAlmacenData(almData) {
                         motivo = EXCLUDED.motivo,
                         anulado = EXCLUDED.anulado,
                         datos_extra = EXCLUDED.datos_extra;
-                `, [
-                    String(m.id), String(m.tipo || 'S'), String(m.folio || ''), String(m.fecha || ''), String(m.hora || ''),
-                    String(m.id_pieza || ''), String(m.numero_parte || ''), String(m.descripcion || ''), String(m.marca || ''),
-                    cantVal, String(m.unidad_camion || m.unidad || ''), String(m.solicitante || ''),
-                    pu, tot, String(m.factura || ''), String(m.proveedor || ''), String(m.ubicacion || ''), String(m.motivo || ''),
-                    Boolean(m.anulado), JSON.stringify(m)
-                ]);
+                `, values);
             }
             await client.query('COMMIT');
             return true;

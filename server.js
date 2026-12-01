@@ -1,3 +1,33 @@
+process.env.TZ = 'America/Monterrey';
+const MX_TZ = 'America/Monterrey';
+function getMxDateISO(d = new Date()) {
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: MX_TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+  } catch (e) {
+    return d.toISOString().slice(0, 10);
+  }
+}
+function getMxDateSlash(d = new Date()) {
+  try {
+    return d.toLocaleDateString('es-MX', { timeZone: MX_TZ });
+  } catch (e) {
+    return d.toLocaleDateString('es-MX');
+  }
+}
+function getMxTimeStr(d = new Date(), withSeconds = true) {
+  try {
+    return d.toLocaleTimeString('es-MX', {
+      timeZone: MX_TZ,
+      hour: '2-digit',
+      minute: '2-digit',
+      ...(withSeconds ? { second: '2-digit' } : {}),
+      hour12: true
+    });
+  } catch (e) {
+    return d.toLocaleTimeString('es-MX');
+  }
+}
+
 let express, cors, multer, xlsx;
 try {
     express = require('express');
@@ -644,18 +674,14 @@ function saveRescates(rescates) {
 
 // --- Helper Funciones de Base de Datos y Fechas ---
 function getFechaActualISO() {
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
+    return getMxDateISO();
 }
 
 function formatearFechaTitulo(fechaISO) {
     try {
         const [y, m, d] = fechaISO.split('-').map(Number);
         const date = new Date(y, m - 1, d);
-        return date.toLocaleDateString('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        return date.toLocaleDateString('es-MX', { timeZone: MX_TZ, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
     } catch (e) {
         return fechaISO;
     }
@@ -901,7 +927,7 @@ function sincronizarFoliosConAlmacen(origen = 'Watcher Almacén') {
                 solicitante: m.solicitante || 'Almacén',
                 estado: 'RECIBIDA_TALLER',
                 tipo_trabajo: tipoTrabajo,
-                fecha_recepcion: m.fecha || new Date().toISOString().slice(0, 10),
+                fecha_recepcion: m.fecha || getMxDateISO(),
                 hora_recepcion: m.hora || ''
             };
         });
@@ -1114,7 +1140,7 @@ function sincronizarRemolquesConAlmacen(origen = 'Sistema') {
                 folio_almacen: m.folio || folioBuscado || r.folio_almacen || '',
                 solicitante: m.solicitante || 'Almacén',
                 estado: 'RECIBIDA_TALLER',
-                fecha_recepcion: m.fecha || new Date().toISOString().slice(0, 10),
+                fecha_recepcion: m.fecha || getMxDateISO(),
                 hora_recepcion: m.hora || ''
             };
         });
@@ -1468,7 +1494,7 @@ function ejecutarRolloverMedianoche(fechaAnterior, fechaNueva) {
 function registrarMovimientoJornada(unidad_id, tipo, descripcion, autor = 'Jefe de Taller') {
     const jornada = getJornadaActual();
     const now = new Date();
-    const hora = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const hora = getMxTimeStr(now, true);
     const nuevoMov = {
         id: `mov_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
         fecha: jornada.fecha,
@@ -2122,8 +2148,8 @@ app.post('/api/unidad/:id/liberar', (req, res) => {
 
     const unidad = unidades[idx];
     let folioFinal = String(folio !== undefined ? folio : (folio_almacen || orden_mantenimiento || unidad.folio_almacen || '')).trim();
-    const fechaSalida = new Date().toLocaleDateString('es-MX');
-    const horaSalida = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+    const fechaSalida = getMxDateSlash();
+    const horaSalida = getMxTimeStr(new Date(), false);
 
     if (!folioFinal) {
         folioFinal = `OM-${unitId}-${fechaSalida.replace(/\//g, '')}`;
@@ -2246,8 +2272,8 @@ app.post('/api/unidad/:id/reincorporar', (req, res) => {
     unidad.archivada = false;
     unidad.estado = unidad.estado || 'proceso';
 
-    const fechaReinc = new Date().toLocaleDateString('es-MX');
-    const horaReinc = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+    const fechaReinc = getMxDateSlash();
+    const horaReinc = getMxTimeStr(new Date(), false);
     if (!Array.isArray(unidad.historial)) unidad.historial = [];
     unidad.historial.push({
         fecha: fechaReinc,
@@ -2297,7 +2323,7 @@ app.post('/api/preventivo/:unidad/actualizar-servicio', (req, res) => {
             const inter = Number(intervalo) || (isSitrak ? 30000 : 35000);
             const km = Number(km_actual || (item ? item.km_actual : 0));
             const prox = km + inter;
-            const fecha = fecha_realizado || new Date().toLocaleDateString('es-MX');
+            const fecha = fecha_realizado || getMxDateSlash();
 
             const updatedData = {
                 unidad: unidadId,
@@ -2655,7 +2681,7 @@ app.post('/api/bitacora/cierre-manual', (req, res) => {
     });
 
     const now = new Date();
-    const hora = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const hora = getMxTimeStr(now, true);
 
     const snapshot = {
         id: `snap_${jornada.fecha.replace(/-/g, '')}_${Date.now()}`,
@@ -2700,7 +2726,7 @@ app.post('/api/bitacora/snapshot', (req, res) => {
     });
 
     const now = new Date();
-    const hora = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const hora = getMxTimeStr(now, true);
 
     const nuevoSnapshot = {
         id: `snap_${Date.now()}`,
@@ -2823,8 +2849,8 @@ app.put('/api/almacen/ordenes/:id', (req, res) => {
         if (fecha_entrega_esperada !== undefined) orden.fecha_entrega_esperada = fecha_entrega_esperada;
         if (prioridad) orden.prioridad = prioridad;
         if (estatus === 'RECIBIDA') {
-            orden.fecha_recepcion = new Date().toISOString().slice(0, 10);
-            orden.hora_recepcion = new Date().toLocaleTimeString('es-MX');
+            orden.fecha_recepcion = getMxDateISO();
+            orden.hora_recepcion = getMxTimeStr(new Date(), true);
             orden.recibido_por = recibido_por || 'Jefe de Taller CESS';
             if (factura) orden.factura_asociada = factura;
         }
@@ -2890,8 +2916,8 @@ app.post('/api/almacen/ordenes/:id/recibir', (req, res) => {
         }
 
         orden.estatus = 'RECIBIDA';
-        orden.fecha_recepcion = new Date().toISOString().slice(0, 10);
-        orden.hora_recepcion = new Date().toLocaleTimeString('es-MX');
+        orden.fecha_recepcion = getMxDateISO();
+        orden.hora_recepcion = getMxTimeStr(new Date(), true);
         orden.recibido_por = recibido_por || 'Jefe de Taller CESS';
         orden.factura_asociada = factura || orden.folio;
 
@@ -3254,8 +3280,8 @@ app.post('/api/almacen/salida-taller', (req, res) => {
             cantidad: cant,
             unidad_camion: String(unidad_id),
             solicitante: solicitante || 'Jefe de Taller',
-            fecha: new Date().toISOString().slice(0, 10),
-            hora: new Date().toLocaleTimeString('es-MX'),
+            fecha: getMxDateISO(),
+            hora: getMxTimeStr(new Date(), true),
             notas: notas || `Instalada en Unidad ${unidad_id} en Taller Diésel`
         };
         almacenData.movimientos.unshift(movimiento);
@@ -3347,8 +3373,8 @@ app.post('/api/taller/pieza/agregar', (req, res) => {
             const nuevaOC = {
                 id: `oc_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
                 folio: folio_oc,
-                fecha_creacion: new Date().toISOString().slice(0, 10),
-                hora_creacion: new Date().toLocaleTimeString('es-MX'),
+                fecha_creacion: getMxDateISO(),
+                hora_creacion: getMxTimeStr(new Date(), true),
                 proveedor: proveedor || marca || 'Proveedor Requisición Taller',
                 solicitante: solicitante || 'Jefe de Taller CESS',
                 estatus: 'PENDIENTE',
@@ -3458,8 +3484,8 @@ app.post('/api/taller/pieza/solicitar-compra', (req, res) => {
         const nuevaOC = {
             id: `oc_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
             folio: folio_oc,
-            fecha_creacion: new Date().toISOString().slice(0, 10),
-            hora_creacion: new Date().toLocaleTimeString('es-MX'),
+            fecha_creacion: getMxDateISO(),
+            hora_creacion: getMxTimeStr(new Date(), true),
             proveedor: proveedor || pieza.marca || 'Proveedor Requisición Taller',
             solicitante: solicitante || 'Jefe de Taller CESS',
             estatus: 'PENDIENTE',
@@ -3549,8 +3575,8 @@ app.post('/api/taller/pieza/autorizar-salida', (req, res) => {
         const mov = {
             id: `mov_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
             tipo: 'S',
-            fecha: new Date().toISOString().slice(0, 10),
-            hora: new Date().toLocaleTimeString('es-MX'),
+            fecha: getMxDateISO(),
+            hora: getMxTimeStr(new Date(), true),
             id_pieza: pieza.id_pieza || (itemCatalog ? itemCatalog.id : ''),
             numero_parte: pieza.numero_parte || (itemCatalog ? itemCatalog.numero_parte : ''),
             descripcion: pieza.descripcion,
@@ -3615,8 +3641,8 @@ app.post('/api/taller/pieza/dar-entrada', (req, res) => {
             const oc = almacendata.ordenes_compra.find(o => o.folio === pieza.folio_oc);
             if (oc) {
                 oc.estatus = 'RECIBIDA';
-                oc.fecha_recepcion = new Date().toISOString().slice(0, 10);
-                oc.hora_recepcion = new Date().toLocaleTimeString('es-MX');
+                oc.fecha_recepcion = getMxDateISO();
+                oc.hora_recepcion = getMxTimeStr(new Date(), true);
                 oc.recibido_por = recibido_por || 'Jefe de Taller';
                 if (folio_factura) oc.factura_asociada = folio_factura;
             }
@@ -3628,8 +3654,8 @@ app.post('/api/taller/pieza/dar-entrada', (req, res) => {
         const movEntrada = {
             id: `mov_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
             tipo: 'E',
-            fecha: new Date().toISOString().slice(0, 10),
-            hora: new Date().toLocaleTimeString('es-MX'),
+            fecha: getMxDateISO(),
+            hora: getMxTimeStr(new Date(), true),
             id_pieza: pieza.id_pieza || '',
             numero_parte: pieza.numero_parte || '',
             descripcion: pieza.descripcion,
@@ -3993,7 +4019,7 @@ Responde con precisión ejecutiva, cifras exactas, tono corporativo profesional 
         }
     }
 
-    let respuestaAutomatica = `*Resumen de Estado de Flotilla (${new Date().toLocaleDateString('es-MX')}):*\n\n`;
+    let respuestaAutomatica = `*Resumen de Estado de Flotilla (${getMxDateSlash()}):*\n\n`;
     respuestaAutomatica += `• Total en Taller: ${metricas.total} unidades\n`;
     respuestaAutomatica += `• En Reparación Mayor / Presupuesto: ${metricas.porEstado.mayor} unidades\n`;
     respuestaAutomatica += `• En Proceso de Reparación: ${metricas.porEstado.proceso} unidades\n`;
@@ -4358,8 +4384,8 @@ app.post('/api/unidad/:id/avance', (req, res) => {
 
     if (!Array.isArray(unidad.avances)) unidad.avances = [];
     const now = new Date();
-    const hora = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
-    const fecha = now.toLocaleDateString('es-MX');
+    const hora = getMxTimeStr(now, false);
+    const fecha = getMxDateSlash(now);
 
     const nuevoAvance = {
         id: `av_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`,
@@ -4548,7 +4574,7 @@ app.post('/api/unidad/:id/generar-folio-almacen', (req, res) => {
     
     if (!Array.isArray(unidad.historial)) unidad.historial = [];
     unidad.historial.unshift({
-        fecha: new Date().toLocaleDateString('es-MX') + ' ' + new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }),
+        fecha: getMxDateSlash() + ' ' + getMxTimeStr(new Date(), false),
         evento: desc,
         tipo: 'generacion_folio_almacen',
         autor: solicitante || 'Encargado de Taller'
@@ -4563,8 +4589,8 @@ app.post('/api/unidad/:id/generar-folio-almacen', (req, res) => {
         solicitante: solicitante || 'Encargado de Taller',
         motivo: motivo || unidad.reporte || 'Reparación en taller',
         refacciones_solicitadas: refacciones || 'Evaluación técnica',
-        fecha: new Date().toISOString().slice(0, 10),
-        hora: new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }),
+        fecha: getMxDateISO(),
+        hora: getMxTimeStr(new Date(), false),
         estado_taller: unidad.estado || 'proceso',
         estatus: 'ABIERTO',
         creado_desde: 'Taller Pro CESS',
@@ -4760,7 +4786,7 @@ app.get('/api/almacen/folios-taller', (req, res) => {
             estado_taller: u.estado || 'proceso',
             defecto: u.defecto || u.reporte || 'Reparación en taller',
             solicitante: 'Encargado de Taller',
-            fecha_apertura: u.fecha_ingreso || new Date().toISOString().slice(0, 10),
+            fecha_apertura: u.fecha_ingreso || getMxDateISO(),
             piezas: [],
             costo_acumulado: 0
         });
@@ -4776,7 +4802,7 @@ app.get('/api/almacen/folios-taller', (req, res) => {
                 estado_taller: fr.estado_taller || 'proceso',
                 defecto: fr.motivo || fr.refacciones_solicitadas || 'Reparación en taller',
                 solicitante: fr.solicitante || 'Encargado de Taller',
-                fecha_apertura: fr.fecha || new Date().toISOString().slice(0, 10),
+                fecha_apertura: fr.fecha || getMxDateISO(),
                 piezas: [],
                 costo_acumulado: 0
             });
@@ -4831,8 +4857,8 @@ app.post('/api/almacen/folio/:folio/surtir-pieza', (req, res) => {
     item.stock_actual = (Number(item.stock_actual) || 0) - cant;
 
     const now = new Date();
-    const fecha = now.toISOString().slice(0, 10);
-    const hora = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+    const fecha = getMxDateISO(now);
+    const hora = getMxTimeStr(now, false);
 
     // Determinar unidad asociada (en tablero activo o archivada)
     const unidades = getUnidades();
@@ -4993,7 +5019,7 @@ app.post('/api/unidad/:id/clasificar-procedimiento', (req, res) => {
 
     if (!Array.isArray(u.historial)) u.historial = [];
     u.historial.unshift({
-        fecha: new Date().toLocaleDateString('es-MX') + ' ' + new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }),
+        fecha: getMxDateSlash() + ' ' + getMxTimeStr(new Date(), false),
         evento: `Procedimiento actualizado a: ${(u.tipo_procedimiento || 'General').toUpperCase()}${u.proveedor_externo ? ` (Proveedor: ${u.proveedor_externo})` : ''}`,
         tipo: 'clasificacion_procedimiento',
         autor: 'Gerencia'
@@ -5042,7 +5068,7 @@ app.post('/api/unidad/:id/clasificar-pieza', (req, res) => {
 
     if (!Array.isArray(u.historial)) u.historial = [];
     u.historial.unshift({
-        fecha: new Date().toLocaleDateString('es-MX') + ' ' + new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }),
+        fecha: getMxDateSlash() + ' ' + getMxTimeStr(new Date(), false),
         evento: `Refacción "${pz.descripcion}" reclasificada como ${tipo_trabajo.toUpperCase()}`,
         tipo: 'clasificacion_pieza',
         autor: 'Gerencia'
@@ -5179,8 +5205,8 @@ app.post('/api/unidad/deteccion', (req, res) => {
 
     const unidades = getUnidades();
     let u = unidades.find(x => String(x.id).trim() === String(unidad).trim());
-    const hora = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
-    const fecha = new Date().toLocaleDateString('es-MX');
+    const hora = getMxTimeStr(new Date(), false);
+    const fecha = getMxDateSlash();
 
     const descDeteccion = `[DETECCIÓN ${prioridad || 'MEDIA'}] ${situacion || ''}\nRefacciones: ${refacciones || 'Por evaluar'}\nTrabajos: ${trabajos || 'Revisión en patio'}\nReportó: ${reportado_por || 'Supervisor'}`;
 
@@ -5457,8 +5483,8 @@ app.post('/api/rescates', (req, res) => {
         unidad: String(data.unidad).trim(),
         operador: data.operador || 'Operador CESS',
         telefono_operador: data.telefono_operador || data.tel || '',
-        fecha: data.fecha || now.toLocaleDateString('es-MX'),
-        hora_reporte: data.hora_reporte || now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }),
+        fecha: data.fecha || getMxDateSlash(now),
+        hora_reporte: data.hora_reporte || getMxTimeStr(now, false),
         carretera: carreteraVal,
         kilometro: kmVal,
         km: kmVal,
@@ -5520,13 +5546,13 @@ app.post('/api/rescates', (req, res) => {
             reporte: descRescate,
             notas: nuevoRescate.notas || '',
             costo: Number(nuevoRescate.costo_estimado) || 0,
-            fechaRefaccion: nuevoRescate.fecha || new Date().toISOString().slice(0, 10),
+            fechaRefaccion: nuevoRescate.fecha || getMxDateISO(),
             categoriaFalla: nuevoRescate.tipo_falla || 'Mecánica',
             folio_almacen: '',
             piezas: [],
             avances: [{
-                fecha: new Date().toLocaleDateString('es-MX'),
-                hora: new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }),
+                fecha: getMxDateSlash(),
+                hora: getMxTimeStr(new Date(), false),
                 texto: ` Auxilio en carretera registrado: ${nuevoRescate.carretera} (${kmVal}). Falla: ${nuevoRescate.falla_reportada}`,
                 mecanico: nuevoRescate.mecanico_asignado || 'Auxilio Móvil',
                 porcentaje: 20
@@ -5555,7 +5581,7 @@ app.post('/api/rescates/:id/concluir', (req, res) => {
     rescate.estado = 'CONCLUIDO';
     rescate.estatus = 'CONCLUIDO';
     rescate.costo_real = Number(costo_real) || rescate.costo_estimado;
-    rescate.hora_conclusion = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+    rescate.hora_conclusion = getMxTimeStr(new Date(), false);
     if (tiempo_resolucion) rescate.tiempo_resolucion = tiempo_resolucion;
     if (notas_conclusion) rescate.notas = `${rescate.notas || ''}\n[Conclusión]: ${notas_conclusion}`.trim();
 
@@ -5610,8 +5636,8 @@ app.post('/api/rescates/:id/avance', (req, res) => {
     if (!rescate) return res.status(404).json({ error: 'Rescate no encontrado' });
 
     const nuevoAvance = {
-        fecha: new Date().toLocaleDateString('es-MX'),
-        hora: new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }),
+        fecha: getMxDateSlash(),
+        hora: getMxTimeStr(new Date(), false),
         texto: (texto || 'Actualización en ruta').trim(),
         porcentaje: Number(porcentaje) || 50,
         mecanico: (mecanico || rescate.mecanico_asignado || 'Auxilio Móvil').trim()
@@ -5656,8 +5682,8 @@ app.post('/api/remolques/:id/liberar', (req, res) => {
         return res.status(404).json({ error: `Remolque ${remId} no encontrado` });
     }
     const r = remolques[idx];
-    const fechaSalida = new Date().toLocaleDateString('es-MX');
-    const horaSalida = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+    const fechaSalida = getMxDateSlash();
+    const horaSalida = getMxTimeStr(new Date(), false);
 
     r.archivado = true;
     r.fecha_liberacion = fechaSalida;
@@ -5768,8 +5794,8 @@ app.post('/api/remolque/:id', (req, res) => {
         costo: Number(data.costo) || 0,
         sucursal: data.sucursal || 'Apodaca',
         folio_almacen: data.folio_almacen ? String(data.folio_almacen).trim() : '',
-        fecha: data.fecha || (data.fechaIngreso && data.fechaIngreso.includes('/') ? data.fechaIngreso.split('/').reverse().join('-') : new Date().toISOString().slice(0, 10)),
-        fechaIngreso: data.fechaIngreso || new Date().toLocaleDateString('es-MX')
+        fecha: data.fecha || (data.fechaIngreso && data.fechaIngreso.includes('/') ? data.fechaIngreso.split('/').reverse().join('-') : getMxDateISO()),
+        fechaIngreso: data.fechaIngreso || getMxDateSlash()
     };
 
     if (idx >= 0) {
@@ -6306,12 +6332,12 @@ app.get('/api/taller/reportes/costos', (req, res) => {
 
     // Calcular fechas según preset si no vienen explícitas
     if (preset === 'hoy') {
-      const hoyISO = ahora.toISOString().slice(0, 10);
+      const hoyISO = getMxDateISO(ahora);
       desde = hoyISO;
       hasta = hoyISO;
     } else if (preset === 'ayer') {
       const ayer = new Date(ahora.getTime() - 86400000);
-      const ayerISO = ayer.toISOString().slice(0, 10);
+      const ayerISO = getMxDateISO(ayer);
       desde = ayerISO;
       hasta = ayerISO;
     } else if (preset === 'semana') {
@@ -6321,30 +6347,30 @@ app.get('/api/taller/reportes/costos', (req, res) => {
       lunes.setDate(ahora.getDate() - day + 1);
       const domingo = new Date(lunes);
       domingo.setDate(lunes.getDate() + 6);
-      desde = lunes.toISOString().slice(0, 10);
-      hasta = domingo.toISOString().slice(0, 10);
+      desde = getMxDateISO(lunes);
+      hasta = getMxDateISO(domingo);
     } else if (preset === 'semana_pasada') {
       const day = ahora.getDay() || 7;
       const lunesPasado = new Date(ahora);
       lunesPasado.setDate(ahora.getDate() - day - 6);
       const domingoPasado = new Date(lunesPasado);
       domingoPasado.setDate(lunesPasado.getDate() + 6);
-      desde = lunesPasado.toISOString().slice(0, 10);
-      hasta = domingoPasado.toISOString().slice(0, 10);
+      desde = getMxDateISO(lunesPasado);
+      hasta = getMxDateISO(domingoPasado);
     } else if (preset === 'mes') {
       const mesInicio = new Date(ahora.getFullYear(), ahora.getMonth(), 1);
       const mesFin = new Date(ahora.getFullYear(), ahora.getMonth() + 1, 0);
-      desde = mesInicio.toISOString().slice(0, 10);
-      hasta = mesFin.toISOString().slice(0, 10);
+      desde = getMxDateISO(mesInicio);
+      hasta = getMxDateISO(mesFin);
     } else if (preset === 'mes_pasado') {
       const mesPasadoInicio = new Date(ahora.getFullYear(), ahora.getMonth() - 1, 1);
       const mesPasadoFin = new Date(ahora.getFullYear(), ahora.getMonth(), 0);
-      desde = mesPasadoInicio.toISOString().slice(0, 10);
-      hasta = mesPasadoFin.toISOString().slice(0, 10);
+      desde = getMxDateISO(mesPasadoInicio);
+      hasta = getMxDateISO(mesPasadoFin);
     }
 
     if (!desde) desde = '2026-11-01';
-    if (!hasta) hasta = ahora.toISOString().slice(0, 10);
+    if (!hasta) hasta = getMxDateISO(ahora);
 
     const normalizarFechaISO = (fStr) => {
       if (!fStr) return '';

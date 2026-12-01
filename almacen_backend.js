@@ -1,3 +1,33 @@
+process.env.TZ = 'America/Monterrey';
+const MX_TZ = 'America/Monterrey';
+function getMxDateISO(d = new Date()) {
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: MX_TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+  } catch (e) {
+    return d.toISOString().slice(0, 10);
+  }
+}
+function getMxDateSlash(d = new Date()) {
+  try {
+    return d.toLocaleDateString('es-MX', { timeZone: MX_TZ });
+  } catch (e) {
+    return d.toLocaleDateString('es-MX');
+  }
+}
+function getMxTimeStr(d = new Date(), withSeconds = true) {
+  try {
+    return d.toLocaleTimeString('es-MX', {
+      timeZone: MX_TZ,
+      hour: '2-digit',
+      minute: '2-digit',
+      ...(withSeconds ? { second: '2-digit' } : {}),
+      hour12: true
+    });
+  } catch (e) {
+    return d.toLocaleTimeString('es-MX');
+  }
+}
+
 function loadMod(modName) {
   try {
     return require(modName);
@@ -270,14 +300,14 @@ function findExistingFactura(factura, proveedor, imageHash = null) {
 }
 
 function calcularVencimiento(fechaBase, dias) {
-  if (!dias || isNaN(Number(dias)) || Number(dias) <= 0) return fechaBase || new Date().toISOString().slice(0, 10);
+  if (!dias || isNaN(Number(dias)) || Number(dias) <= 0) return fechaBase || getMxDateISO();
   try {
-    const base = fechaBase || new Date().toISOString().slice(0, 10);
+    const base = fechaBase || getMxDateISO();
     const d = new Date(base + 'T12:00:00');
     d.setDate(d.getDate() + Number(dias));
     return d.toISOString().slice(0, 10);
   } catch (e) {
-    return fechaBase || new Date().toISOString().slice(0, 10);
+    return fechaBase || getMxDateISO();
   }
 }
 
@@ -512,7 +542,7 @@ function loadStore() {
           if (!f.condicion_pago) f.condicion_pago = 'CONTADO';
           if (f.dias_credito === undefined) f.dias_credito = 0;
           if (!f.estado_pago) f.estado_pago = f.condicion_pago === 'CREDITO' ? 'PENDIENTE' : 'PAGADO';
-          if (!f.fecha_vencimiento) f.fecha_vencimiento = f.fecha_factura || f.fecha_ingreso || new Date().toISOString().slice(0, 10);
+          if (!f.fecha_vencimiento) f.fecha_vencimiento = f.fecha_factura || f.fecha_ingreso || getMxDateISO();
         });
       }
       if (Array.isArray(store.movimientos)) {
@@ -574,7 +604,7 @@ function saveStore() {
     const cloudAlm = path.join(__dirname, '..', 'taller-cloud-deploy', 'almacen_datos.json');
     const githubAlm = path.join(__dirname, 'SUBIR_A_GITHUB', 'almacen_datos.json');
     const githubAlmParent = path.join(__dirname, '..', 'SUBIR_A_GITHUB', 'almacen_datos.json');
-    const fecha = new Date().toISOString().slice(0, 10);
+    const fecha = getMxDateISO();
     const backupFile = path.join(__dirname, `almacen_datos.backup_${fecha}.json`);
 
     try { fs.writeFileSync(rootAlm, jsonStr, 'utf-8'); } catch(e) {}
@@ -938,7 +968,7 @@ app.get('/api/status', (req, res) => {
     } catch (e) {}
   }
 
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = getMxDateISO();
   const movsHoy = store.movimientos.filter(m => m.fecha === todayStr);
 
   const lic = getLicenseStatus();
@@ -1991,7 +2021,7 @@ function registrarAprendizajeIA({
     nivel: targetItem.nivel,
     origen,
     veces_utilizado: existingIndex !== -1 ? (store.memoria_ia[existingIndex].veces_utilizado || 1) + 1 : 1,
-    fecha_registro: new Date().toISOString().slice(0, 10),
+    fecha_registro: getMxDateISO(),
     timestamp: new Date().toISOString()
   };
 
@@ -2854,8 +2884,8 @@ app.post('/api/inventario/ajuste', (req, res) => {
   }
 
   const now = new Date();
-  const fechaHoy = now.toISOString().slice(0, 10);
-  const horaHoy = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const fechaHoy = getMxDateISO(now);
+  const horaHoy = getMxTimeStr(now, true);
   const motivoTexto = (motivo || (stockCambiado ? 'Conteo Físico / Auditoría Cíclica' : 'Reacomodo de Espacio y Ubicación')).trim();
 
   // Generar movimiento de auditoría si hubo cambio en stock, ubicación o almacén
@@ -2974,8 +3004,8 @@ app.post('/api/inventario/cuadre', (req, res) => {
   item.stock_actual = nuevoStock;
 
   const now = new Date();
-  const fechaHoy = now.toISOString().slice(0, 10);
-  const horaHoy = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const fechaHoy = getMxDateISO(now);
+  const horaHoy = getMxTimeStr(now, true);
   const motivoTexto = motivo || (delta > 0 ? 'Conteo físico: Sobrante detectado' : delta < 0 ? 'Conteo físico: Faltante / Merma' : 'Conteo físico: Cuadre exacto');
 
   const mov = {
@@ -3021,8 +3051,8 @@ app.post('/api/inventario/cuadre-masivo', (req, res) => {
   }
 
   const now = new Date();
-  const fechaHoy = now.toISOString().slice(0, 10);
-  const horaHoy = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const fechaHoy = getMxDateISO(now);
+  const horaHoy = getMxTimeStr(now, true);
 
   let procesados = 0;
 
@@ -3218,8 +3248,8 @@ app.post('/api/salida', (req, res) => {
   }
 
   const now = new Date();
-  const fecha = req.body.fecha ? String(req.body.fecha).trim() : now.toISOString().slice(0, 10);
-  const hora = req.body.hora ? String(req.body.hora).trim() : now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const fecha = req.body.fecha ? String(req.body.fecha).trim() : getMxDateISO(now);
+  const hora = req.body.hora ? String(req.body.hora).trim() : getMxTimeStr(now, true);
 
   // SI ES UN SERVICIO O TRABAJO EXTERNO: Gasto directo a unidad, sin descontar anaqueles físicos
   if (isSrv) {
@@ -3391,8 +3421,8 @@ app.post('/api/entrada', (req, res) => {
   }
 
   const now = new Date();
-  const fecha = req.body.fecha ? String(req.body.fecha).trim() : now.toISOString().slice(0, 10);
-  const hora = req.body.hora ? String(req.body.hora).trim() : now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const fecha = req.body.fecha ? String(req.body.fecha).trim() : getMxDateISO(now);
+  const hora = req.body.hora ? String(req.body.hora).trim() : getMxTimeStr(now, true);
 
   const costoNum = costo_unitario ? Number(costo_unitario) : 0;
 
@@ -3536,8 +3566,8 @@ app.post('/api/paso-directo', (req, res) => {
     }
   }
   const now = new Date();
-  const fecha = fechaCustom ? String(fechaCustom).trim() : now.toISOString().slice(0, 10);
-  const hora = horaCustom ? String(horaCustom).trim() : now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const fecha = fechaCustom ? String(fechaCustom).trim() : getMxDateISO(now);
+  const hora = horaCustom ? String(horaCustom).trim() : getMxTimeStr(now, true);
   const costoNum = costo_unitario ? Number(costo_unitario) : 0;
 
   const almId = req.body.almacen_id || (item ? item.almacen_id : 'refacciones');
@@ -3664,8 +3694,8 @@ app.post('/api/entrada-masiva', (req, res) => {
   }
 
   const now = new Date();
-  const fecha = fechaDoc ? String(fechaDoc).trim() : now.toISOString().slice(0, 10);
-  const hora = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const fecha = fechaDoc ? String(fechaDoc).trim() : getMxDateISO(now);
+  const hora = getMxTimeStr(now, true);
 
   const condicionPago = String(req.body.condicion_pago || 'CONTADO').trim().toUpperCase() === 'CREDITO' ? 'CREDITO' : 'CONTADO';
   const diasCredito = condicionPago === 'CREDITO' ? (Math.max(1, Number(req.body.dias_credito) || 30)) : 0;
@@ -3951,8 +3981,8 @@ app.post('/api/salida-lote', (req, res) => {
     }
 
     const now = new Date();
-    const fSalida = fecha ? String(fecha).trim() : now.toISOString().slice(0, 10);
-    const hSalida = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const fSalida = fecha ? String(fecha).trim() : getMxDateISO(now);
+    const hSalida = getMxTimeStr(now, true);
     const fFolio = String(folio || '').trim().toUpperCase();
     const fSol = String(solicitante || 'TALLER').trim().toUpperCase();
     const fMot = String(motivo || 'Salida múltiple de refacciones').trim();
@@ -4316,8 +4346,8 @@ app.post('/api/bitacora/:id/devolucion', (req, res) => {
   }
 
   const now = new Date();
-  const fechaHoy = now.toISOString().slice(0, 10);
-  const horaHoy = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const fechaHoy = getMxDateISO(now);
+  const horaHoy = getMxTimeStr(now, true);
   const motivoTexto = (motivo_devolucion || 'Pieza errónea / No se utilizó en taller').trim();
   const ubicacionDestino = item ? `${item.rack || 'Rack 1'} / ${item.nivel || 'Nivel 1'}` : (mov.ubicacion || 'Almacén Central');
 
@@ -4399,7 +4429,7 @@ app.post('/api/almacen/guardar-todo', (req, res) => {
 app.get('/api/almacen/descargar-respaldo', (req, res) => {
   try {
     const jsonStr = JSON.stringify(store, null, 2);
-    const fecha = new Date().toISOString().slice(0, 10);
+    const fecha = getMxDateISO();
     res.setHeader('Content-Type', 'application/json');
     res.setHeader('Content-Disposition', `attachment; filename="Respaldo_Almacen_CESS_${fecha}.json"`);
     res.send(jsonStr);
@@ -4489,7 +4519,7 @@ app.post('/api/export-excel', (req, res) => {
 
     const today = new Date();
     if (!targetDateStr && !targetSheetName) {
-      targetDateStr = today.toISOString().slice(0, 10);
+      targetDateStr = getMxDateISO(today);
       const day = String(today.getDate()).padStart(2, '0');
       const month = String(today.getMonth() + 1).padStart(2, '0');
       const year = today.getFullYear();
@@ -4874,7 +4904,7 @@ app.get('/api/reportes', (req, res) => {
 
     // Snapshot al inicio y cierre del periodo filtrado
     const fechaMinMov = store.movimientos.map(m => m.fecha).filter(Boolean).sort()[0] || '2026-09-22';
-    const hoyStr = new Date().toISOString().slice(0, 10);
+    const hoyStr = getMxDateISO();
 
     const snapInicio = (fDesde < fechaMinMov)
       ? { valor: valorInventarioOrigen, piezas: piezasTotalesOrigen }
@@ -5220,7 +5250,7 @@ app.post('/api/escanear-factura-ia', upload.single('imagen'), async (req, res) =
       const demoResult = {
         proveedor: 'REFACCIONES Y FILTROS DIESEL DEL NORTE S.A. DE C.V.',
         factura: 'F-88429',
-        fecha: new Date().toISOString().slice(0, 10),
+        fecha: getMxDateISO(),
         moneda: 'MXN',
         total: 18450.00,
         items: [
@@ -5436,7 +5466,7 @@ ${getMemoriaIAPromptContext()}
       documento: {
         proveedor: parsedResult.proveedor || '',
         factura: parsedResult.factura || '',
-        fecha: parsedResult.fecha || new Date().toISOString().slice(0, 10),
+        fecha: parsedResult.fecha || getMxDateISO(),
         moneda: parsedResult.moneda || 'MXN',
         total: parsedResult.total || 0,
         items: itemsEnriquecidos,
@@ -5860,8 +5890,8 @@ app.post('/api/confirmar-salidas-fotos', (req, res) => {
     }
 
     const now = new Date();
-    const fechaSalida = fecha ? String(fecha).trim() : now.toISOString().slice(0, 10);
-    const horaSalida = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const fechaSalida = fecha ? String(fecha).trim() : getMxDateISO(now);
+    const horaSalida = getMxTimeStr(now, true);
     const folioGen = folio || `SAL-FOTO-${Date.now().toString(36).toUpperCase()}`;
 
     let procesados = 0;
@@ -5978,8 +6008,8 @@ app.post('/api/confirmar-entradas-fotos', (req, res) => {
     }
 
     const now = new Date();
-    const fechaEntrada = fecha ? String(fecha).trim() : now.toISOString().slice(0, 10);
-    const horaEntrada = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const fechaEntrada = fecha ? String(fecha).trim() : getMxDateISO(now);
+    const horaEntrada = getMxTimeStr(now, true);
     const folioGen = factura ? String(factura).trim().toUpperCase() : `ENT-FOTO-${Date.now().toString(36).toUpperCase()}`;
 
     const condicionPago = String(req.body.condicion_pago || 'CONTADO').trim().toUpperCase() === 'CREDITO' ? 'CREDITO' : 'CONTADO';
@@ -6448,7 +6478,7 @@ function syncSalidaConTaller(mov) {
         es_servicio: isSrv,
         proveedor: mov.proveedor || (isSrv ? (mov.marca || '') : ''),
         factura: mov.factura || '',
-        fecha_recepcion: mov.fecha || new Date().toISOString().slice(0, 10),
+        fecha_recepcion: mov.fecha || getMxDateISO(),
         hora_recepcion: mov.hora || ''
       };
 
@@ -6576,7 +6606,7 @@ function reconciliarAlmacenConTaller() {
             es_servicio: isSrv,
             proveedor: mov.proveedor || (isSrv ? (mov.marca || '') : ''),
             factura: mov.factura || '',
-            fecha_recepcion: mov.fecha || new Date().toISOString().slice(0, 10),
+            fecha_recepcion: mov.fecha || getMxDateISO(),
             hora_recepcion: mov.hora || ''
           };
 
@@ -6783,8 +6813,8 @@ app.post('/api/taller/ordenes/:id/asignar-folio', (req, res) => {
       unidad: unitId,
       solicitante: solicitante || 'JEFE DE TALLER',
       motivo: motivo || unidad.reporte || unidad.defecto || 'Reparación en taller',
-      fecha: new Date().toISOString().slice(0, 10),
-      hora: new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }),
+      fecha: getMxDateISO(),
+      hora: getMxTimeStr(new Date(), false),
       estado_taller: unidad.estado || 'proceso',
       timestamp: new Date().toISOString()
     };
@@ -6873,8 +6903,8 @@ app.post('/api/compras/ordenes', (req, res) => {
     const nuevaOrden = {
       id: `oc_${Date.now()}_${Math.round(Math.random() * 1000)}`,
       folio,
-      fecha_creacion: now.toISOString().slice(0, 10),
-      hora_creacion: now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+      fecha_creacion: getMxDateISO(now),
+      hora_creacion: getMxTimeStr(now, true),
       proveedor: String(proveedor || 'PROVEEDOR POR DEFINIR').trim().toUpperCase(),
       solicitante: String(solicitante || 'César Almacén (Administrador)').trim(),
       estatus: 'PENDIENTE', // 'BORRADOR' | 'PENDIENTE' | 'ORDENADA' | 'RECIBIDA' | 'CANCELADA'
@@ -6983,8 +7013,8 @@ app.post('/api/compras/ordenes/:id/recibir', (req, res) => {
     }
 
     const now = new Date();
-    const fechaHoy = now.toISOString().slice(0, 10);
-    const horaHoy = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const fechaHoy = getMxDateISO(now);
+    const horaHoy = getMxTimeStr(now, true);
 
     const condicionPago = String(req.body.condicion_pago || orden.condicion_pago || 'CONTADO').trim().toUpperCase() === 'CREDITO' ? 'CREDITO' : 'CONTADO';
     const diasCredito = condicionPago === 'CREDITO' ? (Math.max(1, Number(req.body.dias_credito || orden.dias_credito) || 30)) : 0;
@@ -7090,7 +7120,7 @@ app.post('/api/compras/ordenes/:id/recibir', (req, res) => {
 app.get('/api/compras/creditos-resumen', (req, res) => {
   try {
     if (!Array.isArray(store.facturas_procesadas)) store.facturas_procesadas = [];
-    const hoyStr = new Date().toISOString().slice(0, 10);
+    const hoyStr = getMxDateISO();
     const hoyMs = new Date(hoyStr + 'T12:00:00').getTime();
 
     const facturas = store.facturas_procesadas.map(fac => {
@@ -7207,7 +7237,7 @@ app.post('/api/compras/actualizar-pago-factura', (req, res) => {
     );
 
     const now = new Date();
-    const hoyStr = now.toISOString().slice(0, 10);
+    const hoyStr = getMxDateISO(now);
 
     if (fac) {
       if (estado_pago) fac.estado_pago = String(estado_pago).toUpperCase();
@@ -7273,7 +7303,7 @@ app.post('/api/compras/convertir-factura-credito', (req, res) => {
       f.factura_normalizada === factNorm && (!provNorm || f.proveedor_normalizado === provNorm)
     );
 
-    const baseFecha = fac ? (fac.fecha_factura || fac.fecha_ingreso) : new Date().toISOString().slice(0, 10);
+    const baseFecha = fac ? (fac.fecha_factura || fac.fecha_ingreso) : getMxDateISO();
     const fVenc = nuevaCond === 'CREDITO'
       ? (fecha_vencimiento || calcularVencimiento(baseFecha, dias))
       : baseFecha;
