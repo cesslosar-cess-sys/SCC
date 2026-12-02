@@ -2445,32 +2445,78 @@ async function searchDDGImages(query) {
   }
 }
 
+const IGNORED_IMAGE_WORDS = new Set([
+  'de', 'del', 'la', 'el', 'los', 'las', 'para', 'con', 'sin', 'por', 'en', 'un', 'una', 'y', 'o', 'al', 'a'
+]);
+
+const BAIT_DOMAINS = [
+  'wallpapercave.com', 'denverpost.com', 'sportsnet.ca', 'fssta.com',
+  'storytel.com', 'vayalista.com', 'mlbtraderumors.com', 'fansided.com',
+  'pngwing.com', 'baseball', 'stockcake.com'
+];
+
+function buildPartVariants(query) {
+  const clean = cleanImageQuery(query);
+  const tokens = clean.split(' ').filter(Boolean);
+  const variants = new Set([clean]);
+  for (const t of tokens) {
+    // Ej. 1R12487 -> 1R12-487 (formato común en bolsas de aire y filtros)
+    const m = t.match(/^(\d[A-Z]\d{2})(\d{3,4})$/i);
+    if (m) variants.add(`${m[1]}-${m[2]}`);
+    if (/[0-9]/.test(t) && t.length >= 4) variants.add(t);
+  }
+  return [...variants];
+}
+
+function isRelevantImageResult(url, title, query) {
+  const lowerUrl = String(url || '').toLowerCase();
+  const lowerTitle = String(title || '').toLowerCase();
+  if (!lowerUrl.startsWith('http')) return false;
+  if (BAIT_DOMAINS.some(d => lowerUrl.includes(d) || lowerTitle.includes(d))) return false;
+  const tokens = cleanImageQuery(query)
+    .toLowerCase()
+    .split(' ')
+    .filter(w => w.length >= 3 && !IGNORED_IMAGE_WORDS.has(w));
+  if (tokens.length === 0) return true;
+  const haystack = `${lowerUrl} ${lowerTitle}`.replace(/[-_]/g, '');
+  return tokens.some(tok => {
+    const cleanTok = tok.replace(/[-_]/g, '');
+    return haystack.includes(cleanTok) || lowerUrl.includes(tok) || lowerTitle.includes(tok);
+  });
+}
+
 function parseBingHtmlResults(rawHtml, query) {
   const html = String(rawHtml || '')
     .replace(/&quot;/g, '"')
     .replace(/&amp;/g, '&')
     .replace(/\\u0026/gi, '&');
 
-  const murls = [...html.matchAll(/"murl"\s*:\s*"(https?:\/\/[^"]+)"/g)].map(m => m[1]);
-  const turls = [...html.matchAll(/"turl"\s*:\s*"(https?:\/\/[^"]+)"/g)].map(m => m[1]);
-  const mediaUrls = [...html.matchAll(/mediaurl=(https?[^&"'\s<>]+)/gi)].map(m => {
-    try { return decodeURIComponent(m[1]); } catch { return m[1]; }
-  });
-  const tseUrls = [...new Set([...html.matchAll(/https?:\/\/tse\d+\.mm\.bing\.net\/th\/id\/[^"'\s<>\\]+/g)].map(m => m[0]))];
-
-  const primary = murls.length > 0 ? murls : (mediaUrls.length > 0 ? mediaUrls : tseUrls);
-  const seen = new Set();
-  const results = [];
-  for (let i = 0; i < primary.length && results.length < 12; i++) {
-    const imgUrl = primary[i];
-    if (!imgUrl || seen.has(imgUrl)) continue;
-    seen.add(imgUrl);
-    results.push({
-      title: query,
+  // Extraer pares reales (murl + turl + t/desc cercanos en la tarjeta)
+  const items = [];
+  const murlRegex = /"murl"\s*:\s*"(https?:\/\/[^"]+)"/g;
+  let match;
+  while ((match = murlRegex.exec(html)) !== null) {
+    const imgUrl = match[1];
+    const windowSlice = html.slice(Math.max(0, match.index - 220), Math.min(html.length, match.index + 420));
+    const tMatch = windowSlice.match(/"t"\s*:\s*"([^"]+)"/) || windowSlice.match(/"desc"\s*:\s*"([^"]+)"/);
+    const turlMatch = windowSlice.match(/"turl"\s*:\s*"(https?:\/\/[^"]+)"/);
+    const realTitle = (tMatch ? tMatch[1] : '').replace(/\\u[\da-f]{4}/gi, ' ').trim();
+    if (!isRelevantImageResult(imgUrl, realTitle, query)) continue;
+    items.push({
+      title: realTitle || query,
       image: imgUrl,
-      thumbnail: turls[i] || tseUrls[i] || imgUrl,
+      thumbnail: (turlMatch && turlMatch[1]) || imgUrl,
       source: 'Bing'
     });
+  }
+
+  const seen = new Set();
+  const results = [];
+  for (const it of items) {
+    if (seen.has(it.image)) continue;
+    seen.add(it.image);
+    results.push(it);
+    if (results.length >= 12) break;
   }
   return results;
 }
@@ -2483,8 +2529,8 @@ async function searchBingImages(query) {
     'Accept-Language': 'es-MX,es;q=0.9,en;q=0.8'
   };
   const endpoints = [
-    'https://www.bing.com/images/async?q=' + encodeURIComponent(query) + '&first=1&count=20&mmasync=1',
-    'https://www.bing.com/images/search?q=' + encodeURIComponent(query) + '&form=HDRSC3&first=1'
+    'https://www.bing.com/images/async?q=' + encodeURIComponent(query) + '&first=1&count=20&mmasync=1&mkt=es-MX&cc=MX&setlang=es',
+    'https://www.bing.com/images/search?q=' + encodeURIComponent(query) + '&form=HDRSC3&first=1&mkt=es-MX&cc=MX&setlang=es'
   ];
   for (const url of endpoints) {
     try {
@@ -2496,6 +2542,75 @@ async function searchBingImages(query) {
     } catch (_) {}
   }
   return [];
+}
+
+async function searchDieselPartsCatalogs(query) {
+  const variants = buildPartVariants(query).slice(0, 3);
+  const results = [];
+  const tasks = [];
+
+  for (const qv of variants) {
+    tasks.push(
+      fetch(`https://centralderefaccionesdelbajio.com.mx/wp-json/wp/v2/media?search=${encodeURIComponent(qv)}&per_page=6`, {
+        signal: AbortSignal.timeout(4500),
+        headers: { 'User-Agent': 'AlmacenCESS/1.0' }
+      }).then(r => r.ok ? r.json() : []).then(arr => {
+        if (!Array.isArray(arr)) return;
+        for (const m of arr) {
+          if (m && m.source_url) {
+            results.push({
+              title: (m.title?.rendered || qv).replace(/[-_]/g, ' '),
+              image: m.source_url,
+              thumbnail: m.media_details?.sizes?.medium?.source_url || m.source_url,
+              source: 'CentralRefacciones'
+            });
+          }
+        }
+      }).catch(() => {})
+    );
+
+    tasks.push(
+      fetch(`https://tractorefacciones.com.mx/wp-json/wp/v2/media?search=${encodeURIComponent(qv)}&per_page=6`, {
+        signal: AbortSignal.timeout(4500),
+        headers: { 'User-Agent': 'AlmacenCESS/1.0' }
+      }).then(r => r.ok ? r.json() : []).then(arr => {
+        if (!Array.isArray(arr)) return;
+        for (const m of arr) {
+          if (m && m.source_url) {
+            results.push({
+              title: (m.title?.rendered || qv).replace(/[-_]/g, ' '),
+              image: m.source_url,
+              thumbnail: m.media_details?.sizes?.medium?.source_url || m.source_url,
+              source: 'TractoRefacciones'
+            });
+          }
+        }
+      }).catch(() => {})
+    );
+
+    tasks.push(
+      fetch(`https://dieselpartsdirect.com/search/suggest.json?q=${encodeURIComponent(qv)}&resources[type]=product&resources[limit]=6`, {
+        signal: AbortSignal.timeout(4500),
+        headers: { 'User-Agent': 'AlmacenCESS/1.0' }
+      }).then(r => r.ok ? r.json() : null).then(d => {
+        const prods = d?.resources?.results?.products || [];
+        for (const p of prods) {
+          const img = p.image || p.featured_image?.url;
+          if (img && !String(img).includes('placeholder') && !String(img).toLowerCase().includes('logo')) {
+            results.push({
+              title: p.title || qv,
+              image: img.startsWith('//') ? 'https:' + img : img,
+              thumbnail: img.startsWith('//') ? 'https:' + img : img,
+              source: 'DieselPartsDirect'
+            });
+          }
+        }
+      }).catch(() => {})
+    );
+  }
+
+  await Promise.allSettled(tasks);
+  return results;
 }
 
 async function searchWikimediaImages(query) {
@@ -2523,11 +2638,13 @@ async function searchWikimediaImages(query) {
 }
 
 async function runImageSearchEngines(query) {
-  const [bingRes, ddgRes] = await Promise.allSettled([
+  const [catRes, bingRes, ddgRes] = await Promise.allSettled([
+    searchDieselPartsCatalogs(query),
     searchBingImages(query),
     searchDDGImages(query)
   ]);
   const combined = [
+    ...(catRes.status === 'fulfilled' ? catRes.value : []),
     ...(bingRes.status === 'fulfilled' ? bingRes.value : []),
     ...(ddgRes.status === 'fulfilled' ? ddgRes.value : [])
   ];
