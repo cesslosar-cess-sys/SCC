@@ -104,6 +104,58 @@
     "timestamp": "2026-11-10T16:53:13.998Z"
   },
   {
+    "id": "bit_1795472161193",
+    "unidad": "77",
+    "fecha": "23/11/2026",
+    "km_actual": 1633248,
+    "tipo_tracto": "Cascadia",
+    "observaciones": "Servicio Preventivo PM1 en PATIO APODACA",
+    "costo_total": 9773.43,
+    "costo_sin_iva": 8425.37,
+    "litros_aceite": "42",
+    "intervalo": 35000,
+    "timestamp": "2026-11-23T22:16:01.479Z"
+  },
+  {
+    "id": "bit_1795622928833",
+    "unidad": "45",
+    "fecha": "25/11/2026",
+    "km_actual": 1216709,
+    "tipo_tracto": "Cascadia",
+    "observaciones": "Servicio Preventivo PM1 en PATIO APODACA",
+    "costo_total": 9773.43,
+    "costo_sin_iva": 8425.37,
+    "litros_aceite": "42",
+    "intervalo": 35000,
+    "timestamp": "2026-11-25T16:08:49.602Z"
+  },
+  {
+    "id": "bit_1795717224095",
+    "unidad": "43",
+    "fecha": "26/11/2026",
+    "km_actual": 1297028,
+    "tipo_tracto": "Cascadia",
+    "observaciones": "Servicio Preventivo PM1 en PATIO APODACA",
+    "costo_total": 9773.43,
+    "costo_sin_iva": 8425.37,
+    "litros_aceite": "42",
+    "intervalo": 35000,
+    "timestamp": "2026-11-26T18:20:24.652Z"
+  },
+  {
+    "id": "bit_1795812672698",
+    "unidad": "93",
+    "fecha": "27/11/2026",
+    "km_actual": 1261958,
+    "tipo_tracto": "Cascadia DD6",
+    "observaciones": "Servicio Preventivo PM1 en PATIO APODACA",
+    "costo_total": 7090.37,
+    "costo_sin_iva": 6112.39,
+    "litros_aceite": "40",
+    "intervalo": 35000,
+    "timestamp": "2026-11-27T20:51:13.214Z"
+  },
+  {
     "id": "hist_0001_6",
     "unidad": "6",
     "fecha": "26/02/2025",
@@ -1895,58 +1947,6 @@
     "costo_sin_iva": 8879.54,
     "litros_aceite": "40",
     "intervalo": 1000,
-    "timestamp": "2026-10-22T18:13:18.919Z"
-  },
-  {
-    "id": "hist_0139_61",
-    "unidad": "61",
-    "fecha": "07/09/2026",
-    "km_actual": 1430416,
-    "tipo_tracto": "T680",
-    "observaciones": "Servicio Preventivo PM1",
-    "costo_total": 8268.28,
-    "costo_sin_iva": 7127.83,
-    "litros_aceite": "35",
-    "intervalo": 35000,
-    "timestamp": "2026-10-22T18:13:18.919Z"
-  },
-  {
-    "id": "hist_0140_51",
-    "unidad": "51",
-    "fecha": "09/09/2026",
-    "km_actual": 1193290,
-    "tipo_tracto": "Cascadia",
-    "observaciones": "Servicio Preventivo PM1",
-    "costo_total": 9773.43,
-    "costo_sin_iva": 8425.37,
-    "litros_aceite": "40",
-    "intervalo": 35000,
-    "timestamp": "2026-10-22T18:13:18.919Z"
-  },
-  {
-    "id": "hist_0141_84",
-    "unidad": "84",
-    "fecha": "10/09/2026",
-    "km_actual": 1434758,
-    "tipo_tracto": "Cascadia",
-    "observaciones": "Servicio Preventivo PM1",
-    "costo_total": 9773.43,
-    "costo_sin_iva": 8425.37,
-    "litros_aceite": "40",
-    "intervalo": 35000,
-    "timestamp": "2026-10-22T18:13:18.919Z"
-  },
-  {
-    "id": "hist_0142_2506",
-    "unidad": "2506",
-    "fecha": "12/09/2026",
-    "km_actual": 184323,
-    "tipo_tracto": "LT",
-    "observaciones": "Servicio Preventivo PM1",
-    "costo_total": 10300.27,
-    "costo_sin_iva": 8879.54,
-    "litros_aceite": "40",
-    "intervalo": 35000,
     "timestamp": "2026-10-22T18:13:18.919Z"
   }
 ]

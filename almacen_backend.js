@@ -81,6 +81,40 @@ if (!fs.existsSync(UPLOADS_DIR)) {
   fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
 app.use('/uploads', express.static(UPLOADS_DIR));
+app.get('/uploads/:filename', async (req, res, next) => {
+  try {
+    const safeName = path.basename(String(req.params.filename || ''));
+    if (!safeName) return next();
+    const localPath = path.join(UPLOADS_DIR, safeName);
+    if (fs.existsSync(localPath)) return res.sendFile(localPath);
+    if (dbERP && typeof dbERP.obtenerArchivoUpload === 'function') {
+      const rec = await dbERP.obtenerArchivoUpload(safeName);
+      if (rec && rec.buffer) {
+        try {
+          if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+          fs.writeFileSync(localPath, rec.buffer);
+        } catch (_) {}
+        res.setHeader('Content-Type', rec.mimeType || 'image/jpeg');
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+        return res.send(rec.buffer);
+      }
+    }
+  } catch (_) {}
+  return next();
+});
+
+async function persistUploadToDb(filename, mimeType, filePathOrBuffer) {
+  if (!dbERP || typeof dbERP.guardarArchivoUpload !== 'function') return false;
+  try {
+    const buf = Buffer.isBuffer(filePathOrBuffer)
+      ? filePathOrBuffer
+      : fs.readFileSync(filePathOrBuffer);
+    return await dbERP.guardarArchivoUpload(filename, mimeType || 'image/jpeg', buf);
+  } catch (e) {
+    console.warn('[persistUploadToDb]', e.message);
+    return false;
+  }
+}
 
 const DB_FILE = fs.existsSync(path.join(__dirname, 'almacen_datos.json'))
   ? path.join(__dirname, 'almacen_datos.json')
@@ -2284,7 +2318,7 @@ app.post('/api/agregar-equivalencia', (req, res) => {
   });
   saveStore();
 
-  res.json({ success: true, item, equivalencias: item.equivalencias, message: `Equivalencia ${codeClean} agregada a ${item.descripcion}` });
+  res.json({ success: true, item, equivalencias: item.equivalencias, message: `Equivalencia ${rawCodes.join(', ')} agregada a ${item.descripcion}` });
 });
 
 // 4.2 Eliminar equivalencia
@@ -2334,27 +2368,27 @@ app.post('/api/eliminar-alias', (req, res) => {
 });
 
 // 4.4b Actualizar foto de referencia de la pieza
-app.post('/api/actualizar-foto-pieza', (req, res) => {
+app.post('/api/actualizar-foto-pieza', async (req, res) => {
   const { id_pieza, foto } = req.body;
   const item = (store.catalog && store.catalog[id_pieza]) || (typeof findPart === 'function' ? findPart(id_pieza) : null);
   if (!item) return res.status(404).json({ error: 'Refacción no encontrada' });
   item.foto_referencia = foto || '';
-  saveStore();
+  await saveStore();
   res.json({ success: true, item, foto_referencia: item.foto_referencia, message: `Foto de referencia actualizada para ${item.descripcion}` });
 });
 
 // =========================================================
 // 4.4c MOTOR RESILIENTE MULTI-PROVEEDOR DE BÚSQUEDA DE IMÁGENES
-// (DuckDuckGo + Bing + Wikimedia Commons + Cache en Memoria)
+// (Bing Async + Bing Web + DuckDuckGo + Wikimedia Commons + Cache en Memoria)
 // =========================================================
 const imageSearchCache = new Map(); // query -> { results, timestamp }
 
 const imageSearchUserAgents = [
-  'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:123.0) Gecko/20100101 Firefox/123.0',
-  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36',
-  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36 Edg/122.0.0.0',
-  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.3 Safari/605.1.15',
-  'Mozilla/5.0 (X11; Linux x86_64; rv:122.0) Gecko/20100101 Firefox/122.0'
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:127.0) Gecko/20100101 Firefox/127.0',
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36 Edg/125.0.0.0',
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15',
+  'Mozilla/5.0 (X11; Linux x86_64; rv:126.0) Gecko/20100101 Firefox/126.0'
 ];
 
 function getImageSearchUA() {
@@ -2376,6 +2410,7 @@ async function searchDDGImages(query) {
     const ua = getImageSearchUA();
     const tokenUrl = 'https://duckduckgo.com/?q=' + encodeURIComponent(query) + '&iax=images&ia=images';
     const resToken = await fetch(tokenUrl, {
+      signal: AbortSignal.timeout(5500),
       headers: {
         'User-Agent': ua,
         'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
@@ -2383,12 +2418,13 @@ async function searchDDGImages(query) {
       }
     });
     const html = await resToken.text();
-    const vqdMatch = html.match(/vqd=["']?([^"'>&]+)/i) || html.match(/vqd=([^&]+)/i);
+    const vqdMatch = html.match(/vqd=["']?([^"'>&;\s]+)/i) || html.match(/vqd=([^&]+)/i);
     if (!vqdMatch) return [];
     const vqd = vqdMatch[1];
 
-    const apiUrl = 'https://duckduckgo.com/i.js?l=es-es&o=json&q=' + encodeURIComponent(query) + '&vqd=' + vqd + '&f=,,,';
+    const apiUrl = 'https://duckduckgo.com/i.js?l=es-es&o=json&q=' + encodeURIComponent(query) + '&vqd=' + encodeURIComponent(vqd) + '&f=,,,';
     const apiRes = await fetch(apiUrl, {
+      signal: AbortSignal.timeout(5500),
       headers: {
         'User-Agent': ua,
         'Referer': 'https://duckduckgo.com/'
@@ -2398,52 +2434,74 @@ async function searchDDGImages(query) {
     const text = await apiRes.text();
     if (text.includes('botnet') || text.includes('challenge')) return [];
     const data = JSON.parse(text);
-    return (data.results || []).slice(0, 10).map(r => ({
-      title: r.title,
+    return (data.results || []).slice(0, 12).map(r => ({
+      title: r.title || query,
       image: r.image,
-      thumbnail: r.thumbnail,
+      thumbnail: r.thumbnail || r.image,
       source: 'DuckDuckGo'
-    }));
+    })).filter(r => r.image && r.image.startsWith('http'));
   } catch (err) {
     return [];
   }
 }
 
-async function searchBingImages(query) {
-  try {
-    const url = 'https://www.bing.com/images/search?q=' + encodeURIComponent(query) + '&first=1';
-    const res = await fetch(url, {
-      headers: {
-        'User-Agent': getImageSearchUA(),
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-        'Accept-Language': 'es-MX,es;q=0.9,en;q=0.8'
-      }
+function parseBingHtmlResults(rawHtml, query) {
+  const html = String(rawHtml || '')
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&')
+    .replace(/\\u0026/gi, '&');
+
+  const murls = [...html.matchAll(/"murl"\s*:\s*"(https?:\/\/[^"]+)"/g)].map(m => m[1]);
+  const turls = [...html.matchAll(/"turl"\s*:\s*"(https?:\/\/[^"]+)"/g)].map(m => m[1]);
+  const mediaUrls = [...html.matchAll(/mediaurl=(https?[^&"'\s<>]+)/gi)].map(m => {
+    try { return decodeURIComponent(m[1]); } catch { return m[1]; }
+  });
+  const tseUrls = [...new Set([...html.matchAll(/https?:\/\/tse\d+\.mm\.bing\.net\/th\/id\/[^"'\s<>\\]+/g)].map(m => m[0]))];
+
+  const primary = murls.length > 0 ? murls : (mediaUrls.length > 0 ? mediaUrls : tseUrls);
+  const seen = new Set();
+  const results = [];
+  for (let i = 0; i < primary.length && results.length < 12; i++) {
+    const imgUrl = primary[i];
+    if (!imgUrl || seen.has(imgUrl)) continue;
+    seen.add(imgUrl);
+    results.push({
+      title: query,
+      image: imgUrl,
+      thumbnail: turls[i] || tseUrls[i] || imgUrl,
+      source: 'Bing'
     });
-    const rawHtml = await res.text();
-    const html = rawHtml.replace(/&quot;/g, '"');
-    
-    const murls = [...html.matchAll(/"murl":"(https?:\/\/[^"]+)"/g)].map(m => m[1]);
-    const turls = [...html.matchAll(/"turl":"(https?:\/\/[^"]+)"/g)].map(m => m[1]);
-    
-    const results = [];
-    for (let i = 0; i < Math.min(murls.length, 10); i++) {
-      results.push({
-        title: query,
-        image: murls[i],
-        thumbnail: turls[i] || murls[i],
-        source: 'Bing'
-      });
-    }
-    return results;
-  } catch (err) {
-    return [];
   }
+  return results;
+}
+
+async function searchBingImages(query) {
+  const ua = getImageSearchUA();
+  const headers = {
+    'User-Agent': ua,
+    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+    'Accept-Language': 'es-MX,es;q=0.9,en;q=0.8'
+  };
+  const endpoints = [
+    'https://www.bing.com/images/async?q=' + encodeURIComponent(query) + '&first=1&count=20&mmasync=1',
+    'https://www.bing.com/images/search?q=' + encodeURIComponent(query) + '&form=HDRSC3&first=1'
+  ];
+  for (const url of endpoints) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(5500), headers });
+      if (!res.ok) continue;
+      const rawHtml = await res.text();
+      const parsed = parseBingHtmlResults(rawHtml, query);
+      if (parsed.length > 0) return parsed;
+    } catch (_) {}
+  }
+  return [];
 }
 
 async function searchWikimediaImages(query) {
   try {
     const url = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=' + encodeURIComponent(query) + '&gsrlimit=8&prop=imageinfo&iiprop=url|size&format=json&origin=*';
-    const res = await fetch(url, { headers: { 'User-Agent': 'AlmacenCESS/1.0' } });
+    const res = await fetch(url, { signal: AbortSignal.timeout(4500), headers: { 'User-Agent': 'AlmacenCESS/1.0' } });
     const data = await res.json();
     const pages = data.query?.pages || {};
     const results = [];
@@ -2464,6 +2522,26 @@ async function searchWikimediaImages(query) {
   }
 }
 
+async function runImageSearchEngines(query) {
+  const [bingRes, ddgRes] = await Promise.allSettled([
+    searchBingImages(query),
+    searchDDGImages(query)
+  ]);
+  const combined = [
+    ...(bingRes.status === 'fulfilled' ? bingRes.value : []),
+    ...(ddgRes.status === 'fulfilled' ? ddgRes.value : [])
+  ];
+  const seen = new Set();
+  const deduped = [];
+  for (const r of combined) {
+    if (!r || !r.image || seen.has(r.image)) continue;
+    seen.add(r.image);
+    deduped.push(r);
+    if (deduped.length >= 16) break;
+  }
+  return deduped;
+}
+
 app.get('/api/buscar-fotos-internet', async (req, res) => {
   try {
     const rawQ = String(req.query.q || '').trim();
@@ -2474,33 +2552,35 @@ app.get('/api/buscar-fotos-internet', async (req, res) => {
 
     // 1. Revisar cache en memoria (12 horas)
     const cached = imageSearchCache.get(clean.toLowerCase());
-    if (cached && (Date.now() - cached.timestamp < 1000 * 60 * 60 * 12)) {
+    if (cached && cached.results.length > 0 && (Date.now() - cached.timestamp < 1000 * 60 * 60 * 12)) {
       return res.json({ success: true, results: cached.results, fromCache: true });
     }
 
-    let results = [];
+    // Intento 1: Motores principales en paralelo (Bing Async + DuckDuckGo)
+    let results = await runImageSearchEngines(clean);
 
-    // Intento 1: DuckDuckGo con rotación de UA
-    results = await searchDDGImages(clean);
-
-    // Intento 2 (Fallback): Bing Image Engine si DDG fue rate-limiteado
+    // Intento 2: Simplificar por código de parte alfanumérico (ej. 1R12487) o primeras 2-3 palabras
     if (results.length === 0) {
-      results = await searchBingImages(clean);
-    }
-
-    // Intento 3: Simplificación de consulta si venía muy larga (> 2 palabras)
-    if (results.length === 0) {
-      const words = clean.split(' ').filter(w => w.length > 2);
-      if (words.length > 2) {
-        const simple = words.slice(0, 3).join(' ');
-        results = await searchDDGImages(simple);
-        if (results.length === 0) {
-          results = await searchBingImages(simple);
+      const tokens = clean.split(' ').filter(w => w.length > 1);
+      const partCodes = tokens.filter(t => /[0-9]/.test(t) && /[a-zA-Z0-9]{4,}/.test(t));
+      const fallbacks = [];
+      if (partCodes.length > 0) {
+        if (tokens[0] && !partCodes.includes(tokens[0])) {
+          fallbacks.push(`${tokens[0]} ${partCodes[0]}`);
         }
+        fallbacks.push(partCodes[0]);
+      }
+      if (tokens.length > 2) {
+        fallbacks.push(tokens.slice(0, 2).join(' '));
+      }
+      for (const fq of [...new Set(fallbacks)]) {
+        if (fq.toLowerCase() === clean.toLowerCase()) continue;
+        results = await runImageSearchEngines(fq);
+        if (results.length > 0) break;
       }
     }
 
-    // Intento 4: Wikimedia Commons (repositorio libre)
+    // Intento 3: Wikimedia Commons (repositorio libre)
     if (results.length === 0) {
       results = await searchWikimediaImages(clean);
     }
@@ -2519,45 +2599,83 @@ app.get('/api/buscar-fotos-internet', async (req, res) => {
 // 4.4d Descargar y asignar foto de internet a la pieza permanentemente
 app.post('/api/asignar-foto-internet', async (req, res) => {
   try {
-    const { id_pieza, imageUrl } = req.body;
+    const { id_pieza, imageUrl, fallbackUrl } = req.body;
     const item = (store.catalog && store.catalog[id_pieza]) || (typeof findPart === 'function' ? findPart(id_pieza) : null);
     if (!item) return res.status(404).json({ error: 'Refacción no encontrada' });
     if (!imageUrl) return res.status(400).json({ error: 'URL de imagen no proporcionada' });
 
-    let buffer = null;
-    try {
-      const imgRes = await fetch(imageUrl, {
-        headers: {
-          'User-Agent': getImageSearchUA(),
-          'Accept': 'image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8',
-          'Referer': 'https://www.google.com/'
-        }
-      });
-      if (imgRes.ok) {
-        buffer = Buffer.from(await imgRes.arrayBuffer());
+    const safeId = String(item.id || id_pieza).replace(/[^a-zA-Z0-9_-]/g, '_');
+
+    // Caso 1: Data URL directa enviada desde pegado/portapapeles o captura
+    if (String(imageUrl).startsWith('data:image/')) {
+      const m = String(imageUrl).match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+      if (m) {
+        const mimeType = m[1];
+        const ext = mimeType.includes('png') ? '.png' : (mimeType.includes('webp') ? '.webp' : '.jpg');
+        const buffer = Buffer.from(m[2], 'base64');
+        const fileName = `ref_${safeId}_${Date.now()}${ext}`;
+        const filePath = path.join(UPLOADS_DIR, fileName);
+        fs.writeFileSync(filePath, buffer);
+        await persistUploadToDb(fileName, mimeType, buffer);
+        item.foto_referencia = `/uploads/${fileName}`;
+        await saveStore();
+        return res.json({
+          success: true,
+          item,
+          foto_referencia: item.foto_referencia,
+          message: `Foto guardada permanentemente para ${item.descripcion}`
+        });
       }
-    } catch (e) {
-      console.warn('[Asignar Foto] Error descargando buffer:', e.message);
     }
 
-    if (buffer && buffer.length > 500) {
-      const safeId = String(item.id || id_pieza).replace(/[^a-zA-Z0-9_-]/g, '_');
-      const fileName = `ref_${safeId}_${Date.now()}.jpg`;
+    async function downloadCandidate(candidateUrl) {
+      if (!candidateUrl || !/^https?:\/\//i.test(candidateUrl)) return null;
+      try {
+        let origin = 'https://www.bing.com/';
+        try { origin = new URL(candidateUrl).origin + '/'; } catch (_) {}
+        const imgRes = await fetch(candidateUrl, {
+          signal: AbortSignal.timeout(8000),
+          headers: {
+            'User-Agent': getImageSearchUA(),
+            'Accept': 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
+            'Referer': origin
+          }
+        });
+        const ct = String(imgRes.headers.get('content-type') || '').toLowerCase();
+        if (!imgRes.ok || (ct && !ct.startsWith('image/'))) return null;
+        const buf = Buffer.from(await imgRes.arrayBuffer());
+        if (!buf || buf.length < 400) return null;
+        return { buffer: buf, contentType: ct || 'image/jpeg' };
+      } catch (e) {
+        console.warn('[Asignar Foto] Error descargando candidato:', e.message);
+        return null;
+      }
+    }
+
+    let downloaded = await downloadCandidate(imageUrl);
+    if (!downloaded && fallbackUrl && fallbackUrl !== imageUrl) {
+      downloaded = await downloadCandidate(fallbackUrl);
+    }
+
+    if (downloaded) {
+      const ext = downloaded.contentType.includes('png') ? '.png' : (downloaded.contentType.includes('webp') ? '.webp' : '.jpg');
+      const fileName = `ref_${safeId}_${Date.now()}${ext}`;
       const filePath = path.join(UPLOADS_DIR, fileName);
-      fs.writeFileSync(filePath, buffer);
+      fs.writeFileSync(filePath, downloaded.buffer);
+      await persistUploadToDb(fileName, downloaded.contentType, downloaded.buffer);
       item.foto_referencia = `/uploads/${fileName}`;
     } else {
-      // Si la descarga falló o fue rechazada por CORS del servidor externo, guardar URL directa
-      item.foto_referencia = imageUrl;
+      // Si el servidor externo bloquea descarga server-side, guardar URL directa para carga en navegador
+      item.foto_referencia = fallbackUrl && fallbackUrl.includes('mm.bing.net') ? fallbackUrl : imageUrl;
     }
 
-    saveStore();
+    await saveStore();
 
     res.json({
       success: true,
       item,
       foto_referencia: item.foto_referencia,
-      message: `Foto asignada con éxito para ${item.descripcion}`
+      message: `Foto asignada permanentemente para ${item.descripcion}`
     });
   } catch (err) {
     console.error('Error al guardar foto:', err);
@@ -4499,10 +4617,11 @@ app.post('/api/almacen/restaurar-respaldo', async (req, res) => {
 });
 
 // 9. Subida de Foto (desde cámara móvil o archivo)
-app.post('/api/upload', upload.single('foto'), (req, res) => {
+app.post('/api/upload', upload.single('foto'), async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: 'No se subió ningún archivo' });
   }
+  await persistUploadToDb(req.file.filename, req.file.mimetype || 'image/jpeg', req.file.path);
   const photoUrl = `/uploads/${req.file.filename}`;
   res.json({ success: true, url: photoUrl, filename: req.file.filename });
 });
@@ -4637,15 +4756,27 @@ app.post('/api/export-excel', (req, res) => {
 app.get('/api/reportes', (req, res) => {
   try {
     const { desde, hasta, unidad } = req.query;
+    const hoyMx = getMxDateISO();
 
     let fDesde = desde || '2026-09-01';
-    let fHasta = hasta || '2026-10-31';
+    let fHasta = hasta || hoyMx;
+
+    const esUnidadReal = (uName) => {
+      const u = String(uName || '').trim().toUpperCase();
+      if (!u) return false;
+      const genericos = new Set([
+        'TALLER', 'TALLER GENERAL', 'SIN UNIDAD', 'CONSUMIBLE', 'CONSUMIBLES',
+        'N/A', 'NA', 'VARIOS', 'ALMACEN', 'GENERAL', 'STOCK', 'VENTA', 'MERMA'
+      ]);
+      if (genericos.has(u) || u.includes('TALLER') || u.includes('CONSUMIB')) return false;
+      return true;
+    };
 
     let movs = store.movimientos.filter(m => {
       if (m.anulado) return false;
       if (m.fecha && (m.fecha < fDesde || m.fecha > fHasta)) return false;
       if (unidad && unidad !== 'TODAS' && (m.tipo === 'S' || m.tipo === 'E/S')) {
-        return m.unidad_camion === unidad;
+        return (m.unidad_camion || '').trim().toUpperCase() === unidad.trim().toUpperCase();
       }
       return true;
     });
@@ -4654,6 +4785,14 @@ app.get('/api/reportes', (req, res) => {
     let totalPiezasSalidas = 0;
     let totalInversionEntradas = 0;
     let totalPiezasEntradas = 0;
+    let salidasStockMonto = 0;
+    let salidasStockPzs = 0;
+    let entradasStockMonto = 0;
+    let entradasStockPzs = 0;
+    let pasoDirectoMonto = 0;
+    let pasoDirectoPzs = 0;
+    let ajustesNetoPzs = 0;
+    let ajustesNetoMonto = 0;
 
     const gastoPorUnidad = {};
     const topPiezasSalidas = {};
@@ -4694,6 +4833,13 @@ app.get('/api/reportes', (req, res) => {
 
         totalPiezasSalidas += cant;
         totalGastoSalidas += monto;
+        if (m.tipo === 'E/S') {
+          pasoDirectoPzs += cant;
+          pasoDirectoMonto += monto;
+        } else {
+          salidasStockPzs += cant;
+          salidasStockMonto += monto;
+        }
 
         tendenciaDiaria[fechaKey].gasto_salidas += monto;
         tendenciaDiaria[fechaKey].piezas_salidas += cant;
@@ -4789,6 +4935,10 @@ app.get('/api/reportes', (req, res) => {
 
         totalPiezasEntradas += cant;
         totalInversionEntradas += monto;
+        if (m.tipo === 'E') {
+          entradasStockPzs += cant;
+          entradasStockMonto += monto;
+        }
 
         tendenciaDiaria[fechaKey].inversion_entradas += monto;
         tendenciaDiaria[fechaKey].piezas_entradas += cant;
@@ -4800,12 +4950,17 @@ app.get('/api/reportes', (req, res) => {
         porProveedor[prov].monto += monto;
         porProveedor[prov].piezas += cant;
         porProveedor[prov].entradas += 1;
+      } else if (m.tipo === 'AJUSTE') {
+        const diff = m.diferencia_stock !== undefined ? Number(m.diferencia_stock) : 0;
+        ajustesNetoPzs += diff;
+        ajustesNetoMonto += (diff * precioUnit);
       }
     }
 
     const rankingUnidades = Object.values(gastoPorUnidad)
       .map(u => ({
         ...u,
+        es_unidad_real: esUnidadReal(u.unidad),
         subtotal: Number(u.monto.toFixed(2)),
         iva_16: Number((u.monto * 0.16).toFixed(2)),
         total_con_iva: Number((u.monto * 1.16).toFixed(2)),
@@ -4822,6 +4977,11 @@ app.get('/api/reportes', (req, res) => {
           .join(', ')
       }))
       .sort((a, b) => b.monto - a.monto);
+
+    const rankingUnidadesReales = rankingUnidades.filter(u => u.es_unidad_real);
+    const consumoGenericoItems = rankingUnidades.filter(u => !u.es_unidad_real);
+    const gastoTallerGeneralMonto = consumoGenericoItems.reduce((s, u) => s + u.monto, 0);
+    const gastoTallerGeneralPzs = consumoGenericoItems.reduce((s, u) => s + u.piezas, 0);
 
     const rankingPiezas = Object.values(topPiezasSalidas)
       .sort((a, b) => b.monto - a.monto);
@@ -4869,14 +5029,15 @@ app.get('/api/reportes', (req, res) => {
     }
 
     // 3. Función de reconstrucción histórica de inventario a cualquier fecha
-    function calcularInventarioAFecha(fechaCorte) {
+    function calcularInventarioAFecha(fechaCorte, antesDeFecha = false) {
       const stocks = {};
       for (const [id, p] of Object.entries(store.catalog)) {
         stocks[id] = Number(p.stock_actual || 0);
       }
       for (const m of store.movimientos) {
         if (m.anulado) continue;
-        if (m.fecha && m.fecha > fechaCorte) {
+        const revierte = m.fecha && (antesDeFecha ? m.fecha >= fechaCorte : m.fecha > fechaCorte);
+        if (revierte) {
           const p = store.catalog[m.id_pieza] || Object.values(store.catalog).find(it => it.numero_parte === m.numero_parte);
           if (!p) continue;
           const id = p.id;
@@ -4903,16 +5064,16 @@ app.get('/api/reportes', (req, res) => {
     }
 
     // Snapshot al inicio y cierre del periodo filtrado
-    const fechaMinMov = store.movimientos.map(m => m.fecha).filter(Boolean).sort()[0] || '2026-09-22';
+    const fechaMinMov = store.movimientos.filter(m => !m.anulado && m.fecha).map(m => m.fecha).sort()[0] || '2026-09-22';
     const hoyStr = getMxDateISO();
 
-    const snapInicio = (fDesde < fechaMinMov)
+    const snapInicio = (fDesde <= fechaMinMov)
       ? { valor: valorInventarioOrigen, piezas: piezasTotalesOrigen }
-      : calcularInventarioAFecha(fDesde);
+      : calcularInventarioAFecha(fDesde, true);
 
     const snapCorte = (fHasta >= hoyStr)
       ? { valor: valorInventarioEnVivo, piezas: piezasTotalesEnVivo }
-      : calcularInventarioAFecha(fHasta);
+      : calcularInventarioAFecha(fHasta, false);
 
     const variacionPeriodoMonto = snapCorte.valor - snapInicio.valor;
     const variacionPeriodoPct = snapInicio.valor > 0 ? (variacionPeriodoMonto / snapInicio.valor) * 100 : 0;
@@ -4957,7 +5118,7 @@ app.get('/api/reportes', (req, res) => {
         };
       }
 
-      if (m.tipo === 'E') {
+      if (m.tipo === 'E' || m.tipo === 'DEV') {
         piezasVariacionMap[id].entradas_cant += cant;
         piezasVariacionMap[id].entradas_monto += (cant * pr);
         piezasVariacionMap[id].delta_cant += cant;
@@ -4982,17 +5143,31 @@ app.get('/api/reportes', (req, res) => {
 
     res.json({
       success: true,
-      periodo: { desde: fDesde, hasta: fHasta },
+      periodo: { desde: fDesde, hasta: fHasta, primer_registro: fechaMinMov, hoy: hoyStr },
       auditoria_variacion: {
         top_incrementos: topIncrementos.slice(0, 30),
         top_decrementos: topDecrementos.slice(0, 30),
         total_incremento_monto: topIncrementos.reduce((s, p) => s + p.delta_monto, 0),
         total_decremento_monto: Math.abs(topDecrementos.reduce((s, p) => s + p.delta_monto, 0))
       },
+      reconciliacion: {
+        entradas_stock_monto: entradasStockMonto,
+        entradas_stock_pzs: entradasStockPzs,
+        salidas_stock_monto: salidasStockMonto,
+        salidas_stock_pzs: salidasStockPzs,
+        paso_directo_monto: pasoDirectoMonto,
+        paso_directo_pzs: pasoDirectoPzs,
+        ajustes_neto_monto: ajustesNetoMonto,
+        ajustes_neto_pzs: ajustesNetoPzs,
+        gasto_taller_general_monto: gastoTallerGeneralMonto,
+        gasto_taller_general_pzs: gastoTallerGeneralPzs
+      },
       kpis: {
         total_gasto_salidas: totalGastoSalidas,
+        total_gasto_salidas_iva: Number((totalGastoSalidas * 1.16).toFixed(2)),
         total_piezas_salidas: totalPiezasSalidas,
         total_inversion_entradas: totalInversionEntradas,
+        total_inversion_entradas_iva: Number((totalInversionEntradas * 1.16).toFixed(2)),
         total_piezas_entradas: totalPiezasEntradas,
         valor_inventario_total: snapCorte.valor,
         valor_inventario_al_corte: snapCorte.valor,
@@ -5008,10 +5183,17 @@ app.get('/api/reportes', (req, res) => {
         variacion_global_monto: variacionGlobalMonto,
         variacion_global_porcentaje: variacionGlobalPct,
         piezas_bajo_stock_count: piezasBajoStock.length,
-        unidad_top: rankingUnidades[0] || null,
+        catalogo_total_refs: Object.keys(store.catalog || {}).length,
+        total_almacenes: (store.almacenes || []).length,
+        unidad_top: rankingUnidadesReales[0] || rankingUnidades[0] || null,
+        consumo_taller_general: {
+          monto: gastoTallerGeneralMonto,
+          piezas: gastoTallerGeneralPzs
+        },
         proveedor_top: rankingProveedores[0] || null
       },
       ranking_unidades: rankingUnidades,
+      ranking_unidades_reales: rankingUnidadesReales,
       ranking_piezas: rankingPiezas.slice(0, 25),
       ranking_proveedores: rankingProveedores,
       ranking_solicitantes: rankingSolicitantes,
@@ -5495,6 +5677,9 @@ app.post('/api/analizar-fotos-urgencia', upload.array('fotos', 10), async (req, 
 
     // Recoger fotos subidas por multipart
     if (req.files && req.files.length > 0) {
+      for (const f of req.files) {
+        await persistUploadToDb(f.filename, f.mimetype || 'image/jpeg', f.path);
+      }
       uploadedPhotos = req.files.map(f => ({
         path: f.path,
         mimetype: f.mimetype || 'image/jpeg',
@@ -5508,9 +5693,11 @@ app.post('/api/analizar-fotos-urgencia', upload.array('fotos', 10), async (req, 
         const parts = raw.split(';base64,');
         const mime = parts.length === 2 ? parts[0].replace('data:', '') : 'image/jpeg';
         const b64 = parts.length === 2 ? parts[1] : raw;
+        const buf = Buffer.from(b64, 'base64');
         const filename = `urgencia_${Date.now()}_${i}.jpg`;
         const dest = path.join(UPLOADS_DIR, filename);
-        fs.writeFileSync(dest, Buffer.from(b64, 'base64'));
+        fs.writeFileSync(dest, buf);
+        await persistUploadToDb(filename, mime, buf);
         uploadedPhotos.push({
           path: dest,
           mimetype: mime,
@@ -5807,6 +5994,7 @@ app.post('/api/analizar-servicio-externo', upload.single('foto'), async (req, re
     const photoUrl = `/uploads/${req.file.filename}`;
     const filePath = req.file.path;
     const mimeType = req.file.mimetype || 'image/jpeg';
+    await persistUploadToDb(req.file.filename, mimeType, filePath);
     const apiKey = (req.body.apiKey || (store.config && store.config.gemini_api_key) || process.env.GEMINI_API_KEY || '').trim();
 
     if (!apiKey) {

@@ -1,5 +1,1767 @@
 [
   {
+    "id": "44",
+    "sucursal": "Apodaca",
+    "estado": "proceso",
+    "defecto": "Falla en sistema electrico batalla para encender diagnosticar falla",
+    "reporte": "Falla en sistema electrico batalla para encender diagnosticar falla",
+    "notas": "",
+    "costo": 1286.8,
+    "costo_refacciones": 1286.8,
+    "costo_preventivo": 0,
+    "costo_correctivo": 1286.8,
+    "tipo_procedimiento": "correctivo",
+    "folio_almacen": "4203",
+    "fecha_ingreso": null,
+    "fecha_salida": "",
+    "hora_salida": "",
+    "motivo_salida": "Salida de taller / Asignada a viaje",
+    "notas_salida": "",
+    "km_salida": null,
+    "archivada": true,
+    "avances": [],
+    "piezas": [
+      {
+        "id": "mov_1794350441479_0_2330",
+        "rack": "",
+        "folio": "4090",
+        "marca": "3M",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "165",
+        "costo_total": 42,
+        "descripcion": "CINTA DE AISLAR",
+        "solicitante": "JUAN SANTILLAN",
+        "numero_parte": "165",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "correctivo",
+        "folio_almacen": "4090",
+        "instalado_por": "",
+        "unidad_medida": "44",
+        "autorizado_por": "",
+        "hora_recepcion": "04:40:41 p.m.",
+        "fecha_recepcion": "2026-11-10",
+        "fecha_solicitud": "2026-12-01T19:55:59.607Z",
+        "precio_unitario": 42,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1794350397202_2_3040",
+        "rack": "",
+        "folio": "4090",
+        "marca": "N/A",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "C7048",
+        "costo_total": 12.6,
+        "descripcion": "ARNES PARA FOCO H11 UNIVERSAL 12V",
+        "solicitante": "JEFE DE TALLER",
+        "numero_parte": "C7048",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "correctivo",
+        "folio_almacen": "4090",
+        "instalado_por": "",
+        "unidad_medida": "44",
+        "autorizado_por": "",
+        "hora_recepcion": "04:39:56 p.m.",
+        "fecha_recepcion": "2026-11-10",
+        "fecha_solicitud": "2026-12-01T19:55:59.607Z",
+        "precio_unitario": 12.6,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1794350397202_1_2343",
+        "rack": "",
+        "folio": "4090",
+        "marca": "BUMPERS",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "17177",
+        "costo_total": 439,
+        "descripcion": "FARO NEBLINERO DERECHO P/ CASCADIA",
+        "solicitante": "JEFE DE TALLER",
+        "numero_parte": "17177",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "correctivo",
+        "folio_almacen": "4090",
+        "instalado_por": "",
+        "unidad_medida": "44",
+        "autorizado_por": "",
+        "hora_recepcion": "04:39:56 p.m.",
+        "fecha_recepcion": "2026-11-10",
+        "fecha_solicitud": "2026-12-01T19:55:59.607Z",
+        "precio_unitario": 439,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1794350397200_0_5507",
+        "rack": "",
+        "folio": "4090",
+        "marca": "BUMPERS",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "17178",
+        "costo_total": 439,
+        "descripcion": "FARO NEBLINERO IZQUIERDO P/ CASCADIA",
+        "solicitante": "JEFE DE TALLER",
+        "numero_parte": "17178",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "correctivo",
+        "folio_almacen": "4090",
+        "instalado_por": "",
+        "unidad_medida": "44",
+        "autorizado_por": "",
+        "hora_recepcion": "04:39:56 p.m.",
+        "fecha_recepcion": "2026-11-10",
+        "fecha_solicitud": "2026-12-01T19:55:59.607Z",
+        "precio_unitario": 439,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1792534181511_214",
+        "rack": "",
+        "folio": "4011",
+        "marca": "HELLA",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "3157NA",
+        "costo_total": 4.2,
+        "descripcion": "FOCO AMBAR P/DIRECCIONAL 12V",
+        "solicitante": "Martin Alvarado",
+        "numero_parte": "3157NA",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "correctivo",
+        "folio_almacen": "4011",
+        "instalado_por": "",
+        "unidad_medida": "44",
+        "autorizado_por": "",
+        "hora_recepcion": "04:09:41 p.m.",
+        "fecha_recepcion": "2026-10-19",
+        "fecha_solicitud": "2026-12-01T19:55:59.607Z",
+        "precio_unitario": 4.2,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1795731328772_0_9387",
+        "rack": "",
+        "folio": "4127",
+        "marca": "WABCO",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "4735000080",
+        "costo_total": 350,
+        "descripcion": "VALVULA ESCAPE RAPIDA QR1",
+        "solicitante": "MARTIN ALVARADO",
+        "numero_parte": "4735000080",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "correctivo",
+        "folio_almacen": "4127",
+        "instalado_por": "",
+        "unidad_medida": "44",
+        "autorizado_por": "",
+        "hora_recepcion": "10:15:28 p.m.",
+        "fecha_recepcion": "2026-11-26",
+        "fecha_solicitud": "2026-12-01T19:55:59.607Z",
+        "precio_unitario": 350,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      }
+    ],
+    "historial": [
+      {
+        "tipo": "alta",
+        "fecha": "1/12/2026, 11:16:45 a.m.",
+        "evento": "Unidad registrada en taller (En Proceso (Taller))"
+      }
+    ]
+  },
+  {
+    "id": "59",
+    "sucursal": "Apodaca",
+    "estado": "listo",
+    "defecto": "Instalar Faros Nevlineros",
+    "reporte": "Instalar Faros Nevlineros",
+    "notas": "",
+    "costo": 612.82,
+    "costo_refacciones": 11437.01,
+    "costo_preventivo": 4574.19,
+    "costo_correctivo": 6862.82,
+    "tipo_procedimiento": "mixto",
+    "folio_almacen": "4157",
+    "fecha_ingreso": null,
+    "fecha_salida": "",
+    "hora_salida": "",
+    "motivo_salida": "Salida de taller / Asignada a viaje",
+    "notas_salida": "",
+    "km_salida": null,
+    "archivada": true,
+    "avances": [],
+    "piezas": [
+      {
+        "id": "mov_1793040298874_0_7686",
+        "rack": "",
+        "folio": "3994",
+        "marca": "MONROE",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 4,
+        "folio_oc": "",
+        "id_pieza": "part_1792712818641_0_7111",
+        "costo_total": 5000,
+        "descripcion": "AMORTIGUADOR",
+        "solicitante": "MARTIN ALVARADO",
+        "numero_parte": "65523",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "correctivo",
+        "folio_almacen": "3994",
+        "instalado_por": "",
+        "unidad_medida": "59",
+        "autorizado_por": "",
+        "hora_recepcion": "12:44:58 p.m.",
+        "fecha_recepcion": "2026-10-26",
+        "fecha_solicitud": "2026-12-02T00:23:14.194Z",
+        "precio_unitario": 1250,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1792712990674_325",
+        "rack": "",
+        "folio": "3994",
+        "marca": "MONROE",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "part_1792712818641_0_7111",
+        "costo_total": 1250,
+        "descripcion": "AMORTIGUADOR",
+        "solicitante": "Martin Alvarado",
+        "numero_parte": "65523",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "correctivo",
+        "folio_almacen": "3994",
+        "instalado_por": "",
+        "unidad_medida": "59",
+        "autorizado_por": "",
+        "hora_recepcion": "05:49:50 p.m.",
+        "fecha_recepcion": "2026-10-22",
+        "fecha_solicitud": "2026-12-02T00:23:14.194Z",
+        "precio_unitario": 1250,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1792623248415_3_2394",
+        "rack": "",
+        "folio": "3994",
+        "marca": "FLEETGUARD",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "LF17511",
+        "costo_total": 575.26,
+        "descripcion": "FILTRO DE ACEITE",
+        "solicitante": "FRANCISCO PARDO",
+        "numero_parte": "LF17511",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "preventivo",
+        "folio_almacen": "3994",
+        "instalado_por": "",
+        "unidad_medida": "59",
+        "autorizado_por": "",
+        "hora_recepcion": "04:54:08 p.m.",
+        "fecha_recepcion": "2026-10-21",
+        "fecha_solicitud": "2026-12-02T00:23:14.194Z",
+        "precio_unitario": 575.26,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1792623248415_2_4610",
+        "rack": "",
+        "folio": "3994",
+        "marca": "FLEETGUARD",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "AF55839",
+        "costo_total": 324,
+        "descripcion": "FILTRO DE AIRE",
+        "solicitante": "FRANCISCO PARDO",
+        "numero_parte": "AF55839",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "preventivo",
+        "folio_almacen": "3994",
+        "instalado_por": "",
+        "unidad_medida": "59",
+        "autorizado_por": "",
+        "hora_recepcion": "04:54:08 p.m.",
+        "fecha_recepcion": "2026-10-21",
+        "fecha_solicitud": "2026-12-02T00:23:14.194Z",
+        "precio_unitario": 324,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1792623248415_1_6082",
+        "rack": "",
+        "folio": "3994",
+        "marca": "FLEETGUARD",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "FS1000",
+        "costo_total": 1008.17,
+        "descripcion": "FILTRO PARA COMBUSTIBLE",
+        "solicitante": "FRANCISCO PARDO",
+        "numero_parte": "FS1000",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "preventivo",
+        "folio_almacen": "3994",
+        "instalado_por": "",
+        "unidad_medida": "59",
+        "autorizado_por": "",
+        "hora_recepcion": "04:54:08 p.m.",
+        "fecha_recepcion": "2026-10-21",
+        "fecha_solicitud": "2026-12-02T00:23:14.194Z",
+        "precio_unitario": 1008.17,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1792623248413_0_7655",
+        "rack": "",
+        "folio": "3994",
+        "marca": "DONALDSON",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "P637454",
+        "costo_total": 2666.76,
+        "descripcion": "FILTRO DE AIRE KENWORTH",
+        "solicitante": "FRANCISCO PARDO",
+        "numero_parte": "P637454",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "preventivo",
+        "folio_almacen": "3994",
+        "instalado_por": "",
+        "unidad_medida": "59",
+        "autorizado_por": "",
+        "hora_recepcion": "04:54:08 p.m.",
+        "fecha_recepcion": "2026-10-21",
+        "fecha_solicitud": "2026-12-02T00:23:14.194Z",
+        "precio_unitario": 2666.76,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1796170741495_996",
+        "rack": "",
+        "folio": "4157",
+        "marca": "GENÉRICA",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "6170114N",
+        "costo_total": 14.82,
+        "descripcion": "CABLE FLEXIBLE AUTOMOTRIZ CDC CAL 14 NEGRO X 1 METRO",
+        "solicitante": "Martin Alvarado",
+        "numero_parte": "6170114N",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "correctivo",
+        "folio_almacen": "4157",
+        "instalado_por": "",
+        "unidad_medida": "PZ",
+        "autorizado_por": "",
+        "hora_recepcion": "06:19:01 p.m.",
+        "fecha_recepcion": "2026-12-01",
+        "fecha_solicitud": "2026-12-02T00:19:01.811Z",
+        "precio_unitario": 14.82,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1796170908741_0_8288",
+        "rack": "",
+        "folio": "4157",
+        "marca": "FI LIGHT",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 2,
+        "folio_oc": "",
+        "id_pieza": "8020010EL",
+        "costo_total": 598,
+        "descripcion": "FARO REFORZADO 4\" 9 LED BLANCO 12V24V 27W REDONDO",
+        "solicitante": "MARTIN ALVARADO",
+        "numero_parte": "8020010EL",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "correctivo",
+        "folio_almacen": "4157",
+        "instalado_por": "",
+        "unidad_medida": "PZ",
+        "autorizado_por": "",
+        "hora_recepcion": "06:21:48 p.m.",
+        "fecha_recepcion": "2026-12-01",
+        "fecha_solicitud": "2026-12-02T00:21:48.895Z",
+        "precio_unitario": 299,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "pz_alm_mov_1796170908741_0_8288_0",
+        "rack": "",
+        "folio": "4157",
+        "marca": "FI LIGHT",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 2,
+        "folio_oc": "",
+        "id_pieza": "8020010EL",
+        "costo_total": 598,
+        "descripcion": "FARO REFORZADO 4\" 9 LED BLANCO 12V24V 27W REDONDO",
+        "solicitante": "Almacén",
+        "numero_parte": "8020010EL",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "correctivo",
+        "folio_almacen": "4157",
+        "instalado_por": "",
+        "unidad_medida": "PZ",
+        "autorizado_por": "",
+        "hora_recepcion": "",
+        "fecha_recepcion": "2026-12-01",
+        "fecha_solicitud": "2026-12-02T00:23:55.691Z",
+        "precio_unitario": 299,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "pz_alm_mov_1796170741495_996_1",
+        "rack": "",
+        "folio": "4157",
+        "marca": "GENÉRICA",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "6170114N",
+        "costo_total": 14.82,
+        "descripcion": "CABLE FLEXIBLE AUTOMOTRIZ CDC CAL 14 NEGRO X 1 METRO",
+        "solicitante": "Almacén",
+        "numero_parte": "6170114N",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "correctivo",
+        "folio_almacen": "4157",
+        "instalado_por": "",
+        "unidad_medida": "PZ",
+        "autorizado_por": "",
+        "hora_recepcion": "",
+        "fecha_recepcion": "2026-12-01",
+        "fecha_solicitud": "2026-12-02T00:23:55.691Z",
+        "precio_unitario": 14.82,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      }
+    ],
+    "historial": [
+      {
+        "tipo": "almacen_salida",
+        "autor": "MARTIN ALVARADO",
+        "fecha": "1/12/2026, 6:21:48 p.m.",
+        "evento": "Salida de Almacén registrada: 2x FARO REFORZADO 4\" 9 LED BLANCO 12V24V 27W REDONDO ($598.00 MXN) [Folio #4157]"
+      },
+      {
+        "tipo": "almacen_salida",
+        "autor": "Martin Alvarado",
+        "fecha": "1/12/2026, 6:19:01 p.m.",
+        "evento": "Salida de Almacén registrada: 1x CABLE FLEXIBLE AUTOMOTRIZ CDC CAL 14 NEGRO X 1 METRO ($14.82 MXN) [Folio #4157]"
+      },
+      {
+        "tipo": "alta",
+        "fecha": "1/12/2026, 11:08:43 a.m.",
+        "evento": "Unidad registrada en taller (En Proceso (Taller))"
+      },
+      {
+        "tipo": "movimiento_kanban",
+        "autor": "Jefe de Taller",
+        "fecha": "1/12/2026, 10:12:22 p.m.",
+        "evento": "Movimiento rápido: De 'En Reparación Activa' a 'Listas para Entrega'"
+      },
+      {
+        "foto": null,
+        "tipo": "cambio_estatus",
+        "fecha": "1/12/2026, 4:12:21 p.m.",
+        "evento": "Cambio de estatus: De 'En Proceso (Taller)' a 'Listas para Entrega'"
+      },
+      {
+        "tipo": "vinculacion_almacen",
+        "autor": "Encargado de Taller",
+        "fecha": "1/12/2026, 6:23:55 p.m.",
+        "evento": "Vinculado Folio Almacén #4157: 2 refacciones ($612.82 MXN)"
+      }
+    ]
+  },
+  {
+    "id": "21",
+    "sucursal": "Apodaca",
+    "estado": "listo",
+    "defecto": "Fugas de aire revicion general del sistema",
+    "reporte": "Fugas de aire revicion general del sistema",
+    "notas": "",
+    "costo": 320,
+    "costo_refacciones": 1996,
+    "costo_preventivo": 0,
+    "costo_correctivo": 1996,
+    "tipo_procedimiento": "correctivo",
+    "folio_almacen": "4139",
+    "fecha_ingreso": null,
+    "fecha_salida": "",
+    "hora_salida": "",
+    "motivo_salida": "Salida de taller / Asignada a viaje",
+    "notas_salida": "",
+    "km_salida": null,
+    "archivada": true,
+    "avances": [],
+    "piezas": [
+      {
+        "id": "mov_1794431777908_635",
+        "rack": "",
+        "folio": "4092",
+        "marca": "GROTE",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "81001",
+        "costo_total": 1676,
+        "descripcion": "MANGUERA DE AIRE DE 15\" AZUL/ROJO",
+        "solicitante": "Almacén",
+        "numero_parte": "81001",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "correctivo",
+        "folio_almacen": "4092",
+        "instalado_por": "",
+        "unidad_medida": "21",
+        "autorizado_por": "",
+        "hora_recepcion": "03:16:17 p.m.",
+        "fecha_recepcion": "2026-11-09",
+        "fecha_solicitud": "2026-11-27T23:19:24.835Z",
+        "precio_unitario": 1676,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1796170621511_830",
+        "rack": "",
+        "folio": "4139",
+        "marca": "GENÉRICA",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 2,
+        "folio_oc": "",
+        "id_pieza": "INT-8729",
+        "costo_total": 180,
+        "descripcion": "Recta 3/8 Push X 1/4 NPT",
+        "solicitante": "Martin Alvarado",
+        "numero_parte": "INT-8729",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "correctivo",
+        "folio_almacen": "4139",
+        "instalado_por": "",
+        "unidad_medida": "PZ",
+        "autorizado_por": "",
+        "hora_recepcion": "06:17:01 p.m.",
+        "fecha_recepcion": "2026-12-01",
+        "fecha_solicitud": "2026-12-02T00:17:28.389Z",
+        "precio_unitario": 90,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1796170647187_562",
+        "rack": "",
+        "folio": "4139",
+        "marca": "GENÉRICA",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 2,
+        "folio_oc": "",
+        "id_pieza": "INT-3546",
+        "costo_total": 140,
+        "descripcion": "Recta 1/4",
+        "solicitante": "Martin Alvarado",
+        "numero_parte": "INT-3546",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "correctivo",
+        "folio_almacen": "4139",
+        "instalado_por": "",
+        "unidad_medida": "PZ",
+        "autorizado_por": "",
+        "hora_recepcion": "06:17:27 p.m.",
+        "fecha_recepcion": "2026-12-01",
+        "fecha_solicitud": "2026-12-02T00:17:28.389Z",
+        "precio_unitario": 70,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      }
+    ],
+    "historial": [
+      {
+        "tipo": "almacen_salida",
+        "autor": "Martin Alvarado",
+        "fecha": "1/12/2026, 6:17:27 p.m.",
+        "evento": "Salida de Almacén registrada: 2x Recta 1/4 ($140.00 MXN) [Folio #4139]"
+      },
+      {
+        "tipo": "almacen_salida",
+        "autor": "Martin Alvarado",
+        "fecha": "1/12/2026, 6:17:01 p.m.",
+        "evento": "Salida de Almacén registrada: 2x Recta 3/8 Push X 1/4 NPT ($180.00 MXN) [Folio #4139]"
+      },
+      {
+        "tipo": "alta",
+        "fecha": "27/11/2026, 5:10:05 p.m.",
+        "evento": "Unidad registrada en taller (En Proceso (Taller))"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Alta Unidad 21",
+        "fecha": "27/11/2026 11:10 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (1,676 MXN) [Prev: $0 | Corr: $1,676]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 11:19 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (1,676 MXN) [Prev: $0 | Corr: $1,676]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Guardar Todo",
+        "fecha": "27/11/2026 11:54 p.m.",
+        "evento": "Sincronizacion Almacen: 0 piezas (0 MXN) [Prev: $0 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Guardar Todo",
+        "fecha": "27/11/2026 11:56 p.m.",
+        "evento": "Sincronizacion Almacen: 0 piezas (0 MXN) [Prev: $0 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "28/11/2026 02:38 p.m.",
+        "evento": "Sincronizacion Almacen: 0 piezas (0 MXN) [Prev: $0 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "28/11/2026 03:00 p.m.",
+        "evento": "Sincronizacion Almacen: 0 piezas (0 MXN) [Prev: $0 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "28/11/2026 03:16 p.m.",
+        "evento": "Sincronizacion Almacen: 0 piezas (0 MXN) [Prev: $0 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "28/11/2026 03:17 p.m.",
+        "evento": "Sincronizacion Almacen: 0 piezas (0 MXN) [Prev: $0 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "28/11/2026 05:39 p.m.",
+        "evento": "Sincronizacion Almacen: 0 piezas (0 MXN) [Prev: $0 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "28/11/2026 05:53 p.m.",
+        "evento": "Sincronizacion Almacen: 0 piezas (0 MXN) [Prev: $0 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "28/11/2026 06:15 p.m.",
+        "evento": "Sincronizacion Almacen: 0 piezas (0 MXN) [Prev: $0 | Corr: $0]"
+      },
+      {
+        "tipo": "movimiento_kanban",
+        "autor": "Jefe de Taller",
+        "fecha": "1/12/2026, 5:19:44 p.m.",
+        "evento": "Movimiento rápido: De 'En Reparación Activa' a 'Listas para Entrega'"
+      },
+      {
+        "foto": null,
+        "tipo": "cambio_estatus",
+        "fecha": "1/12/2026, 5:19:43 p.m.",
+        "evento": "Cambio de estatus: De 'En Proceso (Taller)' a 'Listas para Entrega'"
+      }
+    ]
+  },
+  {
+    "id": "71",
+    "sucursal": "Apodaca",
+    "estado": "listo",
+    "defecto": "RESCATE CARRETERO (SOS EN RUTA): Pedal de cloch se queda oprimido daño en diafraga se quita el pedal de la unidad 096 para ponersela a ala 071. Carretera: PATEO QUERETARO (S/K). Operador: Operador CESS",
+    "reporte": "RESCATE CARRETERO (SOS EN RUTA): Pedal de cloch se queda oprimido daño en diafraga se quita el pedal de la unidad 096 para ponersela a ala 071. Carretera: PATEO QUERETARO (S/K). Operador: Operador CESS",
+    "notas": "",
+    "costo": 8200,
+    "costo_refacciones": 8200,
+    "costo_preventivo": 0,
+    "costo_correctivo": 8200,
+    "tipo_procedimiento": "rescate",
+    "folio_almacen": "4129",
+    "fecha_ingreso": null,
+    "fecha_salida": "",
+    "hora_salida": "",
+    "motivo_salida": "Salida de taller / Asignada a viaje",
+    "notas_salida": "",
+    "km_salida": null,
+    "archivada": true,
+    "avances": [
+      {
+        "hora": "05:34 p.m.",
+        "fecha": "26/11/2026",
+        "texto": " Auxilio en carretera registrado: PATEO QUERETARO (S/K). Falla: Pedal de cloch se queda oprimido daño en diafraga se quita el pedal de la unidad 096 para ponersela a ala 071",
+        "mecanico": "TRUCK RADY CARLOS AGUILAR",
+        "porcentaje": 20
+      }
+    ],
+    "piezas": [
+      {
+        "id": "mov_1796160129958_535",
+        "rack": "",
+        "folio": "4129",
+        "marca": "JUAN CARLOS AGUILAR NEAVE (TRUCK READY)",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "SERVICIO_EXTERNO",
+        "costo_total": 8200,
+        "descripcion": "CAMBIO DE PEDAL DE CLUTCH Y SERVICIO A CAJA DE DIRECCIÓN",
+        "solicitante": "JEFE DE TALLER",
+        "numero_parte": "SERVICIO",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "correctivo",
+        "folio_almacen": "4129",
+        "instalado_por": "",
+        "unidad_medida": "SERV",
+        "autorizado_por": "",
+        "hora_recepcion": "09:22:09 p.m.",
+        "fecha_recepcion": "2026-12-01",
+        "fecha_solicitud": "2026-12-01T21:22:10.322Z",
+        "precio_unitario": 8200,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      }
+    ],
+    "historial": [
+      {
+        "tipo": "servicio_externo",
+        "autor": "JEFE DE TALLER",
+        "fecha": "1/12/2026, 9:22:10 p.m.",
+        "evento": "Servicio Externo registrado: CAMBIO DE PEDAL DE CLUTCH Y SERVICIO A CAJA DE DIRECCIÓN por JUAN CARLOS AGUILAR NEAVE (TRUCK READY) ($9,512.00 MXN) [Fact/Rem: TR 1755]"
+      },
+      {
+        "tipo": "alta",
+        "fecha": "26/11/2026, 5:34:42 p.m.",
+        "evento": " Rescate Carretero registrado: Pedal de cloch se queda oprimido daño en diafraga se quita el pedal de la unidad 096 para ponersela a ala 071 en PATEO QUERETARO (Folio #4129)"
+      },
+      {
+        "tipo": "generacion_folio_almacen",
+        "autor": "Encargado de Taller",
+        "fecha": "27/11/2026 12:12 a.m.",
+        "evento": "Generado Folio de Almacén #4129: RESCATE CARRETERO (SOS EN RUTA): Pedal de cloch se queda oprimido daño en diafraga se quita el pedal de la unidad 096 para ponersela a ala 071. Carretera: PATEO QUERETARO (S/K). Operador: Operador CESS. Refacciones solicitadas: Por surtir en almacén"
+      },
+      {
+        "foto": null,
+        "tipo": "edicion_rapida",
+        "fecha": "26/11/2026, 6:13:09 p.m.",
+        "evento": "Edición rápida: RESCATE CARRETERO (SOS EN RUTA): Pedal de cloch se queda oprimido daño en diafraga se quita el pedal de la unidad 096 para ponersela a ala 071. Carretera: PATEO QUERETARO (S/K). Operador: Operador CESS [Procedimiento: RESCATE]"
+      }
+    ]
+  },
+  {
+    "id": "93",
+    "sucursal": "Querétaro",
+    "estado": "listo",
+    "defecto": "Mantenimiento preventivo cambio de aceite y filtros \nSe manda material a patio QUERETARO",
+    "reporte": "Mantenimiento preventivo cambio de aceite y filtros \nSe manda material a patio QUERETARO",
+    "notas": "",
+    "costo": 10597.23,
+    "costo_refacciones": 11203.31,
+    "costo_preventivo": 6157.31,
+    "costo_correctivo": 5046,
+    "tipo_procedimiento": "preventivo",
+    "folio_almacen": "4122",
+    "fecha_ingreso": null,
+    "fecha_salida": "",
+    "hora_salida": "",
+    "motivo_salida": "Salida de taller / Asignada a viaje",
+    "notas_salida": "",
+    "km_salida": null,
+    "archivada": true,
+    "avances": [],
+    "piezas": [
+      {
+        "id": "mov_1795704750032_0_7070",
+        "rack": "",
+        "folio": "4122",
+        "marca": "FLEETGUARD",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "FS1029",
+        "costo_total": 128.18,
+        "descripcion": "FILTRO SEPARADOR DE COMBUSTIBLE",
+        "solicitante": "MARTIN ALVARADO",
+        "numero_parte": "FS1029",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "preventivo",
+        "folio_almacen": "4122",
+        "instalado_por": "",
+        "unidad_medida": "93",
+        "autorizado_por": "",
+        "hora_recepcion": "02:52:30 p.m.",
+        "fecha_recepcion": "2026-11-25",
+        "fecha_solicitud": "2026-12-02T00:02:06.889Z",
+        "precio_unitario": 128.18,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1795704696933_0_7210",
+        "rack": "",
+        "folio": "4122",
+        "marca": "FLEETGUARD",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "FF5206",
+        "costo_total": 119.21,
+        "descripcion": "FILTRO DE DISEL SECUNDARIO",
+        "solicitante": "MARTIN ALVARADO",
+        "numero_parte": "FF5206",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "preventivo",
+        "folio_almacen": "4122",
+        "instalado_por": "",
+        "unidad_medida": "93",
+        "autorizado_por": "",
+        "hora_recepcion": "02:51:36 p.m.",
+        "fecha_recepcion": "2026-11-25",
+        "fecha_solicitud": "2026-12-02T00:02:06.890Z",
+        "precio_unitario": 119.21,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1795704652430_0_1197",
+        "rack": "",
+        "folio": "4122",
+        "marca": "DONALDSON",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "P552100",
+        "costo_total": 233.23,
+        "descripcion": "FILTRO PARA ACEITE",
+        "solicitante": "MARTIN ALVARADO",
+        "numero_parte": "P552100",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "preventivo",
+        "folio_almacen": "4122",
+        "instalado_por": "",
+        "unidad_medida": "93",
+        "autorizado_por": "",
+        "hora_recepcion": "02:50:52 p.m.",
+        "fecha_recepcion": "2026-11-25",
+        "fecha_solicitud": "2026-12-02T00:02:06.890Z",
+        "precio_unitario": 233.23,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1795704607104_0_7492",
+        "rack": "",
+        "folio": "4122",
+        "marca": "FLEETGUARD",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "AF26235",
+        "costo_total": 303.98,
+        "descripcion": "FILTRO DE AIRE DE CABINA",
+        "solicitante": "MARTIN ALVARADO",
+        "numero_parte": "AF26235",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "preventivo",
+        "folio_almacen": "4122",
+        "instalado_por": "",
+        "unidad_medida": "93",
+        "autorizado_por": "",
+        "hora_recepcion": "02:50:07 p.m.",
+        "fecha_recepcion": "2026-11-25",
+        "fecha_solicitud": "2026-12-02T00:02:06.890Z",
+        "precio_unitario": 303.98,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1795704513755_0_6933",
+        "rack": "",
+        "folio": "4122",
+        "marca": "DONALDSON",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "P618478",
+        "costo_total": 1447.03,
+        "descripcion": "FILTRO DE AIRE PRIMARIO",
+        "solicitante": "MARTIN ALVARADO",
+        "numero_parte": "P618478",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "preventivo",
+        "folio_almacen": "4122",
+        "instalado_por": "",
+        "unidad_medida": "93",
+        "autorizado_por": "",
+        "hora_recepcion": "02:48:33 p.m.",
+        "fecha_recepcion": "2026-11-25",
+        "fecha_solicitud": "2026-12-02T00:02:06.890Z",
+        "precio_unitario": 1447.03,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1795737408363_123",
+        "rack": "",
+        "folio": "4122",
+        "marca": "GENÉRICA",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 43,
+        "folio_oc": "",
+        "id_pieza": "aceite_para_motor_15W_-_40",
+        "costo_total": 3319.6,
+        "descripcion": "ACEITE PARA MOTOR DIESEL",
+        "solicitante": "MARTIN ALVARADO",
+        "numero_parte": "15W - 40",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "preventivo",
+        "folio_almacen": "4122",
+        "instalado_por": "",
+        "unidad_medida": "93",
+        "autorizado_por": "",
+        "hora_recepcion": "11:56:48 p.m.",
+        "fecha_recepcion": "2026-11-26",
+        "fecha_solicitud": "2026-12-02T00:02:06.890Z",
+        "precio_unitario": 77.2,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1796169724988_484",
+        "rack": "",
+        "folio": "4122",
+        "marca": "TRUCK READY - JUAN CARLOS AGUILAR NEAVE",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "SERVICIO_EXTERNO",
+        "costo_total": 5046,
+        "descripcion": "SERVICIO MTTO DOMICILIO Y DIAGNÓSTICO",
+        "solicitante": "MARTIN ALVARADO",
+        "numero_parte": "SERVICIO",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "preventivo",
+        "folio_almacen": "4122",
+        "instalado_por": "",
+        "unidad_medida": "PZ",
+        "autorizado_por": "",
+        "hora_recepcion": "06:02:04 p.m.",
+        "fecha_recepcion": "2026-12-01",
+        "fecha_solicitud": "2026-12-02T00:02:06.890Z",
+        "precio_unitario": 5046,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      }
+    ],
+    "historial": [
+      {
+        "tipo": "servicio_externo",
+        "autor": "MARTIN ALVARADO",
+        "fecha": "1/12/2026, 6:02:05 p.m.",
+        "evento": "Servicio Externo registrado: SERVICIO MTTO DOMICILIO Y DIAGNÓSTICO por TRUCK READY - JUAN CARLOS AGUILAR NEAVE ($5,046.00 MXN) [Fact/Rem: TR 1756]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 10:22 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 10:20 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 10:16 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Sync manual Unidad 85",
+        "fecha": "27/11/2026 10:03 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 10:00 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 09:59 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Inicio Servidor",
+        "fecha": "27/11/2026 09:04 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_salida",
+        "autor": "Martin Alvarado",
+        "fecha": "26/11/2026, 11:56:48 p.m.",
+        "evento": "Salida de Almacén registrada: 1x ACEITE PARA MOTOR DIESEL ($77.20 MXN) [Folio #4122]"
+      },
+      {
+        "tipo": "alta",
+        "fecha": "25/11/2026, 3:21:55 p.m.",
+        "evento": "Unidad registrada en taller (En Proceso (Taller))"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Alta Unidad 93",
+        "fecha": "26/11/2026 03:37 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,718.5 MXN) [Prev: $2,718.5 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 09:37 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 10:07 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 10:11 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 10:15 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Alta Unidad 063",
+        "fecha": "26/11/2026 10:20 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 10:25 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 10:39 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 10:47 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 10:48 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 10:51 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 10:58 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:00 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:05 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:08 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:10 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Guardar Todo",
+        "fecha": "26/11/2026 11:14 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:20 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Alta Unidad 25",
+        "fecha": "26/11/2026 11:21 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:23 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:26 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Sync manual Unidad 63",
+        "fecha": "26/11/2026 11:27 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Sync manual Unidad 63",
+        "fecha": "26/11/2026 11:28 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:29 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:31 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Reincorporación Unidad 69",
+        "fecha": "26/11/2026 11:32 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:34 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Salida Unidad 77 con Orden #4115",
+        "fecha": "26/11/2026 11:35 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:36 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:38 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:39 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:42 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:44 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:46 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:51 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:52 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:53 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:55 p.m.",
+        "evento": "Sincronizacion Almacen: 5 piezas (2,231.63 MXN) [Prev: $2,231.63 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:56 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:59 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 12:00 a.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 12:00 a.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (5,474.03 MXN) [Prev: $5,474.03 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 12:01 a.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (5,474.03 MXN) [Prev: $5,474.03 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 12:02 a.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (5,474.03 MXN) [Prev: $5,474.03 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Salida Unidad 25 con Orden #4133",
+        "fecha": "27/11/2026 12:04 a.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (5,474.03 MXN) [Prev: $5,474.03 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Salida Unidad 2501 con Orden #4124",
+        "fecha": "27/11/2026 12:05 a.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (5,474.03 MXN) [Prev: $5,474.03 | Corr: $0]"
+      },
+      {
+        "tipo": "movimiento_kanban",
+        "autor": "Jefe de Taller",
+        "fecha": "27/11/2026, 12:05:18 a.m.",
+        "evento": "Movimiento rápido: De 'En Reparación Activa' a 'Listas para Entrega'"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 02:28 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Inicio Servidor",
+        "fecha": "27/11/2026 03:06 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 03:08 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Cambio Folio Unidad 30",
+        "fecha": "27/11/2026 03:31 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Sync manual Unidad 92",
+        "fecha": "27/11/2026 04:51 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Inicio Servidor",
+        "fecha": "27/11/2026 05:11 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 05:13 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Sync manual Unidad 85",
+        "fecha": "27/11/2026 05:15 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Reincorporación Unidad 85",
+        "fecha": "27/11/2026 05:16 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Salida Unidad 2501 con Orden #4124",
+        "fecha": "27/11/2026 05:17 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Salida Unidad 44 con Orden #4127",
+        "fecha": "27/11/2026 05:18 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Salida Unidad 77 con Orden #4115",
+        "fecha": "27/11/2026 05:19 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Salida Unidad 063 con Orden #4132",
+        "fecha": "27/11/2026 05:21 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Guardar Todo",
+        "fecha": "27/11/2026 05:22 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Guardar Todo",
+        "fecha": "27/11/2026 05:24 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Reincorporación Unidad 44",
+        "fecha": "27/11/2026 05:37 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Inicio Servidor",
+        "fecha": "27/11/2026 05:44 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 05:46 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Inicio Servidor",
+        "fecha": "27/11/2026 06:07 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 06:09 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Reincorporación Unidad 003",
+        "fecha": "27/11/2026 06:33 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Inicio Servidor",
+        "fecha": "27/11/2026 08:15 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 08:17 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Guardar Todo",
+        "fecha": "27/11/2026 10:39 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Guardar Todo",
+        "fecha": "27/11/2026 10:41 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 10:59 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Salida Unidad 46 con Orden #4094",
+        "fecha": "27/11/2026 11:04 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Guardar Todo",
+        "fecha": "27/11/2026 11:06 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Alta Unidad 21",
+        "fecha": "27/11/2026 11:10 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 11:19 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Sync Directo API Almacén",
+        "fecha": "27/11/2026 11:25 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 11:34 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 11:38 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 11:41 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 11:43 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 11:46 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 11:48 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Alta Unidad 50",
+        "fecha": "27/11/2026 11:52 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Salida Unidad 69 con Orden #4134",
+        "fecha": "27/11/2026 11:53 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Salida Unidad 92 con Orden #4131",
+        "fecha": "27/11/2026 11:54 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Guardar Todo",
+        "fecha": "27/11/2026 11:56 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "28/11/2026 02:38 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "28/11/2026 03:00 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "28/11/2026 03:16 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "28/11/2026 03:17 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "28/11/2026 05:39 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "28/11/2026 05:53 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "28/11/2026 06:15 p.m.",
+        "evento": "Sincronizacion Almacen: 6 piezas (2,308.83 MXN) [Prev: $2,308.83 | Corr: $0]"
+      }
+    ]
+  },
+  {
     "id": "25",
     "sucursal": "Apodaca",
     "estado": "listo",
@@ -4828,971 +6590,6 @@
     ]
   },
   {
-    "id": "77",
-    "sucursal": "Apodaca",
-    "estado": "listo",
-    "defecto": "Cambio de boster doble T30",
-    "reporte": "Cambio de boster doble T30",
-    "notas": "Registrada por Martin Alvarado",
-    "costo": 18207.95,
-    "costo_refacciones": 18207.95,
-    "costo_preventivo": 12841.75,
-    "costo_correctivo": 5366.2,
-    "tipo_procedimiento": "correctivo",
-    "folio_almacen": "4115",
-    "fecha_ingreso": null,
-    "fecha_salida": "",
-    "hora_salida": "",
-    "motivo_salida": "Salida de taller / Asignada a viaje",
-    "notas_salida": "",
-    "km_salida": null,
-    "archivada": true,
-    "avances": [],
-    "piezas": [
-      {
-        "id": "mov_1795651411470_0_8690",
-        "rack": "",
-        "folio": "4115",
-        "marca": "HENDRIKSON",
-        "nivel": "",
-        "notas": "",
-        "estado": "RECIBIDA_TALLER",
-        "cantidad": 1,
-        "folio_oc": "",
-        "id_pieza": "59935002",
-        "costo_total": 900,
-        "descripcion": "VALVULA NIVELADORA SUSPENSIÓN DELANTERA",
-        "solicitante": "MARTIN ALVARADO",
-        "numero_parte": "59935002",
-        "proveedor_oc": "",
-        "recibido_por": "",
-        "tipo_trabajo": "correctivo",
-        "folio_almacen": "4115",
-        "instalado_por": "",
-        "unidad_medida": "77",
-        "autorizado_por": "",
-        "hora_recepcion": "12:03:31 a.m.",
-        "fecha_recepcion": "2026-11-25",
-        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
-        "precio_unitario": 900,
-        "stock_disponible": 0,
-        "fecha_instalacion": "",
-        "fecha_autorizacion": "",
-        "fecha_estimada_arribo": ""
-      },
-      {
-        "id": "mov_1795649493697_966",
-        "rack": "",
-        "folio": "4115",
-        "marca": "S/N",
-        "nivel": "",
-        "notas": "",
-        "estado": "RECIBIDA_TALLER",
-        "cantidad": 1,
-        "folio_oc": "",
-        "id_pieza": "95122401",
-        "costo_total": 8500,
-        "descripcion": "CAJA DE DIRECCION HIDRÁULICA DE SERVICIO PESADO CASCADIA",
-        "solicitante": "Martin Alvarado",
-        "numero_parte": "95122401",
-        "proveedor_oc": "",
-        "recibido_por": "",
-        "tipo_trabajo": "preventivo",
-        "folio_almacen": "4115",
-        "instalado_por": "",
-        "unidad_medida": "77",
-        "autorizado_por": "",
-        "hora_recepcion": "11:31:33 p.m.",
-        "fecha_recepcion": "2026-11-25",
-        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
-        "precio_unitario": 8500,
-        "stock_disponible": 0,
-        "fecha_instalacion": "",
-        "fecha_autorizacion": "",
-        "fecha_estimada_arribo": ""
-      },
-      {
-        "id": "mov_1795648233213_152",
-        "rack": "",
-        "folio": "4115",
-        "marca": "MERITOR",
-        "nivel": "",
-        "notas": "",
-        "estado": "RECIBIDA_TALLER",
-        "cantidad": 1,
-        "folio_oc": "",
-        "id_pieza": "CB210661",
-        "costo_total": 1717,
-        "descripcion": "BALERO DE CENTRO CARDAN / SOPORTE CARDAN",
-        "solicitante": "Martin Alvarado",
-        "numero_parte": "CB210661",
-        "proveedor_oc": "",
-        "recibido_por": "",
-        "tipo_trabajo": "correctivo",
-        "folio_almacen": "4115",
-        "instalado_por": "",
-        "unidad_medida": "77",
-        "autorizado_por": "",
-        "hora_recepcion": "11:10:33 p.m.",
-        "fecha_recepcion": "2026-11-25",
-        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
-        "precio_unitario": 1717,
-        "stock_disponible": 0,
-        "fecha_instalacion": "",
-        "fecha_autorizacion": "",
-        "fecha_estimada_arribo": ""
-      },
-      {
-        "id": "mov_1795647563108_0_5966",
-        "rack": "",
-        "folio": "4115",
-        "marca": "FRENZEL",
-        "nivel": "",
-        "notas": "",
-        "estado": "RECIBIDA_TALLER",
-        "cantidad": 1,
-        "folio_oc": "",
-        "id_pieza": "JUNTA___EMPAQUE_MAZA_835",
-        "costo_total": 25.2,
-        "descripcion": "JUNTA / EMPAQUE MAZA EJE DELANTERA 6 BARRENOS",
-        "solicitante": "MARTIN ALVARADO",
-        "numero_parte": "JUNTA___EMPAQUE_MAZA_835",
-        "proveedor_oc": "",
-        "recibido_por": "",
-        "tipo_trabajo": "correctivo",
-        "folio_almacen": "4115",
-        "instalado_por": "",
-        "unidad_medida": "77",
-        "autorizado_por": "",
-        "hora_recepcion": "10:59:23 p.m.",
-        "fecha_recepcion": "2026-11-25",
-        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
-        "precio_unitario": 25.2,
-        "stock_disponible": 0,
-        "fecha_instalacion": "",
-        "fecha_autorizacion": "",
-        "fecha_estimada_arribo": ""
-      },
-      {
-        "id": "mov_1795646636301_4_9475",
-        "rack": "",
-        "folio": "4115",
-        "marca": "DONALDSON",
-        "nivel": "",
-        "notas": "",
-        "estado": "RECIBIDA_TALLER",
-        "cantidad": 1,
-        "folio_oc": "",
-        "id_pieza": "part_1793135203117_5_1784",
-        "costo_total": 1439.98,
-        "descripcion": "FILTRO DE COMBUSTIBLE",
-        "solicitante": "MARTIN ALVARADO",
-        "numero_parte": "P551063",
-        "proveedor_oc": "",
-        "recibido_por": "",
-        "tipo_trabajo": "preventivo",
-        "folio_almacen": "4115",
-        "instalado_por": "",
-        "unidad_medida": "77",
-        "autorizado_por": "",
-        "hora_recepcion": "10:43:56 p.m.",
-        "fecha_recepcion": "2026-11-25",
-        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
-        "precio_unitario": 1439.98,
-        "stock_disponible": 0,
-        "fecha_instalacion": "",
-        "fecha_autorizacion": "",
-        "fecha_estimada_arribo": ""
-      },
-      {
-        "id": "mov_1795646636301_3_2862",
-        "rack": "",
-        "folio": "4115",
-        "marca": "FLEETGUARD",
-        "nivel": "",
-        "notas": "",
-        "estado": "RECIBIDA_TALLER",
-        "cantidad": 1,
-        "folio_oc": "",
-        "id_pieza": "FS19915",
-        "costo_total": 593.8,
-        "descripcion": "FILTRO SEPARADOR",
-        "solicitante": "MARTIN ALVARADO",
-        "numero_parte": "FS19915",
-        "proveedor_oc": "",
-        "recibido_por": "",
-        "tipo_trabajo": "preventivo",
-        "folio_almacen": "4115",
-        "instalado_por": "",
-        "unidad_medida": "77",
-        "autorizado_por": "",
-        "hora_recepcion": "10:43:56 p.m.",
-        "fecha_recepcion": "2026-11-25",
-        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
-        "precio_unitario": 593.8,
-        "stock_disponible": 0,
-        "fecha_instalacion": "",
-        "fecha_autorizacion": "",
-        "fecha_estimada_arribo": ""
-      },
-      {
-        "id": "mov_1795646636301_2_2435",
-        "rack": "",
-        "folio": "4115",
-        "marca": "DONALDSON",
-        "nivel": "",
-        "notas": "",
-        "estado": "RECIBIDA_TALLER",
-        "cantidad": 1,
-        "folio_oc": "",
-        "id_pieza": "part_1793135203117_6_5796",
-        "costo_total": 479.76,
-        "descripcion": "FILTRO DE ACEITE",
-        "solicitante": "MARTIN ALVARADO",
-        "numero_parte": "P551005",
-        "proveedor_oc": "",
-        "recibido_por": "",
-        "tipo_trabajo": "preventivo",
-        "folio_almacen": "4115",
-        "instalado_por": "",
-        "unidad_medida": "77",
-        "autorizado_por": "",
-        "hora_recepcion": "10:43:56 p.m.",
-        "fecha_recepcion": "2026-11-25",
-        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
-        "precio_unitario": 479.76,
-        "stock_disponible": 0,
-        "fecha_instalacion": "",
-        "fecha_autorizacion": "",
-        "fecha_estimada_arribo": ""
-      },
-      {
-        "id": "mov_1795646636301_1_6973",
-        "rack": "",
-        "folio": "4115",
-        "marca": "DONALDSON",
-        "nivel": "",
-        "notas": "",
-        "estado": "RECIBIDA_TALLER",
-        "cantidad": 1,
-        "folio_oc": "",
-        "id_pieza": "P618478",
-        "costo_total": 1447.03,
-        "descripcion": "FILTRO DE AIRE PRIMARIO",
-        "solicitante": "MARTIN ALVARADO",
-        "numero_parte": "P618478",
-        "proveedor_oc": "",
-        "recibido_por": "",
-        "tipo_trabajo": "preventivo",
-        "folio_almacen": "4115",
-        "instalado_por": "",
-        "unidad_medida": "77",
-        "autorizado_por": "",
-        "hora_recepcion": "10:43:56 p.m.",
-        "fecha_recepcion": "2026-11-25",
-        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
-        "precio_unitario": 1447.03,
-        "stock_disponible": 0,
-        "fecha_instalacion": "",
-        "fecha_autorizacion": "",
-        "fecha_estimada_arribo": ""
-      },
-      {
-        "id": "mov_1795646636301_0_8803",
-        "rack": "",
-        "folio": "4115",
-        "marca": "FLEETGUARD",
-        "nivel": "",
-        "notas": "",
-        "estado": "RECIBIDA_TALLER",
-        "cantidad": 1,
-        "folio_oc": "",
-        "id_pieza": "AF26235",
-        "costo_total": 303.98,
-        "descripcion": "FILTRO DE AIRE DE CABINA",
-        "solicitante": "MARTIN ALVARADO",
-        "numero_parte": "AF26235",
-        "proveedor_oc": "",
-        "recibido_por": "",
-        "tipo_trabajo": "preventivo",
-        "folio_almacen": "4115",
-        "instalado_por": "",
-        "unidad_medida": "77",
-        "autorizado_por": "",
-        "hora_recepcion": "10:43:56 p.m.",
-        "fecha_recepcion": "2026-11-25",
-        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
-        "precio_unitario": 303.98,
-        "stock_disponible": 0,
-        "fecha_instalacion": "",
-        "fecha_autorizacion": "",
-        "fecha_estimada_arribo": ""
-      },
-      {
-        "id": "mov_1795129594681_0_7415",
-        "rack": "",
-        "folio": "4115",
-        "marca": "BENDIX",
-        "nivel": "",
-        "notas": "",
-        "estado": "RECIBIDA_TALLER",
-        "cantidad": 1,
-        "folio_oc": "",
-        "id_pieza": "NT3030",
-        "costo_total": 1050,
-        "descripcion": "BOSTER DOBLE T30",
-        "solicitante": "MARTIN ALVARADO",
-        "numero_parte": "NT3030",
-        "proveedor_oc": "",
-        "recibido_por": "",
-        "tipo_trabajo": "correctivo",
-        "folio_almacen": "4115",
-        "instalado_por": "",
-        "unidad_medida": "3132601",
-        "autorizado_por": "",
-        "hora_recepcion": "11:06:34 p.m.",
-        "fecha_recepcion": "2026-11-19",
-        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
-        "precio_unitario": 1050,
-        "stock_disponible": 0,
-        "fecha_instalacion": "",
-        "fecha_autorizacion": "",
-        "fecha_estimada_arribo": ""
-      },
-      {
-        "id": "mov_1795727923216_955",
-        "rack": "",
-        "folio": "4115",
-        "marca": "GENERICA",
-        "nivel": "",
-        "notas": "",
-        "estado": "RECIBIDA_TALLER",
-        "cantidad": 2,
-        "folio_oc": "",
-        "id_pieza": "part_3705_0_reduccion_bushing",
-        "costo_total": 220,
-        "descripcion": "REDUCCION BUSHING DE LATON 1/2 A 3/8",
-        "solicitante": "Martin Alvarado",
-        "numero_parte": "INT-3705-01",
-        "proveedor_oc": "",
-        "recibido_por": "",
-        "tipo_trabajo": "correctivo",
-        "folio_almacen": "4115",
-        "instalado_por": "",
-        "unidad_medida": "77",
-        "autorizado_por": "",
-        "hora_recepcion": "09:18:43 p.m.",
-        "fecha_recepcion": "2026-11-26",
-        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
-        "precio_unitario": 110,
-        "stock_disponible": 0,
-        "fecha_instalacion": "",
-        "fecha_autorizacion": "",
-        "fecha_estimada_arribo": ""
-      },
-      {
-        "id": "mov_1795727971504_857",
-        "rack": "",
-        "folio": "4115",
-        "marca": "GENERICA",
-        "nivel": "",
-        "notas": "",
-        "estado": "RECIBIDA_TALLER",
-        "cantidad": 2,
-        "folio_oc": "",
-        "id_pieza": "part_3705_1_conexion_codo",
-        "costo_total": 356,
-        "descripcion": "CONEXION CODO DOT 3/8 A 3/8",
-        "solicitante": "Martin Alvarado",
-        "numero_parte": "INT-3705-02",
-        "proveedor_oc": "",
-        "recibido_por": "",
-        "tipo_trabajo": "correctivo",
-        "folio_almacen": "4115",
-        "instalado_por": "",
-        "unidad_medida": "77",
-        "autorizado_por": "",
-        "hora_recepcion": "09:19:31 p.m.",
-        "fecha_recepcion": "2026-11-26",
-        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
-        "precio_unitario": 178,
-        "stock_disponible": 0,
-        "fecha_instalacion": "",
-        "fecha_autorizacion": "",
-        "fecha_estimada_arribo": ""
-      },
-      {
-        "id": "mov_1795728142336_542",
-        "rack": "",
-        "folio": "4115",
-        "marca": "GENERICA",
-        "nivel": "",
-        "notas": "",
-        "estado": "RECIBIDA_TALLER",
-        "cantidad": 1,
-        "folio_oc": "",
-        "id_pieza": "part_3705_2_conexion_recto",
-        "costo_total": 98,
-        "descripcion": "CONEXION RECTO 3/8 A 3/8 DOT",
-        "solicitante": "Martin Alvarado",
-        "numero_parte": "INT-3705-03",
-        "proveedor_oc": "",
-        "recibido_por": "",
-        "tipo_trabajo": "correctivo",
-        "folio_almacen": "4115",
-        "instalado_por": "",
-        "unidad_medida": "77",
-        "autorizado_por": "",
-        "hora_recepcion": "09:22:22 p.m.",
-        "fecha_recepcion": "2026-11-26",
-        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
-        "precio_unitario": 98,
-        "stock_disponible": 0,
-        "fecha_instalacion": "",
-        "fecha_autorizacion": "",
-        "fecha_estimada_arribo": ""
-      },
-      {
-        "id": "mov_1795731063270_0_7308",
-        "rack": "",
-        "folio": "4115",
-        "marca": "FIRESTONE",
-        "nivel": "",
-        "notas": "",
-        "estado": "RECIBIDA_TALLER",
-        "cantidad": 2,
-        "folio_oc": "",
-        "id_pieza": "W023587206",
-        "costo_total": 1000,
-        "descripcion": "BOLSA DE AIRE PARA CABINA FREIGHTLINER",
-        "solicitante": "MARTIN ALVARADO",
-        "numero_parte": "W023587206",
-        "proveedor_oc": "",
-        "recibido_por": "",
-        "tipo_trabajo": "correctivo",
-        "folio_almacen": "4115",
-        "instalado_por": "",
-        "unidad_medida": "77",
-        "autorizado_por": "",
-        "hora_recepcion": "10:11:03 p.m.",
-        "fecha_recepcion": "2026-11-26",
-        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
-        "precio_unitario": 500,
-        "stock_disponible": 0,
-        "fecha_instalacion": "",
-        "fecha_autorizacion": "",
-        "fecha_estimada_arribo": ""
-      },
-      {
-        "id": "mov_1795736089166_990",
-        "rack": "",
-        "folio": "4115",
-        "marca": "GENÉRICA",
-        "nivel": "",
-        "notas": "",
-        "estado": "RECIBIDA_TALLER",
-        "cantidad": 1,
-        "folio_oc": "",
-        "id_pieza": "aceite_para_motor_15W_-_40",
-        "costo_total": 77.2,
-        "descripcion": "ACEITE PARA MOTOR DIESEL",
-        "solicitante": "Martin Alvarado",
-        "numero_parte": "15W - 40",
-        "proveedor_oc": "",
-        "recibido_por": "",
-        "tipo_trabajo": "preventivo",
-        "folio_almacen": "4115",
-        "instalado_por": "",
-        "unidad_medida": "77",
-        "autorizado_por": "",
-        "hora_recepcion": "11:34:49 p.m.",
-        "fecha_recepcion": "2026-11-26",
-        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
-        "precio_unitario": 77.2,
-        "stock_disponible": 0,
-        "fecha_instalacion": "",
-        "fecha_autorizacion": "",
-        "fecha_estimada_arribo": ""
-      }
-    ],
-    "historial": [
-      {
-        "tipo": "almacen_sync",
-        "autor": "Salida Unidad 45 con Orden #4154",
-        "fecha": "27/11/2026 10:08 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Salida Unidad 44 con Orden #4127",
-        "fecha": "27/11/2026 10:08 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Salida Unidad 41 con Orden #3998",
-        "fecha": "27/11/2026 10:08 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Salida Unidad 2501 con Orden #4124",
-        "fecha": "27/11/2026 10:06 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Salida Unidad 063 con Orden #4132",
-        "fecha": "27/11/2026 10:06 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Sync manual Unidad 85",
-        "fecha": "27/11/2026 10:03 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "27/11/2026 10:00 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "27/11/2026 09:59 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Inicio Servidor",
-        "fecha": "27/11/2026 09:04 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_salida",
-        "autor": "Martin Alvarado",
-        "fecha": "26/11/2026, 11:34:49 p.m.",
-        "evento": "Salida de Almacén registrada: 1x ACEITE PARA MOTOR DIESEL ($77.20 MXN) [Folio #4115]"
-      },
-      {
-        "tipo": "almacen_salida",
-        "autor": "MARTIN ALVARADO",
-        "fecha": "26/11/2026, 10:11:03 p.m.",
-        "evento": "Salida de Almacén registrada: 2x BOLSA DE AIRE PARA CABINA FREIGHTLINER ($1,000.00 MXN) [Folio #4115]"
-      },
-      {
-        "tipo": "almacen_salida",
-        "autor": "Martin Alvarado",
-        "fecha": "26/11/2026, 9:22:22 p.m.",
-        "evento": "Salida de Almacén registrada: 1x CONEXION RECTO 3/8 A 3/8 DOT ($98.00 MXN) [Folio #4115]"
-      },
-      {
-        "tipo": "almacen_salida",
-        "autor": "Martin Alvarado",
-        "fecha": "26/11/2026, 9:19:31 p.m.",
-        "evento": "Salida de Almacén registrada: 2x CONEXION CODO DOT 3/8 A 3/8 ($356.00 MXN) [Folio #4115]"
-      },
-      {
-        "tipo": "almacen_salida",
-        "autor": "Martin Alvarado",
-        "fecha": "26/11/2026, 9:18:43 p.m.",
-        "evento": "Salida de Almacén registrada: 2x REDUCCION BUSHING DE LATON 1/2 A 3/8 ($220.00 MXN) [Folio #4115]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Martin Alvarado",
-        "fecha": "19/11/2026 11:06 p.m.",
-        "evento": "Sincronización Almacén: Folio #4115 (1 pieza, $1,050.00 MXN)"
-      },
-      {
-        "tipo": "vinculacion_almacen",
-        "autor": "Encargado de Taller",
-        "fecha": "24/11/2026, 11:14:10 p.m.",
-        "evento": "Vinculado Folio Almacén #4115: 1 refacciones ($1,050 MXN)"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Consulta API /api/unidades",
-        "fecha": "24/11/2026 11:14 p.m.",
-        "evento": "Sincronización Almacén: 1 piezas (1,050 MXN) [Prev: $0 | Corr: $1,050]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Inicio Servidor",
-        "fecha": "25/11/2026 05:22 p.m.",
-        "evento": "Sincronización Almacén: 1 piezas (1,050 MXN) [Prev: $0 | Corr: $1,050]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Inicio Servidor",
-        "fecha": "25/11/2026 02:36 p.m.",
-        "evento": "Sincronización Almacén: 1 piezas (1,050 MXN) [Prev: $0 | Corr: $1,050]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Consulta API /api/unidades",
-        "fecha": "24/11/2026 11:16 p.m.",
-        "evento": "Sincronización Almacén: 1 piezas (1,050 MXN) [Prev: $0 | Corr: $1,050]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Consulta API /api/unidades",
-        "fecha": "24/11/2026 11:17 p.m.",
-        "evento": "Sincronización Almacén: 1 piezas (1,050 MXN) [Prev: $0 | Corr: $1,050]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Consulta API /api/unidades",
-        "fecha": "24/11/2026 11:26 p.m.",
-        "evento": "Sincronización Almacén: 1 piezas (1,050 MXN) [Prev: $0 | Corr: $1,050]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Guardar Todo",
-        "fecha": "25/11/2026 05:40 p.m.",
-        "evento": "Sincronización Almacén: 1 piezas (1,050 MXN) [Prev: $0 | Corr: $1,050]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Salida Unidad 99 con Orden #4152",
-        "fecha": "25/11/2026 06:03 p.m.",
-        "evento": "Sincronización Almacén: 1 piezas (1,050 MXN) [Prev: $0 | Corr: $1,050]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Guardar Todo",
-        "fecha": "25/11/2026 06:05 p.m.",
-        "evento": "Sincronización Almacén: 1 piezas (1,050 MXN) [Prev: $0 | Corr: $1,050]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Guardar Todo",
-        "fecha": "25/11/2026 06:11 p.m.",
-        "evento": "Sincronización Almacén: 1 piezas (1,050 MXN) [Prev: $0 | Corr: $1,050]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Guardar Todo",
-        "fecha": "25/11/2026 06:13 p.m.",
-        "evento": "Sincronización Almacén: 1 piezas (1,050 MXN) [Prev: $0 | Corr: $1,050]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Inicio Servidor",
-        "fecha": "26/11/2026 06:10 p.m.",
-        "evento": "Sincronizacion Almacen: 10 piezas (16,407.32 MXN) [Prev: $12,715.12 | Corr: $3,692.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 06:30 p.m.",
-        "evento": "Sincronizacion Almacen: 10 piezas (16,407.32 MXN) [Prev: $12,715.12 | Corr: $3,692.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 06:45 p.m.",
-        "evento": "Sincronizacion Almacen: 10 piezas (16,407.32 MXN) [Prev: $12,715.12 | Corr: $3,692.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 08:15 p.m.",
-        "evento": "Sincronizacion Almacen: 10 piezas (16,407.32 MXN) [Prev: $12,715.12 | Corr: $3,692.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Inicio Servidor",
-        "fecha": "26/11/2026 03:19 p.m.",
-        "evento": "Sincronizacion Almacen: 10 piezas (16,407.32 MXN) [Prev: $12,715.12 | Corr: $3,692.2]"
-      },
-      {
-        "foto": null,
-        "tipo": "cambio_estatus",
-        "fecha": "25/11/2026, 5:56:46 p.m.",
-        "evento": "Cambio de estatus: De 'En Proceso (Taller)' a 'Listas para Entrega'"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Guardar Todo",
-        "fecha": "26/11/2026 04:59 p.m.",
-        "evento": "Sincronizacion Almacen: 10 piezas (16,407.32 MXN) [Prev: $12,715.12 | Corr: $3,692.2]"
-      },
-      {
-        "tipo": "clasificacion_pieza",
-        "autor": "Gerencia",
-        "fecha": "26/11/2026 05:27 p.m.",
-        "evento": "Refacción \"BOSTER DOBLE T30\" reclasificada como PREVENTIVO"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 09:37 p.m.",
-        "evento": "Sincronizacion Almacen: 13 piezas (17,130.75 MXN) [Prev: $12,764.55 | Corr: $4,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 10:07 p.m.",
-        "evento": "Sincronizacion Almacen: 13 piezas (17,130.75 MXN) [Prev: $12,764.55 | Corr: $4,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 10:11 p.m.",
-        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 10:15 p.m.",
-        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Alta Unidad 063",
-        "fecha": "26/11/2026 10:20 p.m.",
-        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 10:25 p.m.",
-        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 10:39 p.m.",
-        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 10:47 p.m.",
-        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 10:48 p.m.",
-        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 10:51 p.m.",
-        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 10:58 p.m.",
-        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:00 p.m.",
-        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:05 p.m.",
-        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:08 p.m.",
-        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:10 p.m.",
-        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Guardar Todo",
-        "fecha": "26/11/2026 11:14 p.m.",
-        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:20 p.m.",
-        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Alta Unidad 25",
-        "fecha": "26/11/2026 11:21 p.m.",
-        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:23 p.m.",
-        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:26 p.m.",
-        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Sync manual Unidad 63",
-        "fecha": "26/11/2026 11:27 p.m.",
-        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Sync manual Unidad 63",
-        "fecha": "26/11/2026 11:28 p.m.",
-        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:29 p.m.",
-        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:31 p.m.",
-        "evento": "Sincronizacion Almacen: 13 piezas (17,080.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Reincorporación Unidad 69",
-        "fecha": "26/11/2026 11:32 p.m.",
-        "evento": "Sincronizacion Almacen: 13 piezas (17,080.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:34 p.m.",
-        "evento": "Sincronizacion Almacen: 14 piezas (17,157.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "27/11/2026 02:28 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Inicio Servidor",
-        "fecha": "27/11/2026 03:06 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "27/11/2026 03:08 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Cambio Folio Unidad 30",
-        "fecha": "27/11/2026 03:31 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Sync manual Unidad 92",
-        "fecha": "27/11/2026 04:51 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Inicio Servidor",
-        "fecha": "27/11/2026 05:11 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "27/11/2026 05:13 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Sync manual Unidad 85",
-        "fecha": "27/11/2026 05:15 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Reincorporación Unidad 85",
-        "fecha": "27/11/2026 05:16 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Salida Unidad 2501 con Orden #4124",
-        "fecha": "27/11/2026 05:17 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Salida Unidad 44 con Orden #4127",
-        "fecha": "27/11/2026 05:18 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Inicio Servidor",
-        "fecha": "27/11/2026 05:44 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "27/11/2026 05:46 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Inicio Servidor",
-        "fecha": "27/11/2026 06:07 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "27/11/2026 06:09 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Reincorporación Unidad 003",
-        "fecha": "27/11/2026 06:33 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Inicio Servidor",
-        "fecha": "27/11/2026 08:15 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "27/11/2026 08:17 p.m.",
-        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
-      }
-    ]
-  },
-  {
     "id": "41",
     "sucursal": "Apodaca",
     "estado": "listo",
@@ -7696,6 +8493,971 @@
     ]
   },
   {
+    "id": "77",
+    "sucursal": "Apodaca",
+    "estado": "listo",
+    "defecto": "Cambio de boster doble T30",
+    "reporte": "Cambio de boster doble T30",
+    "notas": "Registrada por Martin Alvarado",
+    "costo": 18207.95,
+    "costo_refacciones": 18207.95,
+    "costo_preventivo": 12841.75,
+    "costo_correctivo": 5366.2,
+    "tipo_procedimiento": "correctivo",
+    "folio_almacen": "4115",
+    "fecha_ingreso": null,
+    "fecha_salida": "",
+    "hora_salida": "",
+    "motivo_salida": "Salida de taller / Asignada a viaje",
+    "notas_salida": "",
+    "km_salida": null,
+    "archivada": true,
+    "avances": [],
+    "piezas": [
+      {
+        "id": "mov_1795651411470_0_8690",
+        "rack": "",
+        "folio": "4115",
+        "marca": "HENDRIKSON",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "59935002",
+        "costo_total": 900,
+        "descripcion": "VALVULA NIVELADORA SUSPENSIÓN DELANTERA",
+        "solicitante": "MARTIN ALVARADO",
+        "numero_parte": "59935002",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "correctivo",
+        "folio_almacen": "4115",
+        "instalado_por": "",
+        "unidad_medida": "77",
+        "autorizado_por": "",
+        "hora_recepcion": "12:03:31 a.m.",
+        "fecha_recepcion": "2026-11-25",
+        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
+        "precio_unitario": 900,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1795649493697_966",
+        "rack": "",
+        "folio": "4115",
+        "marca": "S/N",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "95122401",
+        "costo_total": 8500,
+        "descripcion": "CAJA DE DIRECCION HIDRÁULICA DE SERVICIO PESADO CASCADIA",
+        "solicitante": "Martin Alvarado",
+        "numero_parte": "95122401",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "preventivo",
+        "folio_almacen": "4115",
+        "instalado_por": "",
+        "unidad_medida": "77",
+        "autorizado_por": "",
+        "hora_recepcion": "11:31:33 p.m.",
+        "fecha_recepcion": "2026-11-25",
+        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
+        "precio_unitario": 8500,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1795648233213_152",
+        "rack": "",
+        "folio": "4115",
+        "marca": "MERITOR",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "CB210661",
+        "costo_total": 1717,
+        "descripcion": "BALERO DE CENTRO CARDAN / SOPORTE CARDAN",
+        "solicitante": "Martin Alvarado",
+        "numero_parte": "CB210661",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "correctivo",
+        "folio_almacen": "4115",
+        "instalado_por": "",
+        "unidad_medida": "77",
+        "autorizado_por": "",
+        "hora_recepcion": "11:10:33 p.m.",
+        "fecha_recepcion": "2026-11-25",
+        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
+        "precio_unitario": 1717,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1795647563108_0_5966",
+        "rack": "",
+        "folio": "4115",
+        "marca": "FRENZEL",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "JUNTA___EMPAQUE_MAZA_835",
+        "costo_total": 25.2,
+        "descripcion": "JUNTA / EMPAQUE MAZA EJE DELANTERA 6 BARRENOS",
+        "solicitante": "MARTIN ALVARADO",
+        "numero_parte": "JUNTA___EMPAQUE_MAZA_835",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "correctivo",
+        "folio_almacen": "4115",
+        "instalado_por": "",
+        "unidad_medida": "77",
+        "autorizado_por": "",
+        "hora_recepcion": "10:59:23 p.m.",
+        "fecha_recepcion": "2026-11-25",
+        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
+        "precio_unitario": 25.2,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1795646636301_4_9475",
+        "rack": "",
+        "folio": "4115",
+        "marca": "DONALDSON",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "part_1793135203117_5_1784",
+        "costo_total": 1439.98,
+        "descripcion": "FILTRO DE COMBUSTIBLE",
+        "solicitante": "MARTIN ALVARADO",
+        "numero_parte": "P551063",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "preventivo",
+        "folio_almacen": "4115",
+        "instalado_por": "",
+        "unidad_medida": "77",
+        "autorizado_por": "",
+        "hora_recepcion": "10:43:56 p.m.",
+        "fecha_recepcion": "2026-11-25",
+        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
+        "precio_unitario": 1439.98,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1795646636301_3_2862",
+        "rack": "",
+        "folio": "4115",
+        "marca": "FLEETGUARD",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "FS19915",
+        "costo_total": 593.8,
+        "descripcion": "FILTRO SEPARADOR",
+        "solicitante": "MARTIN ALVARADO",
+        "numero_parte": "FS19915",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "preventivo",
+        "folio_almacen": "4115",
+        "instalado_por": "",
+        "unidad_medida": "77",
+        "autorizado_por": "",
+        "hora_recepcion": "10:43:56 p.m.",
+        "fecha_recepcion": "2026-11-25",
+        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
+        "precio_unitario": 593.8,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1795646636301_2_2435",
+        "rack": "",
+        "folio": "4115",
+        "marca": "DONALDSON",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "part_1793135203117_6_5796",
+        "costo_total": 479.76,
+        "descripcion": "FILTRO DE ACEITE",
+        "solicitante": "MARTIN ALVARADO",
+        "numero_parte": "P551005",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "preventivo",
+        "folio_almacen": "4115",
+        "instalado_por": "",
+        "unidad_medida": "77",
+        "autorizado_por": "",
+        "hora_recepcion": "10:43:56 p.m.",
+        "fecha_recepcion": "2026-11-25",
+        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
+        "precio_unitario": 479.76,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1795646636301_1_6973",
+        "rack": "",
+        "folio": "4115",
+        "marca": "DONALDSON",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "P618478",
+        "costo_total": 1447.03,
+        "descripcion": "FILTRO DE AIRE PRIMARIO",
+        "solicitante": "MARTIN ALVARADO",
+        "numero_parte": "P618478",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "preventivo",
+        "folio_almacen": "4115",
+        "instalado_por": "",
+        "unidad_medida": "77",
+        "autorizado_por": "",
+        "hora_recepcion": "10:43:56 p.m.",
+        "fecha_recepcion": "2026-11-25",
+        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
+        "precio_unitario": 1447.03,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1795646636301_0_8803",
+        "rack": "",
+        "folio": "4115",
+        "marca": "FLEETGUARD",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "AF26235",
+        "costo_total": 303.98,
+        "descripcion": "FILTRO DE AIRE DE CABINA",
+        "solicitante": "MARTIN ALVARADO",
+        "numero_parte": "AF26235",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "preventivo",
+        "folio_almacen": "4115",
+        "instalado_por": "",
+        "unidad_medida": "77",
+        "autorizado_por": "",
+        "hora_recepcion": "10:43:56 p.m.",
+        "fecha_recepcion": "2026-11-25",
+        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
+        "precio_unitario": 303.98,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1795129594681_0_7415",
+        "rack": "",
+        "folio": "4115",
+        "marca": "BENDIX",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "NT3030",
+        "costo_total": 1050,
+        "descripcion": "BOSTER DOBLE T30",
+        "solicitante": "MARTIN ALVARADO",
+        "numero_parte": "NT3030",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "correctivo",
+        "folio_almacen": "4115",
+        "instalado_por": "",
+        "unidad_medida": "3132601",
+        "autorizado_por": "",
+        "hora_recepcion": "11:06:34 p.m.",
+        "fecha_recepcion": "2026-11-19",
+        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
+        "precio_unitario": 1050,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1795727923216_955",
+        "rack": "",
+        "folio": "4115",
+        "marca": "GENERICA",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 2,
+        "folio_oc": "",
+        "id_pieza": "part_3705_0_reduccion_bushing",
+        "costo_total": 220,
+        "descripcion": "REDUCCION BUSHING DE LATON 1/2 A 3/8",
+        "solicitante": "Martin Alvarado",
+        "numero_parte": "INT-3705-01",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "correctivo",
+        "folio_almacen": "4115",
+        "instalado_por": "",
+        "unidad_medida": "77",
+        "autorizado_por": "",
+        "hora_recepcion": "09:18:43 p.m.",
+        "fecha_recepcion": "2026-11-26",
+        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
+        "precio_unitario": 110,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1795727971504_857",
+        "rack": "",
+        "folio": "4115",
+        "marca": "GENERICA",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 2,
+        "folio_oc": "",
+        "id_pieza": "part_3705_1_conexion_codo",
+        "costo_total": 356,
+        "descripcion": "CONEXION CODO DOT 3/8 A 3/8",
+        "solicitante": "Martin Alvarado",
+        "numero_parte": "INT-3705-02",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "correctivo",
+        "folio_almacen": "4115",
+        "instalado_por": "",
+        "unidad_medida": "77",
+        "autorizado_por": "",
+        "hora_recepcion": "09:19:31 p.m.",
+        "fecha_recepcion": "2026-11-26",
+        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
+        "precio_unitario": 178,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1795728142336_542",
+        "rack": "",
+        "folio": "4115",
+        "marca": "GENERICA",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "part_3705_2_conexion_recto",
+        "costo_total": 98,
+        "descripcion": "CONEXION RECTO 3/8 A 3/8 DOT",
+        "solicitante": "Martin Alvarado",
+        "numero_parte": "INT-3705-03",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "correctivo",
+        "folio_almacen": "4115",
+        "instalado_por": "",
+        "unidad_medida": "77",
+        "autorizado_por": "",
+        "hora_recepcion": "09:22:22 p.m.",
+        "fecha_recepcion": "2026-11-26",
+        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
+        "precio_unitario": 98,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1795731063270_0_7308",
+        "rack": "",
+        "folio": "4115",
+        "marca": "FIRESTONE",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 2,
+        "folio_oc": "",
+        "id_pieza": "W023587206",
+        "costo_total": 1000,
+        "descripcion": "BOLSA DE AIRE PARA CABINA FREIGHTLINER",
+        "solicitante": "MARTIN ALVARADO",
+        "numero_parte": "W023587206",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "correctivo",
+        "folio_almacen": "4115",
+        "instalado_por": "",
+        "unidad_medida": "77",
+        "autorizado_por": "",
+        "hora_recepcion": "10:11:03 p.m.",
+        "fecha_recepcion": "2026-11-26",
+        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
+        "precio_unitario": 500,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      },
+      {
+        "id": "mov_1795736089166_990",
+        "rack": "",
+        "folio": "4115",
+        "marca": "GENÉRICA",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 1,
+        "folio_oc": "",
+        "id_pieza": "aceite_para_motor_15W_-_40",
+        "costo_total": 77.2,
+        "descripcion": "ACEITE PARA MOTOR DIESEL",
+        "solicitante": "Martin Alvarado",
+        "numero_parte": "15W - 40",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "preventivo",
+        "folio_almacen": "4115",
+        "instalado_por": "",
+        "unidad_medida": "77",
+        "autorizado_por": "",
+        "hora_recepcion": "11:34:49 p.m.",
+        "fecha_recepcion": "2026-11-26",
+        "fecha_solicitud": "2026-11-27T22:08:55.085Z",
+        "precio_unitario": 77.2,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      }
+    ],
+    "historial": [
+      {
+        "tipo": "almacen_sync",
+        "autor": "Salida Unidad 45 con Orden #4154",
+        "fecha": "27/11/2026 10:08 p.m.",
+        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Salida Unidad 44 con Orden #4127",
+        "fecha": "27/11/2026 10:08 p.m.",
+        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Salida Unidad 41 con Orden #3998",
+        "fecha": "27/11/2026 10:08 p.m.",
+        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Salida Unidad 2501 con Orden #4124",
+        "fecha": "27/11/2026 10:06 p.m.",
+        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Salida Unidad 063 con Orden #4132",
+        "fecha": "27/11/2026 10:06 p.m.",
+        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Sync manual Unidad 85",
+        "fecha": "27/11/2026 10:03 p.m.",
+        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 10:00 p.m.",
+        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 09:59 p.m.",
+        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Inicio Servidor",
+        "fecha": "27/11/2026 09:04 p.m.",
+        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_salida",
+        "autor": "Martin Alvarado",
+        "fecha": "26/11/2026, 11:34:49 p.m.",
+        "evento": "Salida de Almacén registrada: 1x ACEITE PARA MOTOR DIESEL ($77.20 MXN) [Folio #4115]"
+      },
+      {
+        "tipo": "almacen_salida",
+        "autor": "MARTIN ALVARADO",
+        "fecha": "26/11/2026, 10:11:03 p.m.",
+        "evento": "Salida de Almacén registrada: 2x BOLSA DE AIRE PARA CABINA FREIGHTLINER ($1,000.00 MXN) [Folio #4115]"
+      },
+      {
+        "tipo": "almacen_salida",
+        "autor": "Martin Alvarado",
+        "fecha": "26/11/2026, 9:22:22 p.m.",
+        "evento": "Salida de Almacén registrada: 1x CONEXION RECTO 3/8 A 3/8 DOT ($98.00 MXN) [Folio #4115]"
+      },
+      {
+        "tipo": "almacen_salida",
+        "autor": "Martin Alvarado",
+        "fecha": "26/11/2026, 9:19:31 p.m.",
+        "evento": "Salida de Almacén registrada: 2x CONEXION CODO DOT 3/8 A 3/8 ($356.00 MXN) [Folio #4115]"
+      },
+      {
+        "tipo": "almacen_salida",
+        "autor": "Martin Alvarado",
+        "fecha": "26/11/2026, 9:18:43 p.m.",
+        "evento": "Salida de Almacén registrada: 2x REDUCCION BUSHING DE LATON 1/2 A 3/8 ($220.00 MXN) [Folio #4115]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Martin Alvarado",
+        "fecha": "19/11/2026 11:06 p.m.",
+        "evento": "Sincronización Almacén: Folio #4115 (1 pieza, $1,050.00 MXN)"
+      },
+      {
+        "tipo": "vinculacion_almacen",
+        "autor": "Encargado de Taller",
+        "fecha": "24/11/2026, 11:14:10 p.m.",
+        "evento": "Vinculado Folio Almacén #4115: 1 refacciones ($1,050 MXN)"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Consulta API /api/unidades",
+        "fecha": "24/11/2026 11:14 p.m.",
+        "evento": "Sincronización Almacén: 1 piezas (1,050 MXN) [Prev: $0 | Corr: $1,050]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Inicio Servidor",
+        "fecha": "25/11/2026 05:22 p.m.",
+        "evento": "Sincronización Almacén: 1 piezas (1,050 MXN) [Prev: $0 | Corr: $1,050]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Inicio Servidor",
+        "fecha": "25/11/2026 02:36 p.m.",
+        "evento": "Sincronización Almacén: 1 piezas (1,050 MXN) [Prev: $0 | Corr: $1,050]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Consulta API /api/unidades",
+        "fecha": "24/11/2026 11:16 p.m.",
+        "evento": "Sincronización Almacén: 1 piezas (1,050 MXN) [Prev: $0 | Corr: $1,050]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Consulta API /api/unidades",
+        "fecha": "24/11/2026 11:17 p.m.",
+        "evento": "Sincronización Almacén: 1 piezas (1,050 MXN) [Prev: $0 | Corr: $1,050]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Consulta API /api/unidades",
+        "fecha": "24/11/2026 11:26 p.m.",
+        "evento": "Sincronización Almacén: 1 piezas (1,050 MXN) [Prev: $0 | Corr: $1,050]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Guardar Todo",
+        "fecha": "25/11/2026 05:40 p.m.",
+        "evento": "Sincronización Almacén: 1 piezas (1,050 MXN) [Prev: $0 | Corr: $1,050]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Salida Unidad 99 con Orden #4152",
+        "fecha": "25/11/2026 06:03 p.m.",
+        "evento": "Sincronización Almacén: 1 piezas (1,050 MXN) [Prev: $0 | Corr: $1,050]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Guardar Todo",
+        "fecha": "25/11/2026 06:05 p.m.",
+        "evento": "Sincronización Almacén: 1 piezas (1,050 MXN) [Prev: $0 | Corr: $1,050]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Guardar Todo",
+        "fecha": "25/11/2026 06:11 p.m.",
+        "evento": "Sincronización Almacén: 1 piezas (1,050 MXN) [Prev: $0 | Corr: $1,050]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Guardar Todo",
+        "fecha": "25/11/2026 06:13 p.m.",
+        "evento": "Sincronización Almacén: 1 piezas (1,050 MXN) [Prev: $0 | Corr: $1,050]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Inicio Servidor",
+        "fecha": "26/11/2026 06:10 p.m.",
+        "evento": "Sincronizacion Almacen: 10 piezas (16,407.32 MXN) [Prev: $12,715.12 | Corr: $3,692.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 06:30 p.m.",
+        "evento": "Sincronizacion Almacen: 10 piezas (16,407.32 MXN) [Prev: $12,715.12 | Corr: $3,692.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 06:45 p.m.",
+        "evento": "Sincronizacion Almacen: 10 piezas (16,407.32 MXN) [Prev: $12,715.12 | Corr: $3,692.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 08:15 p.m.",
+        "evento": "Sincronizacion Almacen: 10 piezas (16,407.32 MXN) [Prev: $12,715.12 | Corr: $3,692.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Inicio Servidor",
+        "fecha": "26/11/2026 03:19 p.m.",
+        "evento": "Sincronizacion Almacen: 10 piezas (16,407.32 MXN) [Prev: $12,715.12 | Corr: $3,692.2]"
+      },
+      {
+        "foto": null,
+        "tipo": "cambio_estatus",
+        "fecha": "25/11/2026, 5:56:46 p.m.",
+        "evento": "Cambio de estatus: De 'En Proceso (Taller)' a 'Listas para Entrega'"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Guardar Todo",
+        "fecha": "26/11/2026 04:59 p.m.",
+        "evento": "Sincronizacion Almacen: 10 piezas (16,407.32 MXN) [Prev: $12,715.12 | Corr: $3,692.2]"
+      },
+      {
+        "tipo": "clasificacion_pieza",
+        "autor": "Gerencia",
+        "fecha": "26/11/2026 05:27 p.m.",
+        "evento": "Refacción \"BOSTER DOBLE T30\" reclasificada como PREVENTIVO"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 09:37 p.m.",
+        "evento": "Sincronizacion Almacen: 13 piezas (17,130.75 MXN) [Prev: $12,764.55 | Corr: $4,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 10:07 p.m.",
+        "evento": "Sincronizacion Almacen: 13 piezas (17,130.75 MXN) [Prev: $12,764.55 | Corr: $4,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 10:11 p.m.",
+        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 10:15 p.m.",
+        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Alta Unidad 063",
+        "fecha": "26/11/2026 10:20 p.m.",
+        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 10:25 p.m.",
+        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 10:39 p.m.",
+        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 10:47 p.m.",
+        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 10:48 p.m.",
+        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 10:51 p.m.",
+        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 10:58 p.m.",
+        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:00 p.m.",
+        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:05 p.m.",
+        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:08 p.m.",
+        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:10 p.m.",
+        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Guardar Todo",
+        "fecha": "26/11/2026 11:14 p.m.",
+        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:20 p.m.",
+        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Alta Unidad 25",
+        "fecha": "26/11/2026 11:21 p.m.",
+        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:23 p.m.",
+        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:26 p.m.",
+        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Sync manual Unidad 63",
+        "fecha": "26/11/2026 11:27 p.m.",
+        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Sync manual Unidad 63",
+        "fecha": "26/11/2026 11:28 p.m.",
+        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:29 p.m.",
+        "evento": "Sincronizacion Almacen: 14 piezas (18,130.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:31 p.m.",
+        "evento": "Sincronizacion Almacen: 13 piezas (17,080.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Reincorporación Unidad 69",
+        "fecha": "26/11/2026 11:32 p.m.",
+        "evento": "Sincronizacion Almacen: 13 piezas (17,080.75 MXN) [Prev: $12,764.55 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:34 p.m.",
+        "evento": "Sincronizacion Almacen: 14 piezas (17,157.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 02:28 p.m.",
+        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Inicio Servidor",
+        "fecha": "27/11/2026 03:06 p.m.",
+        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 03:08 p.m.",
+        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Cambio Folio Unidad 30",
+        "fecha": "27/11/2026 03:31 p.m.",
+        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Sync manual Unidad 92",
+        "fecha": "27/11/2026 04:51 p.m.",
+        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Inicio Servidor",
+        "fecha": "27/11/2026 05:11 p.m.",
+        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 05:13 p.m.",
+        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Sync manual Unidad 85",
+        "fecha": "27/11/2026 05:15 p.m.",
+        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Reincorporación Unidad 85",
+        "fecha": "27/11/2026 05:16 p.m.",
+        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Salida Unidad 2501 con Orden #4124",
+        "fecha": "27/11/2026 05:17 p.m.",
+        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Salida Unidad 44 con Orden #4127",
+        "fecha": "27/11/2026 05:18 p.m.",
+        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Inicio Servidor",
+        "fecha": "27/11/2026 05:44 p.m.",
+        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 05:46 p.m.",
+        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Inicio Servidor",
+        "fecha": "27/11/2026 06:07 p.m.",
+        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 06:09 p.m.",
+        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Reincorporación Unidad 003",
+        "fecha": "27/11/2026 06:33 p.m.",
+        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Inicio Servidor",
+        "fecha": "27/11/2026 08:15 p.m.",
+        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 08:17 p.m.",
+        "evento": "Sincronizacion Almacen: 15 piezas (18,207.95 MXN) [Prev: $12,841.75 | Corr: $5,366.2]"
+      }
+    ]
+  },
+  {
     "id": "45",
     "sucursal": "Apodaca",
     "estado": "listo",
@@ -8716,440 +10478,6 @@
         "autor": "Almacén CESS en tiempo real",
         "fecha": "27/11/2026 08:17 p.m.",
         "evento": "Sincronizacion Almacen: 8 piezas (6,810.56 MXN) [Prev: $4,077.56 | Corr: $2,775]"
-      }
-    ]
-  },
-  {
-    "id": "063",
-    "sucursal": "Apodaca",
-    "estado": "listo",
-    "defecto": "Revicion general para prestamo a operador Luis Domingues",
-    "reporte": "Revicion general para prestamo a operador Luis Domingues",
-    "notas": "",
-    "costo": 8.4,
-    "costo_refacciones": 8.4,
-    "costo_preventivo": 0,
-    "costo_correctivo": 8.4,
-    "tipo_procedimiento": "correctivo",
-    "folio_almacen": "4132",
-    "fecha_ingreso": null,
-    "fecha_salida": "",
-    "hora_salida": "",
-    "motivo_salida": "Salida de taller / Asignada a viaje",
-    "notas_salida": "",
-    "km_salida": null,
-    "archivada": true,
-    "avances": [],
-    "piezas": [
-      {
-        "id": "mov_1795733518573_0_6321",
-        "rack": "",
-        "folio": "4132",
-        "marca": "HELLA",
-        "nivel": "",
-        "notas": "",
-        "estado": "RECIBIDA_TALLER",
-        "cantidad": 2,
-        "folio_oc": "",
-        "id_pieza": "3157NA",
-        "costo_total": 8.4,
-        "descripcion": "FOCO AMBAR P/DIRECCIONAL 12V",
-        "solicitante": "MARTIN ALVARADO",
-        "numero_parte": "3157NA",
-        "proveedor_oc": "",
-        "recibido_por": "",
-        "tipo_trabajo": "correctivo",
-        "folio_almacen": "4132",
-        "instalado_por": "",
-        "unidad_medida": "63",
-        "autorizado_por": "",
-        "hora_recepcion": "10:51:58 p.m.",
-        "fecha_recepcion": "2026-11-26",
-        "fecha_solicitud": "2026-11-27T22:03:36.093Z",
-        "precio_unitario": 4.2,
-        "stock_disponible": 0,
-        "fecha_instalacion": "",
-        "fecha_autorizacion": "",
-        "fecha_estimada_arribo": ""
-      }
-    ],
-    "historial": [
-      {
-        "tipo": "almacen_sync",
-        "autor": "Sync manual Unidad 85",
-        "fecha": "27/11/2026 10:03 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "27/11/2026 10:00 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "27/11/2026 09:59 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Inicio Servidor",
-        "fecha": "27/11/2026 09:04 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "alta",
-        "fecha": "26/11/2026, 4:20:55 p.m.",
-        "evento": "Unidad registrada en taller (En Proceso (Taller))"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Alta Unidad 063",
-        "fecha": "26/11/2026 10:20 p.m.",
-        "evento": "Sincronizacion Almacen: 17 piezas (69,230.13 MXN) [Prev: $2,114.37 | Corr: $67,115.76]"
-      },
-      {
-        "tipo": "movimiento_kanban",
-        "autor": "Jefe de Taller",
-        "fecha": "26/11/2026, 10:21:10 p.m.",
-        "evento": "Movimiento rápido: De 'En Reparación Activa' a 'Listas para Entrega'"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 10:25 p.m.",
-        "evento": "Sincronizacion Almacen: 17 piezas (69,230.13 MXN) [Prev: $2,114.37 | Corr: $67,115.76]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 10:39 p.m.",
-        "evento": "Sincronizacion Almacen: 17 piezas (69,230.13 MXN) [Prev: $2,114.37 | Corr: $67,115.76]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 10:47 p.m.",
-        "evento": "Sincronizacion Almacen: 17 piezas (69,230.13 MXN) [Prev: $2,114.37 | Corr: $67,115.76]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 10:48 p.m.",
-        "evento": "Sincronizacion Almacen: 17 piezas (69,230.13 MXN) [Prev: $2,114.37 | Corr: $67,115.76]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 10:51 p.m.",
-        "evento": "Sincronizacion Almacen: 17 piezas (69,230.13 MXN) [Prev: $2,114.37 | Corr: $67,115.76]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 10:58 p.m.",
-        "evento": "Sincronizacion Almacen: 17 piezas (69,230.13 MXN) [Prev: $2,114.37 | Corr: $67,115.76]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:00 p.m.",
-        "evento": "Sincronizacion Almacen: 17 piezas (69,230.13 MXN) [Prev: $2,114.37 | Corr: $67,115.76]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:05 p.m.",
-        "evento": "Sincronizacion Almacen: 17 piezas (69,230.13 MXN) [Prev: $2,114.37 | Corr: $67,115.76]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:08 p.m.",
-        "evento": "Sincronizacion Almacen: 17 piezas (69,230.13 MXN) [Prev: $2,114.37 | Corr: $67,115.76]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:10 p.m.",
-        "evento": "Sincronizacion Almacen: 17 piezas (69,230.13 MXN) [Prev: $2,114.37 | Corr: $67,115.76]"
-      },
-      {
-        "foto": null,
-        "tipo": "cambio_estatus",
-        "fecha": "26/11/2026, 4:21:11 p.m.",
-        "evento": "Cambio de estatus: De 'En Proceso (Taller)' a 'Listas para Entrega'"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Guardar Todo",
-        "fecha": "26/11/2026 11:14 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:20 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Alta Unidad 25",
-        "fecha": "26/11/2026 11:21 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:23 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:26 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Sync manual Unidad 63",
-        "fecha": "26/11/2026 11:27 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Sync manual Unidad 63",
-        "fecha": "26/11/2026 11:28 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:29 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:31 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Reincorporación Unidad 69",
-        "fecha": "26/11/2026 11:32 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:34 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Salida Unidad 77 con Orden #4115",
-        "fecha": "26/11/2026 11:35 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:36 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:38 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:39 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:42 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:44 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:46 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:51 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:52 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:53 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:55 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:56 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "26/11/2026 11:59 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "27/11/2026 12:00 a.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "27/11/2026 12:01 a.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "27/11/2026 12:02 a.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Salida Unidad 25 con Orden #4133",
-        "fecha": "27/11/2026 12:04 a.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Salida Unidad 2501 con Orden #4124",
-        "fecha": "27/11/2026 12:05 a.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Salida Unidad 2502 con Orden #4123",
-        "fecha": "27/11/2026 12:06 a.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Guardar Todo",
-        "fecha": "27/11/2026 12:07 a.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "27/11/2026 02:28 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Inicio Servidor",
-        "fecha": "27/11/2026 03:06 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "27/11/2026 03:08 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Cambio Folio Unidad 30",
-        "fecha": "27/11/2026 03:31 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Sync manual Unidad 92",
-        "fecha": "27/11/2026 04:51 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Reincorporación Unidad 063",
-        "fecha": "27/11/2026 05:24 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Reincorporación Unidad 44",
-        "fecha": "27/11/2026 05:37 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Inicio Servidor",
-        "fecha": "27/11/2026 05:44 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "27/11/2026 05:46 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Inicio Servidor",
-        "fecha": "27/11/2026 06:07 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "27/11/2026 06:09 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Reincorporación Unidad 003",
-        "fecha": "27/11/2026 06:33 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Inicio Servidor",
-        "fecha": "27/11/2026 08:15 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
-      },
-      {
-        "tipo": "almacen_sync",
-        "autor": "Almacén CESS en tiempo real",
-        "fecha": "27/11/2026 08:17 p.m.",
-        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
       }
     ]
   },
@@ -10922,6 +12250,440 @@
       {
         "tipo": "almacen_sync",
         "autor": "Guardar Todo",
+        "fecha": "27/11/2026 05:24 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Reincorporación Unidad 44",
+        "fecha": "27/11/2026 05:37 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Inicio Servidor",
+        "fecha": "27/11/2026 05:44 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 05:46 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Inicio Servidor",
+        "fecha": "27/11/2026 06:07 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 06:09 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Reincorporación Unidad 003",
+        "fecha": "27/11/2026 06:33 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Inicio Servidor",
+        "fecha": "27/11/2026 08:15 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 08:17 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      }
+    ]
+  },
+  {
+    "id": "063",
+    "sucursal": "Apodaca",
+    "estado": "listo",
+    "defecto": "Revicion general para prestamo a operador Luis Domingues",
+    "reporte": "Revicion general para prestamo a operador Luis Domingues",
+    "notas": "",
+    "costo": 8.4,
+    "costo_refacciones": 8.4,
+    "costo_preventivo": 0,
+    "costo_correctivo": 8.4,
+    "tipo_procedimiento": "correctivo",
+    "folio_almacen": "4132",
+    "fecha_ingreso": null,
+    "fecha_salida": "",
+    "hora_salida": "",
+    "motivo_salida": "Salida de taller / Asignada a viaje",
+    "notas_salida": "",
+    "km_salida": null,
+    "archivada": true,
+    "avances": [],
+    "piezas": [
+      {
+        "id": "mov_1795733518573_0_6321",
+        "rack": "",
+        "folio": "4132",
+        "marca": "HELLA",
+        "nivel": "",
+        "notas": "",
+        "estado": "RECIBIDA_TALLER",
+        "cantidad": 2,
+        "folio_oc": "",
+        "id_pieza": "3157NA",
+        "costo_total": 8.4,
+        "descripcion": "FOCO AMBAR P/DIRECCIONAL 12V",
+        "solicitante": "MARTIN ALVARADO",
+        "numero_parte": "3157NA",
+        "proveedor_oc": "",
+        "recibido_por": "",
+        "tipo_trabajo": "correctivo",
+        "folio_almacen": "4132",
+        "instalado_por": "",
+        "unidad_medida": "63",
+        "autorizado_por": "",
+        "hora_recepcion": "10:51:58 p.m.",
+        "fecha_recepcion": "2026-11-26",
+        "fecha_solicitud": "2026-11-27T22:03:36.093Z",
+        "precio_unitario": 4.2,
+        "stock_disponible": 0,
+        "fecha_instalacion": "",
+        "fecha_autorizacion": "",
+        "fecha_estimada_arribo": ""
+      }
+    ],
+    "historial": [
+      {
+        "tipo": "almacen_sync",
+        "autor": "Sync manual Unidad 85",
+        "fecha": "27/11/2026 10:03 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 10:00 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 09:59 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Inicio Servidor",
+        "fecha": "27/11/2026 09:04 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "alta",
+        "fecha": "26/11/2026, 4:20:55 p.m.",
+        "evento": "Unidad registrada en taller (En Proceso (Taller))"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Alta Unidad 063",
+        "fecha": "26/11/2026 10:20 p.m.",
+        "evento": "Sincronizacion Almacen: 17 piezas (69,230.13 MXN) [Prev: $2,114.37 | Corr: $67,115.76]"
+      },
+      {
+        "tipo": "movimiento_kanban",
+        "autor": "Jefe de Taller",
+        "fecha": "26/11/2026, 10:21:10 p.m.",
+        "evento": "Movimiento rápido: De 'En Reparación Activa' a 'Listas para Entrega'"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 10:25 p.m.",
+        "evento": "Sincronizacion Almacen: 17 piezas (69,230.13 MXN) [Prev: $2,114.37 | Corr: $67,115.76]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 10:39 p.m.",
+        "evento": "Sincronizacion Almacen: 17 piezas (69,230.13 MXN) [Prev: $2,114.37 | Corr: $67,115.76]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 10:47 p.m.",
+        "evento": "Sincronizacion Almacen: 17 piezas (69,230.13 MXN) [Prev: $2,114.37 | Corr: $67,115.76]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 10:48 p.m.",
+        "evento": "Sincronizacion Almacen: 17 piezas (69,230.13 MXN) [Prev: $2,114.37 | Corr: $67,115.76]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 10:51 p.m.",
+        "evento": "Sincronizacion Almacen: 17 piezas (69,230.13 MXN) [Prev: $2,114.37 | Corr: $67,115.76]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 10:58 p.m.",
+        "evento": "Sincronizacion Almacen: 17 piezas (69,230.13 MXN) [Prev: $2,114.37 | Corr: $67,115.76]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:00 p.m.",
+        "evento": "Sincronizacion Almacen: 17 piezas (69,230.13 MXN) [Prev: $2,114.37 | Corr: $67,115.76]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:05 p.m.",
+        "evento": "Sincronizacion Almacen: 17 piezas (69,230.13 MXN) [Prev: $2,114.37 | Corr: $67,115.76]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:08 p.m.",
+        "evento": "Sincronizacion Almacen: 17 piezas (69,230.13 MXN) [Prev: $2,114.37 | Corr: $67,115.76]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:10 p.m.",
+        "evento": "Sincronizacion Almacen: 17 piezas (69,230.13 MXN) [Prev: $2,114.37 | Corr: $67,115.76]"
+      },
+      {
+        "foto": null,
+        "tipo": "cambio_estatus",
+        "fecha": "26/11/2026, 4:21:11 p.m.",
+        "evento": "Cambio de estatus: De 'En Proceso (Taller)' a 'Listas para Entrega'"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Guardar Todo",
+        "fecha": "26/11/2026 11:14 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:20 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Alta Unidad 25",
+        "fecha": "26/11/2026 11:21 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:23 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:26 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Sync manual Unidad 63",
+        "fecha": "26/11/2026 11:27 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Sync manual Unidad 63",
+        "fecha": "26/11/2026 11:28 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:29 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:31 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Reincorporación Unidad 69",
+        "fecha": "26/11/2026 11:32 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:34 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Salida Unidad 77 con Orden #4115",
+        "fecha": "26/11/2026 11:35 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:36 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:38 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:39 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:42 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:44 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:46 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:51 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:52 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:53 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:55 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:56 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "26/11/2026 11:59 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 12:00 a.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 12:01 a.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 12:02 a.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Salida Unidad 25 con Orden #4133",
+        "fecha": "27/11/2026 12:04 a.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Salida Unidad 2501 con Orden #4124",
+        "fecha": "27/11/2026 12:05 a.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Salida Unidad 2502 con Orden #4123",
+        "fecha": "27/11/2026 12:06 a.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Guardar Todo",
+        "fecha": "27/11/2026 12:07 a.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 02:28 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Inicio Servidor",
+        "fecha": "27/11/2026 03:06 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Almacén CESS en tiempo real",
+        "fecha": "27/11/2026 03:08 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Cambio Folio Unidad 30",
+        "fecha": "27/11/2026 03:31 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Sync manual Unidad 92",
+        "fecha": "27/11/2026 04:51 p.m.",
+        "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
+      },
+      {
+        "tipo": "almacen_sync",
+        "autor": "Reincorporación Unidad 063",
         "fecha": "27/11/2026 05:24 p.m.",
         "evento": "Sincronizacion Almacen: 1 piezas (8.4 MXN) [Prev: $0 | Corr: $8.4]"
       },

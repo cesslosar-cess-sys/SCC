@@ -74,6 +74,31 @@ if (!fs.existsSync(UPLOADS_DIR)) {
     fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
 app.use('/uploads', express.static(UPLOADS_DIR));
+app.get('/uploads/:filename', async (req, res, next) => {
+    try {
+        const safeName = path.basename(String(req.params.filename || ''));
+        if (!safeName) return next();
+        const localPath = path.join(UPLOADS_DIR, safeName);
+        if (fs.existsSync(localPath)) {
+            return res.sendFile(localPath);
+        }
+        if (typeof dbERP !== 'undefined' && dbERP && typeof dbERP.obtenerArchivoUpload === 'function') {
+            const record = await dbERP.obtenerArchivoUpload(safeName);
+            if (record && record.buffer) {
+                try {
+                    if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+                    fs.writeFileSync(localPath, record.buffer);
+                } catch (_) {}
+                res.setHeader('Content-Type', record.mimeType || 'image/jpeg');
+                res.setHeader('Cache-Control', 'public, max-age=86400');
+                return res.send(record.buffer);
+            }
+        }
+    } catch (e) {
+        console.warn('[Uploads Fallback]', e.message);
+    }
+    return next();
+});
 
 // =========================================================
 // MÓDULO DE PERSISTENCIA EN GOOGLE CLOUD FIRESTORE
@@ -1750,11 +1775,14 @@ app.post('/api/unidad/:id', (req, res) => {
     res.json({ success: true, action: 'updated', data: unidades[index] });
 });
 
-// 5.9 LISTADO COMPLETO DE UNIDADES DE LA FLOTA (TALLER + ARCHIVADAS + ALMACÉN)
+// 5.9 LISTADO COMPLETO DE UNIDADES DE LA FLOTA (TALLER + ARCHIVADAS + REMOLQUES + ALMACÉN + RESCATES + PREVENTIVOS)
 app.get('/api/flota/unidades', (req, res) => {
     try {
         const unidades = getUnidades();
         const archivadas = getUnidadesArchivadas();
+        const remolques = getRemolques();
+        const rescates = getRescates();
+        const preventivos = getPreventivos();
         const almacenData = getAlmacenData();
         const movimientos = almacenData.movimientos || [];
 
@@ -1765,6 +1793,7 @@ app.get('/api/flota/unidades', (req, res) => {
             if (!id) return;
             mapaUnidades.set(id, {
                 id,
+                tipo_vehiculo: 'tracto',
                 sucursal: u.sucursal || 'Patio',
                 estado: u.estado || 'proceso',
                 en_taller: true,
@@ -1780,6 +1809,7 @@ app.get('/api/flota/unidades', (req, res) => {
             if (!id || mapaUnidades.has(id)) return;
             mapaUnidades.set(id, {
                 id,
+                tipo_vehiculo: 'tracto',
                 sucursal: u.sucursal || 'Patio',
                 estado: 'archivada',
                 en_taller: false,
@@ -1790,6 +1820,54 @@ app.get('/api/flota/unidades', (req, res) => {
             });
         });
 
+        remolques.forEach(r => {
+            const id = String(r.id || '').trim();
+            if (!id || mapaUnidades.has(id)) return;
+            mapaUnidades.set(id, {
+                id,
+                tipo_vehiculo: 'remolque',
+                sucursal: r.sucursal || 'Apodaca',
+                estado: r.estado || 'proceso',
+                en_taller: true,
+                archivada: false,
+                defecto: r.defecto || r.reporte || r.tipo || 'Caja / Remolque',
+                folio: r.folio_almacen || '',
+                costo_refacciones: Number(r.costo_refacciones || r.costo) || 0
+            });
+        });
+
+        rescates.forEach(rc => {
+            const uId = String(rc.unidad || '').trim();
+            if (!uId || mapaUnidades.has(uId)) return;
+            mapaUnidades.set(uId, {
+                id: uId,
+                tipo_vehiculo: 'tracto',
+                sucursal: rc.sucursal || 'Ruta',
+                estado: 'operativa',
+                en_taller: false,
+                archivada: true,
+                defecto: rc.falla_reportada || 'Rescate Carretero',
+                folio: rc.folio || '',
+                costo_refacciones: Number(rc.costo_real || rc.costo_estimado) || 0
+            });
+        });
+
+        preventivos.forEach(pr => {
+            const uId = String(pr.unidad || '').trim();
+            if (!uId || mapaUnidades.has(uId)) return;
+            mapaUnidades.set(uId, {
+                id: uId,
+                tipo_vehiculo: 'tracto',
+                sucursal: pr.ubicacion || 'Flota CESS',
+                estado: 'operativa',
+                en_taller: false,
+                archivada: true,
+                defecto: `${pr.marca || ''} ${pr.tipo_tracto || ''}`.trim() || 'Mantenimiento Preventivo',
+                folio: '',
+                costo_refacciones: 0
+            });
+        });
+
         movimientos.forEach(m => {
             if (m.anulado) return;
             const uId = String(m.unidad_camion || m.unidad || '').trim();
@@ -1797,6 +1875,7 @@ app.get('/api/flota/unidades', (req, res) => {
             if (!mapaUnidades.has(uId)) {
                 mapaUnidades.set(uId, {
                     id: uId,
+                    tipo_vehiculo: 'tracto',
                     sucursal: 'Flota CESS',
                     estado: 'operativa',
                     en_taller: false,
@@ -1822,43 +1901,113 @@ app.get('/api/flota/unidades', (req, res) => {
 // 6. HISTORIAL CLÍNICO DÍA POR DÍA DE UNA UNIDAD (AUDITORÍA PROFUNDA Y COMPLETA)
 app.get('/api/unidad/:id/historial-diario', (req, res) => {
     try {
-        const rawId = String(req.params.id || '').trim();
-        if (!rawId) return res.status(400).json({ error: 'ID de unidad requerido' });
+        const rawInput = String(req.params.id || '').trim();
+        if (!rawInput) return res.status(400).json({ error: 'ID de unidad requerido' });
 
-        const cleanId = rawId.replace(/^0+/, '').toUpperCase();
-        const cleanNum = cleanId.replace(/[^0-9]/g, '');
+        // Normalizar prefijos comunes como "CTS7", "CTS-77", "UNIDAD 7", "#77"
+        let rawId = rawInput.replace(/^(?:UNIDAD|TRACTOR|REMOLQUE|CAJA|CTS)[\s\-_#]*/i, '').replace(/^#/, '').trim();
+        if (!rawId) rawId = rawInput;
+
+        const rawUpper = rawId.toUpperCase();
+        const inputUpper = rawInput.toUpperCase();
+        const cleanId = rawUpper.replace(/^0+/, '') || rawUpper;
+        const isPureNumeric = /^\d+$/.test(rawId);
+        const cleanNum = isPureNumeric ? cleanId : '';
 
         const unidades = getUnidades();
         const archivadas = getUnidadesArchivadas();
+        const remolques = getRemolques();
+        const rescates = getRescates();
+        const preventivos = getPreventivos();
+        const preventivosBit = getBitacoraPreventivos();
         const bitacoras = getBitacoras();
         const almacenData = getAlmacenData();
         const catalog = almacenData.catalog || {};
         const movimientos = almacenData.movimientos || [];
 
-        // Coincidencia flexible de unidad
+        // Coincidencia estricta y segura (sin falsos positivos como '7' -> '77')
+        const coincideExacto = (testId) => {
+            if (!testId) return false;
+            const s = String(testId).trim().toUpperCase();
+            return s === rawUpper || s === inputUpper;
+        };
         const coincideId = (testId) => {
             if (!testId) return false;
             const s = String(testId).trim().toUpperCase();
-            const sNum = s.replace(/^0+/, '').replace(/[^0-9]/g, '');
-            if (s === rawId.toUpperCase() || s === cleanId) return true;
-            if (cleanNum && sNum && cleanNum === sNum) return true;
-            if (rawId.toUpperCase().includes(s) || s.includes(rawId.toUpperCase())) return true;
+            if (s === rawUpper || s === inputUpper) return true;
+            const sNorm = s.replace(/^(?:UNIDAD|TRACTOR|REMOLQUE|CAJA|CTS)[\s\-_#]*/i, '').replace(/^#/, '').trim();
+            if (sNorm === rawUpper || sNorm === cleanId) return true;
+            if (cleanNum && /^\d+$/.test(sNorm)) {
+                const sNum = sNorm.replace(/^0+/, '') || sNorm;
+                return cleanNum === sNum;
+            }
             return false;
         };
 
-        let u = unidades.find(x => coincideId(x.id));
-        let esActiva = Boolean(u);
+        // Buscar primero coincidencia exacta y luego normalizada (sin ceros a la izquierda)
+        const buscarMejor = (lista, getIdFn = x => x.id) => {
+            return lista.find(x => coincideExacto(getIdFn(x))) || lista.find(x => coincideId(getIdFn(x)));
+        };
 
-        if (!u) {
-            u = archivadas.find(x => coincideId(x.id));
+        let u = buscarMejor(unidades);
+        let esActiva = Boolean(u);
+        let esRemolque = false;
+
+        const todasArchivadas = archivadas.filter(x => coincideId(x.id));
+        if (!u && todasArchivadas.length > 0) {
+            u = todasArchivadas.find(x => coincideExacto(x.id)) || todasArchivadas[0];
         }
 
-        // Búsqueda en bitácoras históricas si no se ha encontrado o para recopilar antecedentes
+        if (!u) {
+            const rem = buscarMejor(remolques);
+            if (rem) {
+                esRemolque = true;
+                esActiva = true;
+                u = {
+                    ...rem,
+                    reporte: rem.reporte || rem.defecto,
+                    avances: Array.isArray(rem.avances) ? rem.avances : [],
+                    historial: Array.isArray(rem.historial) ? rem.historial : []
+                };
+            }
+        }
+
+        // Rescates carreteros asociados a esta unidad
+        const rescatesUnidad = rescates.filter(rc => coincideId(rc.unidad));
+
+        // Mantenimiento preventivo actual e histórico
+        const preventivoActual = buscarMejor(preventivos, pr => pr.unidad) || null;
+        const preventivosHistorico = preventivosBit.filter(pb => coincideId(pb.unidad));
+
+        // Búsqueda en bitácoras históricas y registros archivados para recopilar antecedentes
         const antecedentesIntervenciones = [];
+        const vistosAnt = new Set();
+
+        todasArchivadas.forEach(arch => {
+            const key = `arch_${arch.fecha_salida || ''}_${arch.folio_almacen || ''}_${arch.defecto || ''}`;
+            if (vistosAnt.has(key)) return;
+            vistosAnt.add(key);
+            antecedentesIntervenciones.push({
+                origen: 'liberacion',
+                fecha: arch.fecha_salida || arch.fecha_ingreso || 'Histórico',
+                hora: arch.hora_salida || '',
+                titulo_jornada: arch.motivo_salida || 'Salida de Taller / Liberación',
+                responsable: arch.mecanico || 'Jefe de Taller',
+                estado: 'archivada',
+                defecto: arch.reporte || arch.defecto || 'Intervención de Taller',
+                sucursal: arch.sucursal || 'Apodaca',
+                folio: arch.folio_almacen || '',
+                costo: Number(arch.costo_refacciones || arch.costo) || 0,
+                km_salida: arch.km_salida || null,
+                notas_salida: arch.notas_salida || ''
+            });
+        });
+
         bitacoras.forEach(b => {
             (b.unidades || []).forEach(uSnap => {
                 if (coincideId(uSnap.id)) {
                     antecedentesIntervenciones.push({
+                        origen: 'bitacora',
                         fecha: b.fecha,
                         hora: b.hora || '',
                         titulo_jornada: b.titulo || ('Jornada ' + b.fecha),
@@ -1867,7 +2016,7 @@ app.get('/api/unidad/:id/historial-diario', (req, res) => {
                         defecto: uSnap.defecto || uSnap.reporte || 'Intervención de Taller',
                         sucursal: uSnap.sucursal || 'Patio',
                         folio: uSnap.folio_almacen || '',
-                        costo: Number(uSnap.costo) || 0
+                        costo: Number(uSnap.costo_refacciones || uSnap.costo) || 0
                     });
                     if (!u) {
                         u = { ...uSnap, historial: uSnap.historial || [], avances: uSnap.avances || [] };
@@ -1884,23 +2033,23 @@ app.get('/api/unidad/:id/historial-diario', (req, res) => {
         });
 
         if (!u) {
-            if (movsUnidad.length > 0) {
+            if (movsUnidad.length > 0 || rescatesUnidad.length > 0 || preventivoActual || preventivosHistorico.length > 0) {
                 u = {
                     id: rawId,
-                    sucursal: 'Flota CESS',
-                    estado: 'archivada',
-                    defecto: 'Mantenimiento General Flota',
-                    reporte: 'Historial recopilado desde Almacén Central',
+                    sucursal: (preventivoActual && preventivoActual.ubicacion) || (rescatesUnidad[0] && rescatesUnidad[0].sucursal) || 'Flota CESS',
+                    estado: 'operativa',
+                    defecto: (rescatesUnidad[0] && rescatesUnidad[0].falla_reportada) || 'Unidad en Operación / Flota',
+                    reporte: movsUnidad.length > 0 ? 'Historial recopilado desde Almacén Central y Control de Flota' : 'Registro recopilado de Control Preventivo / Rescates',
                     costo: 0,
                     costo_refacciones: 0,
-                    folio_almacen: movsUnidad[0].folio || '',
+                    folio_almacen: (movsUnidad[0] && movsUnidad[0].folio) || (rescatesUnidad[0] && rescatesUnidad[0].folio) || '',
                     archivada: true,
                     historial: [],
                     avances: [],
                     piezas: []
                 };
             } else {
-                return res.status(404).json({ error: `Unidad ${rawId} no encontrada en taller ni en almacén` });
+                return res.status(404).json({ error: `Unidad ${rawInput} no encontrada en taller, remolques, preventivos ni almacén` });
             }
         }
 
@@ -1908,8 +2057,9 @@ app.get('/api/unidad/:id/historial-diario', (req, res) => {
         let costoTotalSinIva = 0;
         const foliosSet = new Set();
         if (u.folio_almacen) foliosSet.add(String(u.folio_almacen).trim());
+        todasArchivadas.forEach(a => { if (a.folio_almacen) foliosSet.add(String(a.folio_almacen).trim()); });
 
-        const refaccionesDesglosadas = movsUnidad.filter(m => m.tipo === 'S' || m.tipo === 'E/S').map(m => {
+        let refaccionesDesglosadas = movsUnidad.filter(m => m.tipo === 'S' || m.tipo === 'E/S' || !m.tipo).map(m => {
             if (m.folio) foliosSet.add(String(m.folio).trim());
             const itemCat = catalog[m.id_pieza] || Object.values(catalog).find(c => c.numero_parte && c.numero_parte === m.numero_parte) || {};
             const pu = Number(m.precio_unitario) || Number(m.costo_unitario) || Number(itemCat.precio_unitario) || Number(itemCat.precio_sin_iva) || 0;
@@ -1936,9 +2086,95 @@ app.get('/api/unidad/:id/historial-diario', (req, res) => {
             };
         });
 
+        // Fallback si la unidad/remolque tiene piezas capturadas directo en taller y no están en Almacén
+        if (refaccionesDesglosadas.length === 0 && Array.isArray(u.piezas) && u.piezas.length > 0) {
+            refaccionesDesglosadas = u.piezas.map((pz, idx) => {
+                const fol = pz.folio_almacen || pz.folio || u.folio_almacen || 'S/F';
+                if (fol && fol !== 'S/F') foliosSet.add(String(fol).trim());
+                const pu = Number(pz.precio_unitario) || 0;
+                const cant = Number(pz.cantidad) || 1;
+                const totalSin = Math.round((Number(pz.costo_total) || (pu * cant)) * 100) / 100;
+                const totalCon = Math.round(totalSin * 1.16 * 100) / 100;
+                costoTotalSinIva = Math.round((costoTotalSinIva + totalSin) * 100) / 100;
+                return {
+                    id: pz.id || ('pz_u_' + idx),
+                    fecha: pz.fecha_recepcion || pz.fecha || u.fecha || '',
+                    hora: pz.hora_recepcion || '',
+                    folio: fol,
+                    cantidad: cant,
+                    numero_parte: pz.numero_parte || 'S/N',
+                    descripcion: pz.descripcion || 'Refacción',
+                    marca: pz.marca || 'GENÉRICA',
+                    ubicacion: 'Taller',
+                    solicitante: pz.solicitante || u.mecanico || 'Taller',
+                    precio_unitario: pu,
+                    costo_total_sin_iva: totalSin,
+                    costo_total_con_iva: totalCon,
+                    tipo_trabajo: 'correctivo'
+                };
+            });
+        }
+
         const costoTotalConIva = Math.round(costoTotalSinIva * 1.16 * 100) / 100;
 
-        // Construir eventos de la línea de tiempo (HUMANOS, SIN BASURA TÉCNICA)
+        // Agrupar refacciones e importes por Folio / Orden de Trabajo
+        const mapaFolios = new Map();
+        Array.from(foliosSet).forEach(fol => {
+            if (!fol) return;
+            mapaFolios.set(fol, {
+                folio: fol,
+                fecha_inicio: '',
+                fecha_fin: '',
+                total_piezas: 0,
+                total_lineas: 0,
+                costo_sin_iva: 0,
+                costo_con_iva: 0,
+                solicitantes: new Set(),
+                piezas: []
+            });
+        });
+
+        refaccionesDesglosadas.forEach(r => {
+            const fol = String(r.folio || 'S/F').trim() || 'S/F';
+            if (!mapaFolios.has(fol)) {
+                mapaFolios.set(fol, {
+                    folio: fol,
+                    fecha_inicio: '',
+                    fecha_fin: '',
+                    total_piezas: 0,
+                    total_lineas: 0,
+                    costo_sin_iva: 0,
+                    costo_con_iva: 0,
+                    solicitantes: new Set(),
+                    piezas: []
+                });
+            }
+            const g = mapaFolios.get(fol);
+            g.piezas.push(r);
+            g.total_lineas += 1;
+            g.total_piezas += (Number(r.cantidad) || 1);
+            g.costo_sin_iva = Math.round((g.costo_sin_iva + (Number(r.costo_total_sin_iva) || 0)) * 100) / 100;
+            g.costo_con_iva = Math.round((g.costo_con_iva + (Number(r.costo_total_con_iva) || 0)) * 100) / 100;
+            if (r.solicitante) g.solicitantes.add(r.solicitante);
+            if (r.fecha) {
+                if (!g.fecha_inicio || r.fecha < g.fecha_inicio) g.fecha_inicio = r.fecha;
+                if (!g.fecha_fin || r.fecha > g.fecha_fin) g.fecha_fin = r.fecha;
+            }
+        });
+
+        const foliosAgrupados = Array.from(mapaFolios.values()).map(g => ({
+            folio: g.folio,
+            fecha_inicio: g.fecha_inicio || u.fecha_ingreso || '',
+            fecha_fin: g.fecha_fin || g.fecha_inicio || '',
+            total_piezas: g.total_piezas,
+            total_lineas: g.total_lineas,
+            costo_sin_iva: g.costo_sin_iva,
+            costo_con_iva: g.costo_con_iva,
+            solicitantes: Array.from(g.solicitantes),
+            piezas: g.piezas
+        })).sort((a, b) => (b.fecha_fin || '').localeCompare(a.fecha_fin || '') || String(b.folio).localeCompare(String(a.folio), undefined, { numeric: true }));
+
+        // Construir eventos de la línea de tiempo (HUMANOS, SIN BASURA TÉCNICA NI DUPLICADOS)
         const eventos = [];
 
         // 1. Refacciones instaladas
@@ -1957,7 +2193,7 @@ app.get('/api/unidad/:id/historial-diario', (req, res) => {
                 autor: r.solicitante || 'Almacén Central',
                 titulo: `${r.cantidad} PZ - ${r.descripcion}`,
                 subtitulo: `N/P: ${r.numero_parte} | Marca: ${r.marca} | Folio: #${r.folio}`,
-                evento: `Refacción instalada: ${r.cantidad} pz de ${r.descripcion} (N/P: ${r.numero_parte}, Folio #${r.folio}). Costo: $${r.costo_total_sin_iva.toFixed(2)} MXN (+16% IVA: $${r.costo_total_con_iva.toFixed(2)} MXN). Recibió: ${r.solicitante}.`,
+                evento: `Refacción despachada en Folio #${r.folio} (${r.cantidad} pz, N/P: ${r.numero_parte}). Subtotal: $${r.costo_total_sin_iva.toFixed(2)} MXN (+16% IVA: $${r.costo_total_con_iva.toFixed(2)} MXN).`,
                 costo_sin_iva: r.costo_total_sin_iva,
                 costo_con_iva: r.costo_total_con_iva,
                 folio: r.folio,
@@ -1968,8 +2204,10 @@ app.get('/api/unidad/:id/historial-diario', (req, res) => {
             });
         });
 
-        // 2. Avances técnicos y dictados
+        // 2. Avances técnicos, comentarios y dictados
+        const textosAvancesSet = new Set();
         (u.avances || []).forEach(av => {
+            if (av.texto) textosAvancesSet.add(av.texto.trim().toLowerCase());
             eventos.push({
                 id: av.id || ('ev_av_' + Math.random()),
                 tipo: 'avance',
@@ -1984,19 +2222,46 @@ app.get('/api/unidad/:id/historial-diario', (req, res) => {
             });
         });
 
-        // 3. Notas previas no-sync (filtrando todo almacen_sync)
-        (u.historial || []).forEach(h => {
+        // 3. Notas previas, comentarios y movimientos de estado (filtrando almacen_sync y duplicados)
+        const historialCombinado = [
+            ...(u.historial || []),
+            ...todasArchivadas.flatMap(a => (a.id !== u.id ? [] : (a.historial || [])))
+        ];
+        const historialVistos = new Set();
+        historialCombinado.forEach(h => {
+            if (!h || !h.evento) return;
             if (h.tipo === 'almacen_sync') return;
             if (h.tipo === 'almacen_salida' && refaccionesDesglosadas.length > 0) return;
+            // Evitar mostrar doble los avances que ya están en u.avances
+            if (h.tipo === 'avance_reparacion' && textosAvancesSet.size > 0) {
+                const matchDup = Array.from(textosAvancesSet).some(t => h.evento.toLowerCase().includes(t));
+                if (matchDup) return;
+            }
+            const hKey = `${h.fecha || ''}_${h.tipo || ''}_${h.evento}`;
+            if (historialVistos.has(hKey)) return;
+            historialVistos.add(hKey);
 
-            let tit = 'Nota de Taller';
-            if (h.tipo === 'cambio_estatus') tit = 'Actualización de Estatus';
-            else if (h.tipo === 'vinculacion_almacen') tit = 'Folio de Mantenimiento';
-            else if (h.tipo === 'clasificacion_pieza') tit = 'Clasificación de Refacción';
+            let tit = 'Nota / Comentario de Taller';
+            let tipoEv = h.tipo || 'nota';
+            if (h.tipo === 'cambio_estatus' || h.tipo === 'movimiento_kanban') {
+                tit = 'Actualización de Estatus';
+                tipoEv = 'cambio_estatus';
+            } else if (h.tipo === 'vinculacion_almacen') {
+                tit = 'Folio de Mantenimiento';
+                tipoEv = 'vinculacion_almacen';
+            } else if (h.tipo === 'clasificacion_pieza') {
+                tit = 'Clasificación de Refacción';
+            } else if (h.tipo === 'alta') {
+                tit = 'Ingreso a Taller';
+                tipoEv = 'ingreso';
+            } else if (h.tipo === 'avance_reparacion') {
+                tit = 'Avance Técnico';
+                tipoEv = 'avance';
+            }
 
             eventos.push({
                 id: 'ev_h_' + Math.random(),
-                tipo: h.tipo || 'nota',
+                tipo: tipoEv,
                 fecha: h.fecha,
                 autor: h.autor || 'Jefe de Taller',
                 titulo: tit,
@@ -2005,19 +2270,44 @@ app.get('/api/unidad/:id/historial-diario', (req, res) => {
             });
         });
 
-        // 4. Ingreso a taller
-        if (u.fecha_ingreso) {
+        // 4. Rescates Carreteros (SOS en Ruta)
+        rescatesUnidad.forEach(rc => {
+            eventos.push({
+                id: 'ev_rc_' + rc.id,
+                tipo: 'rescate',
+                fecha: `${rc.fecha || ''}${rc.hora_reporte ? ', ' + rc.hora_reporte : ''}`,
+                hora: rc.hora_reporte || '',
+                autor: rc.mecanico_asignado || rc.proveedor_externo || 'Auxilio Carretero',
+                titulo: `Rescate Carretero ${rc.folio || ''} (${rc.estatus || rc.estado || 'EN RUTA'})`,
+                evento: `Falla: ${rc.falla_reportada || 'Auxilio en ruta'}. ${rc.carretera ? 'Carretera: ' + rc.carretera + (rc.kilometro ? ' KM ' + rc.kilometro : '') + '. ' : ''}${rc.operador ? 'Operador: ' + rc.operador + '. ' : ''}${(rc.costo_real || rc.costo_estimado) ? 'Costo: $' + Number(rc.costo_real || rc.costo_estimado).toFixed(2) + ' MXN.' : ''}`
+            });
+        });
+
+        // 5. Servicios Preventivos Históricos (Bitácora PM)
+        preventivosHistorico.forEach(pb => {
+            eventos.push({
+                id: 'ev_pm_' + (pb.id || Math.random()),
+                tipo: 'preventivo',
+                fecha: pb.fecha || '',
+                autor: 'Control Preventivo PM',
+                titulo: `Mantenimiento Preventivo (${pb.tipo_tracto || 'Unidad'})`,
+                evento: `${pb.observaciones || 'Servicio Preventivo'} • KM registrado: ${Number(pb.km_actual || 0).toLocaleString('en-US')} km${pb.costo_sin_iva ? ' • Costo: $' + Number(pb.costo_sin_iva).toFixed(2) + ' MXN s/IVA' : ''}.`
+            });
+        });
+
+        // 6. Ingreso a taller
+        if (u.fecha_ingreso || u.fechaIngreso) {
             eventos.push({
                 id: 'ev_ingreso_' + u.id,
                 tipo: 'ingreso',
-                fecha: u.fecha_ingreso,
+                fecha: u.fecha_ingreso || u.fechaIngreso,
                 autor: 'Recepción Taller',
-                titulo: 'Ingreso a Taller',
+                titulo: esRemolque ? 'Ingreso de Caja / Remolque' : 'Ingreso a Taller',
                 evento: `Unidad ingresada en patio ${u.sucursal || 'Apodaca'}. Diagnóstico inicial: ${u.defecto || u.reporte || 'Revisión general'}.`
             });
         }
 
-        // 5. Salida / Liberación a viaje
+        // 7. Salida / Liberación a viaje
         if (u.fecha_salida || u.motivo_salida) {
             eventos.push({
                 id: 'ev_salida_' + u.id,
@@ -2076,25 +2366,30 @@ app.get('/api/unidad/:id/historial-diario', (req, res) => {
             });
         });
 
+        const totalAvancesComentarios = eventos.filter(e => e.tipo === 'avance' || e.tipo === 'nota').length;
+
         res.json({
             success: true,
             unidad: {
                 id: u.id,
+                es_remolque: esRemolque,
+                tipo_vehiculo: esRemolque ? (u.tipo || 'Caja / Remolque') : ((preventivoActual && `${preventivoActual.marca || ''} ${preventivoActual.tipo_tracto || ''}`.trim()) || 'Tractocamión'),
                 sucursal: u.sucursal || 'Apodaca',
                 estado: u.estado || 'proceso',
                 defecto: u.defecto || u.reporte || 'Sin diagnóstico registrado',
                 reporte: u.reporte || u.defecto || '',
                 notas: u.notas || '',
+                mecanico: u.mecanico || '',
                 costo: costoTotalSinIva > 0 ? costoTotalSinIva : (Number(u.costo) || 0),
                 costo_refacciones_sin_iva: costoTotalSinIva,
                 costo_refacciones_con_iva: costoTotalConIva,
                 fechaRefaccion: u.fechaRefaccion || 'Sin programar',
-                categoriaFalla: u.categoriaFalla || 'General',
+                categoriaFalla: u.categoriaFalla || u.sistema || 'General',
                 piezas: refaccionesDesglosadas,
                 avances: u.avances || [],
                 archivada: Boolean(u.archivada || !esActiva),
                 en_taller: esActiva,
-                fecha_ingreso: u.fecha_ingreso || null,
+                fecha_ingreso: u.fecha_ingreso || u.fechaIngreso || null,
                 fecha_salida: u.fecha_salida || null,
                 hora_salida: u.hora_salida || null,
                 motivo_salida: u.motivo_salida || null,
@@ -2105,14 +2400,21 @@ app.get('/api/unidad/:id/historial-diario', (req, res) => {
                 dias_con_actividad: diasOrdenados.length,
                 total_eventos: eventos.length,
                 total_refacciones: refaccionesDesglosadas.length,
+                total_piezas_fisicas: refaccionesDesglosadas.reduce((acc, r) => acc + (Number(r.cantidad) || 1), 0),
                 costo_sin_iva: costoTotalSinIva,
                 costo_con_iva: costoTotalConIva,
-                total_avances: (u.avances || []).length,
+                total_avances: totalAvancesComentarios,
+                total_rescates: rescatesUnidad.length,
+                total_preventivos: preventivosHistorico.length,
                 total_intervenciones: Math.max(1, antecedentesIntervenciones.length),
                 folios: Array.from(foliosSet)
             },
             refacciones_desglosadas: refaccionesDesglosadas,
+            folios_agrupados: foliosAgrupados,
             antecedentes_intervenciones: antecedentesIntervenciones,
+            rescates_unidad: rescatesUnidad,
+            preventivo_unidad: preventivoActual,
+            preventivos_historico: preventivosHistorico,
             dias: diasOrdenados
         });
     } catch(err) {
@@ -4370,17 +4672,49 @@ app.post('/api/unidad/:id/mover', (req, res) => {
     res.json({ success: true, unidad });
 });
 
-// --- 21. REGISTRO RÁPIDO DE AVANCES EN TARJETAS ---
+// --- 21. REGISTRO RÁPIDO DE AVANCES EN TARJETAS Y EXPEDIENTE ---
 app.post('/api/unidad/:id/avance', (req, res) => {
-    const unitId = String(req.params.id).trim();
+    const rawId = String(req.params.id || '').trim();
+    const unitId = rawId.replace(/^(?:UNIDAD|TRACTOR|REMOLQUE|CAJA|CTS)[\s\-_#]*/i, '').replace(/^#/, '').trim() || rawId;
     const { texto, mecanico, porcentaje, autor } = req.body;
     if (!texto || !texto.trim()) {
         return res.status(400).json({ error: 'El texto del avance es requerido' });
     }
 
     let unidades = getUnidades();
-    let unidad = unidades.find(u => String(u.id) === unitId);
-    if (!unidad) return res.status(404).json({ error: 'Unidad no encontrada' });
+    let archivadas = getUnidadesArchivadas();
+    let remolques = getRemolques();
+    let esArchivada = false;
+    let esRemolque = false;
+
+    const matchStrict = (x) => String(x.id).trim().toUpperCase() === unitId.toUpperCase() || String(x.id).trim().toUpperCase() === rawId.toUpperCase();
+    let unidad = unidades.find(matchStrict);
+    if (!unidad) {
+        unidad = archivadas.find(matchStrict);
+        if (unidad) esArchivada = true;
+    }
+    if (!unidad) {
+        unidad = remolques.find(matchStrict);
+        if (unidad) esRemolque = true;
+    }
+    if (!unidad) {
+        // Crear expediente histórico en archivadas si la unidad solo estaba en Almacén/Flota
+        unidad = {
+            id: unitId,
+            sucursal: 'Flota CESS',
+            estado: 'archivada',
+            archivada: true,
+            defecto: 'Seguimiento / Historial de Unidad',
+            reporte: 'Expediente iniciado desde Historial por Unidad',
+            costo: 0,
+            costo_refacciones: 0,
+            avances: [],
+            historial: [],
+            piezas: []
+        };
+        archivadas.unshift(unidad);
+        esArchivada = true;
+    }
 
     if (!Array.isArray(unidad.avances)) unidad.avances = [];
     const now = new Date();
@@ -4392,7 +4726,7 @@ app.post('/api/unidad/:id/avance', (req, res) => {
         texto: texto.trim(),
         mecanico: (mecanico || '').trim(),
         porcentaje: Number(porcentaje) || null,
-        autor: autor || 'Jefe de Taller',
+        autor: autor || (mecanico || 'Jefe de Taller'),
         fecha,
         hora,
         timestamp: Date.now()
@@ -4409,13 +4743,19 @@ app.post('/api/unidad/:id/avance', (req, res) => {
 
     if (!Array.isArray(unidad.historial)) unidad.historial = [];
     unidad.historial.unshift({
-        fecha: now.toLocaleString('es-MX'),
+        fecha: `${fecha}, ${hora}`,
         evento: `Avance registrado: "${nuevoAvance.texto}"${nuevoAvance.mecanico ? ' (Mec: ' + nuevoAvance.mecanico + ')' : ''}`,
         tipo: 'avance_reparacion',
         autor: nuevoAvance.autor
     });
 
-    if (esArchivada) { saveUnidadesArchivadas(archivadas); } else { saveUnidades(unidades); }
+    if (esRemolque) {
+        saveRemolques(remolques);
+    } else if (esArchivada) {
+        saveUnidadesArchivadas(archivadas);
+    } else {
+        saveUnidades(unidades);
+    }
     try { registrarMovimientoJornada(unitId, 'avance_reparacion', `Avance: ${nuevoAvance.texto}`, nuevoAvance.autor); } catch(e){}
 
     res.json({ success: true, unidad, avance: nuevoAvance });

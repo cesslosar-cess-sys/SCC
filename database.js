@@ -340,6 +340,13 @@ async function inicializarEsquemaPostgres() {
                 ALTER COLUMN proveedor TYPE TEXT,
                 ALTER COLUMN solicitante TYPE TEXT,
                 ALTER COLUMN unidad_camion TYPE TEXT;
+
+            CREATE TABLE IF NOT EXISTS archivos_uploads (
+                filename TEXT PRIMARY KEY,
+                mime_type TEXT NOT NULL DEFAULT 'image/jpeg',
+                data_base64 TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
         `);
 
         await client.query('COMMIT');
@@ -538,12 +545,80 @@ async function sembrarDatosInicialesSiVacio(rootDir = __dirname) {
                 }
             }
 
+            // F) Sembrado de archivos físicos de uploads/ hacia PostgreSQL (persistencia ante reinicios en la nube)
+            try {
+                const upDir = path.join(rootDir, 'uploads');
+                if (fs.existsSync(upDir)) {
+                    const upFiles = fs.readdirSync(upDir).filter(f => /\.(jpg|jpeg|png|webp|gif)$/i.test(f));
+                    let seededCount = 0;
+                    for (const fname of upFiles) {
+                        try {
+                            const fpath = path.join(upDir, fname);
+                            const stat = fs.statSync(fpath);
+                            if (!stat.isFile() || stat.size === 0 || stat.size > 10 * 1024 * 1024) continue;
+                            const ext = path.extname(fname).toLowerCase();
+                            const mime = ext === '.png' ? 'image/png' : (ext === '.webp' ? 'image/webp' : (ext === '.gif' ? 'image/gif' : 'image/jpeg'));
+                            const b64 = fs.readFileSync(fpath).toString('base64');
+                            const ins = await client.query(`
+                                INSERT INTO archivos_uploads (filename, mime_type, data_base64)
+                                VALUES ($1, $2, $3)
+                                ON CONFLICT (filename) DO NOTHING;
+                            `, [fname, mime, b64]);
+                            if (ins.rowCount > 0) seededCount++;
+                        } catch (_) {}
+                    }
+                    if (seededCount > 0) {
+                        console.log(`[PostgreSQL Migración] Se respaldaron ${seededCount} fotografías de /uploads/ en PostgreSQL.`);
+                    }
+                }
+            } catch (eUp) {
+                console.warn('[PostgreSQL Migración Uploads]:', eUp.message);
+            }
+
         } finally {
             client.release();
         }
     } catch (err) {
         console.error('[PostgreSQL Migración Error]:', err.message);
     }
+}
+
+async function guardarArchivoUpload(filename, mimeType, buffer) {
+    if (!filename || !buffer) return false;
+    const safeName = path.basename(String(filename));
+    if (!isPostgresAvailable || !pool) return false;
+    try {
+        const b64 = Buffer.isBuffer(buffer) ? buffer.toString('base64') : Buffer.from(buffer).toString('base64');
+        await pool.query(`
+            INSERT INTO archivos_uploads (filename, mime_type, data_base64, created_at)
+            VALUES ($1, $2, $3, CURRENT_TIMESTAMP)
+            ON CONFLICT (filename) DO UPDATE SET
+                mime_type = EXCLUDED.mime_type,
+                data_base64 = EXCLUDED.data_base64,
+                created_at = CURRENT_TIMESTAMP;
+        `, [safeName, mimeType || 'image/jpeg', b64]);
+        return true;
+    } catch (e) {
+        console.error('[PostgreSQL guardarArchivoUpload Error]:', e.message);
+        return false;
+    }
+}
+
+async function obtenerArchivoUpload(filename) {
+    if (!filename || !isPostgresAvailable || !pool) return null;
+    try {
+        const safeName = path.basename(String(filename));
+        const res = await pool.query('SELECT mime_type, data_base64 FROM archivos_uploads WHERE filename = $1 LIMIT 1;', [safeName]);
+        if (res.rows.length > 0 && res.rows[0].data_base64) {
+            return {
+                mimeType: res.rows[0].mime_type || 'image/jpeg',
+                buffer: Buffer.from(res.rows[0].data_base64, 'base64')
+            };
+        }
+    } catch (e) {
+        console.error('[PostgreSQL obtenerArchivoUpload Error]:', e.message);
+    }
+    return null;
 }
 
 // -------------------------------------------------------------------------
@@ -1653,6 +1728,8 @@ module.exports = {
     // Almacén
     obtenerAlmacenData,
     guardarAlmacenData,
+    guardarArchivoUpload,
+    obtenerArchivoUpload,
     // Diésel & Rendimientos
     obtenerRegistrosDiesel,
     guardarRegistroDiesel,

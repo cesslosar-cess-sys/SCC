@@ -1106,48 +1106,33 @@
                     <h2 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
                         <i class="fa-solid fa-clock-rotate-left text-[#C59B27]"></i> Historial Clínico por Unidad
                     </h2>
-                    <p class="text-xs text-slate-400 mt-0.5">Consulta la trazabilidad inalterable día a día de cualquier vehículo de la flotilla.</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Consulta todos los folios, refacciones, avances técnicos, comentarios, rescates y antecedentes de cualquier unidad o remolque.</p>
                 </div>
 
                 <!-- Input Buscador y Selector Directo -->
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
                     <div class="relative flex-1 sm:w-64">
                         <i class="fa-solid fa-truck-arrow-right absolute left-3 top-2.5 text-slate-500 text-xs"></i>
-                        <input type="text" id="input-buscar-historial-id" placeholder="Ej: 96, 91, 97..." class="w-full bg-[#141518] border border-[#3A3D42] rounded-xl pl-8 pr-3 py-1.5 text-xs text-white font-bold focus:border-[#C59B27] focus:outline-none" onkeydown="if(event.key==='Enter') buscarHistorialUnidadManual()">
+                        <input type="text" id="input-buscar-historial-id" placeholder="Ej: 77, CTS7, 30, 5550..." class="w-full bg-[#141518] border border-[#3A3D42] rounded-xl pl-8 pr-3 py-1.5 text-xs text-white font-bold focus:border-[#C59B27] focus:outline-none" onkeydown="if(event.key==='Enter') buscarHistorialUnidadManual()">
                     </div>
-                    <button onclick="buscarHistorialUnidadManual()" class="btn-cess-gold px-3.5 py-1.5 rounded-xl text-xs transition">
+                    <button onclick="buscarHistorialUnidadManual()" class="btn-cess-gold px-3.5 py-1.5 rounded-xl text-xs transition font-bold">
                         Buscar
                     </button>
-                    <select id="select-unidades-historial" onchange="seleccionarUnidadHistorial(this.value)" class="bg-[#141518] border border-[#3A3D42] rounded-xl px-3 py-1.5 text-xs text-white font-bold focus:outline-none">
+                    <select id="select-unidades-historial" onchange="seleccionarUnidadHistorial(this.value)" class="bg-[#141518] border border-[#3A3D42] rounded-xl px-3 py-1.5 text-xs text-white font-bold focus:outline-none max-w-[260px]">
                         <option value="">Seleccionar Unidad...</option>
                     </select>
                 </div>
             </div>
 
-            <!-- Chips de Unidades Populares / Acceso Rápido (1 Clic) -->
-            <div class="flex items-center gap-2 flex-wrap pt-2 border-t border-[#3A3D42]/80 text-xs">
+            <!-- Chips de Unidades Activas / Acceso Rápido (Dinámicos) -->
+            <div id="chips-acceso-rapido-historial" class="flex items-center gap-2 flex-wrap pt-2 border-t border-[#3A3D42]/80 text-xs">
                 <span class="text-slate-500 text-[11px] font-bold uppercase">Acceso Rápido:</span>
-                <button onclick="seleccionarUnidadHistorial('77')" class="bg-[#141518] hover:bg-[#282A2E] text-[#DFB743] border border-[#C59B27]/60 px-2.5 py-1 rounded-lg font-mono font-bold transition">
-                    Unidad 77 (14 Refacciones)
-                </button>
-                <button onclick="seleccionarUnidadHistorial('63')" class="bg-[#141518] hover:bg-[#282A2E] text-slate-200 border border-[#3A3D42] px-2.5 py-1 rounded-lg font-mono font-bold transition">
-                    Unidad 63 ($65,388 MXN)
-                </button>
-                <button onclick="seleccionarUnidadHistorial('30')" class="bg-[#141518] hover:bg-[#282A2E] text-slate-200 border border-[#3A3D42] px-2.5 py-1 rounded-lg font-mono font-bold transition">
-                    Unidad 30 ($27,467 MXN)
-                </button>
-                <button onclick="seleccionarUnidadHistorial('48')" class="bg-[#141518] hover:bg-[#282A2E] text-slate-200 border border-[#3A3D42] px-2.5 py-1 rounded-lg font-mono font-bold transition">
-                    Unidad 48 ($25,127 MXN)
-                </button>
-                <button onclick="seleccionarUnidadHistorial('96')" class="bg-[#141518] hover:bg-[#282A2E] text-slate-200 border border-[#3A3D42] px-2.5 py-1 rounded-lg font-mono font-bold transition">
-                    Unidad 96 (Querétaro)
-                </button>
-                <button onclick="seleccionarUnidadHistorial('91')" class="bg-[#141518] hover:bg-[#282A2E] text-slate-200 border border-[#3A3D42] px-2.5 py-1 rounded-lg font-mono font-bold transition">
-                    Unidad 91 ($60,984 MXN)
-                </button>
-                <button onclick="seleccionarUnidadHistorial('45')" class="bg-[#141518] hover:bg-[#282A2E] text-slate-200 border border-[#3A3D42] px-2.5 py-1 rounded-lg font-mono font-bold transition">
-                    Unidad 45 (Lista)
-                </button>
+                <button onclick="seleccionarUnidadHistorial('77')" class="bg-[#141518] hover:bg-[#282A2E] text-[#DFB743] border border-[#C59B27]/60 px-2.5 py-1 rounded-lg font-mono font-bold transition">Unidad 77</button>
+                <button onclick="seleccionarUnidadHistorial('30')" class="bg-[#141518] hover:bg-[#282A2E] text-slate-200 border border-[#3A3D42] px-2.5 py-1 rounded-lg font-mono font-bold transition">Unidad 30</button>
+                <button onclick="seleccionarUnidadHistorial('71')" class="bg-[#141518] hover:bg-[#282A2E] text-slate-200 border border-[#3A3D42] px-2.5 py-1 rounded-lg font-mono font-bold transition">Unidad 71</button>
+                <button onclick="seleccionarUnidadHistorial('75')" class="bg-[#141518] hover:bg-[#282A2E] text-slate-200 border border-[#3A3D42] px-2.5 py-1 rounded-lg font-mono font-bold transition">Unidad 75</button>
+                <button onclick="seleccionarUnidadHistorial('76')" class="bg-[#141518] hover:bg-[#282A2E] text-slate-200 border border-[#3A3D42] px-2.5 py-1 rounded-lg font-mono font-bold transition">Unidad 76</button>
+                <button onclick="seleccionarUnidadHistorial('96')" class="bg-[#141518] hover:bg-[#282A2E] text-slate-200 border border-[#3A3D42] px-2.5 py-1 rounded-lg font-mono font-bold transition">Unidad 96</button>
             </div>
         </div>
 
@@ -5004,9 +4989,11 @@
                     if (data && data.unidades && data.unidades.length > 0) {
                         selHist.innerHTML = '<option value="">Seleccionar Unidad de Flota (' + data.unidades.length + ' disponibles)...</option>' + 
                             data.unidades.map(u => {
+                                const tipoPref = u.tipo_vehiculo === 'remolque' ? 'Caja/Rem.' : 'Unidad';
                                 const estadoTxt = u.en_taller ? (u.estado === 'listo' ? 'Lista' : (u.estado === 'mayor' ? 'Mayor' : 'En Taller')) : 'Liberada / Flota';
-                                return `<option value="${u.id}">Unidad ${u.id} - ${u.sucursal} [${estadoTxt}]</option>`;
+                                return `<option value="${u.id}">${tipoPref} ${u.id} - ${u.sucursal} [${estadoTxt}]</option>`;
                             }).join('');
+                        actualizarChipsAccesoRapidoHistorial(data.unidades);
                         return;
                     }
                 }
@@ -6371,43 +6358,123 @@
         window.historialUnidadData = null;
         window.subtabHistorialActiva = 'timeline';
         window.filtroTimelineActivo = 'todos';
+        window.filtroFolioHistorial = 'TODOS';
+
+        function actualizarChipsAccesoRapidoHistorial(listaUnidades) {
+            const box = document.getElementById('chips-acceso-rapido-historial');
+            if (!box || !Array.isArray(listaUnidades) || listaUnidades.length === 0) return;
+            const enTaller = listaUnidades.filter(u => u.en_taller).slice(0, 7);
+            const muestra = enTaller.length >= 4 ? enTaller : listaUnidades.slice(0, 7);
+            const chipsHtml = muestra.map((u, idx) => {
+                const label = u.tipo_vehiculo === 'remolque' ? `Rem. ${u.id}` : `Unidad ${u.id}`;
+                const badge = u.estado === 'listo' ? 'Lista' : (u.estado === 'mayor' ? 'Mayor' : (u.en_taller ? 'Taller' : 'Flota'));
+                const cls = idx === 0
+                    ? 'bg-[#141518] hover:bg-[#282A2E] text-[#DFB743] border border-[#C59B27]/60'
+                    : 'bg-[#141518] hover:bg-[#282A2E] text-slate-200 border border-[#3A3D42]';
+                return `<button onclick="seleccionarUnidadHistorial('${u.id}')" class="${cls} px-2.5 py-1 rounded-lg font-mono font-bold transition">${label} <span class="text-[10px] text-slate-400">(${badge})</span></button>`;
+            }).join('');
+            box.innerHTML = `<span class="text-slate-500 text-[11px] font-bold uppercase">Acceso Rápido:</span>${chipsHtml}`;
+        }
 
         function buscarHistorialUnidadManual() {
             let id = document.getElementById('input-buscar-historial-id').value.trim();
             if (id) {
-                // Si el usuario escribe prefijos como "CTS77" o "CTS-77", limpiarlo
-                const matchNum = id.match(/\d+/);
-                if (matchNum && id.toUpperCase().includes('CTS')) {
-                    id = matchNum[0];
-                }
+                id = id.replace(/^(?:UNIDAD|TRACTOR|REMOLQUE|CAJA|CTS)[\s\-_#]*/i, '').replace(/^#/, '').trim() || id;
                 seleccionarUnidadHistorial(id);
             }
         }
 
         async function seleccionarUnidadHistorial(unitId) {
             if (!unitId) return;
-            document.getElementById('input-buscar-historial-id').value = unitId;
+            const cleanUnit = String(unitId).trim();
+            document.getElementById('input-buscar-historial-id').value = cleanUnit;
             const sel = document.getElementById('select-unidades-historial');
-            if (sel) sel.value = unitId;
+            if (sel) sel.value = cleanUnit;
+            window.filtroFolioHistorial = 'TODOS';
 
             const cont = document.getElementById('contenedor-historial-unidad');
             cont.innerHTML = `<div class="p-10 text-center text-slate-400 font-mono text-xs bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl shadow-xl">
-                <i class="fa-solid fa-spinner fa-spin mr-2 text-[#C59B27] text-base"></i> Cargando expediente e historial completo de la <b>Unidad ${unitId}</b>...
+                <i class="fa-solid fa-spinner fa-spin mr-2 text-[#C59B27] text-base"></i> Cargando expediente e historial completo de <b>${cleanUnit}</b>...
             </div>`;
 
             try {
-                const res = await fetch(`/api/unidad/${unitId}/historial-diario`);
+                const res = await fetch(`/api/unidad/${encodeURIComponent(cleanUnit)}/historial-diario`);
                 if (res.ok) {
                     const json = await res.json();
                     window.historialUnidadData = json;
                     renderizarHistorialDiaPorDia(json);
                 } else {
-                    renderizarHistorialLocalFallback(unitId);
+                    const errJson = await res.json().catch(() => ({}));
+                    renderizarHistorialLocalFallback(cleanUnit, errJson.error);
                 }
             } catch (err) {
                 console.warn('Fallback local para historial de unidad:', err);
-                renderizarHistorialLocalFallback(unitId);
+                renderizarHistorialLocalFallback(cleanUnit);
             }
+        }
+
+        function renderizarHistorialLocalFallback(unitId, errorMsg) {
+            const clean = String(unitId || '').replace(/^(?:UNIDAD|TRACTOR|REMOLQUE|CAJA|CTS)[\s\-_#]*/i, '').trim().toUpperCase();
+            const localU = (typeof baseDatos !== 'undefined' ? baseDatos : []).find(x =>
+                String(x.id).trim().toUpperCase() === clean ||
+                ( /^\d+$/.test(clean) && /^\d+$/.test(String(x.id).trim()) && Number(x.id) === Number(clean) )
+            );
+
+            if (localU) {
+                const piezas = Array.isArray(localU.piezas) ? localU.piezas : [];
+                const avances = Array.isArray(localU.avances) ? localU.avances : [];
+                const costoSin = Number(localU.costo_refacciones || localU.costo) || 0;
+                const eventos = [
+                    ...avances.map(av => ({
+                        id: av.id || Math.random(),
+                        tipo: 'avance',
+                        fecha: `${av.fecha || ''}${av.hora ? ', ' + av.hora : ''}`,
+                        hora: av.hora || '',
+                        autor: av.autor || av.mecanico || 'Taller',
+                        titulo: `Avance Técnico${av.mecanico ? ' (' + av.mecanico + ')' : ''}`,
+                        evento: av.texto || '',
+                        porcentaje: av.porcentaje
+                    }))
+                ];
+                renderizarHistorialDiaPorDia({
+                    unidad: { ...localU, costo_refacciones_sin_iva: costoSin, costo_refacciones_con_iva: Math.round(costoSin * 1.16 * 100) / 100 },
+                    resumen: {
+                        dias_con_actividad: eventos.length > 0 ? 1 : 0,
+                        total_eventos: eventos.length,
+                        total_refacciones: piezas.length,
+                        total_piezas_fisicas: piezas.reduce((s, p) => s + (Number(p.cantidad) || 1), 0),
+                        costo_sin_iva: costoSin,
+                        costo_con_iva: Math.round(costoSin * 1.16 * 100) / 100,
+                        total_avances: avances.length,
+                        total_intervenciones: 1,
+                        folios: localU.folio_almacen ? [localU.folio_almacen] : []
+                    },
+                    refacciones_desglosadas: piezas,
+                    folios_agrupados: [],
+                    antecedentes_intervenciones: [],
+                    rescates_unidad: [],
+                    preventivo_unidad: null,
+                    preventivos_historico: [],
+                    dias: eventos.length > 0 ? [{ fechaISO: new Date().toISOString().slice(0,10), fechaTexto: 'Registro Local', fechaTitulo: 'Historial en Memoria', eventos }] : []
+                });
+                return;
+            }
+
+            const cont = document.getElementById('contenedor-historial-unidad');
+            cont.innerHTML = `
+                <div class="bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl p-8 text-center flex flex-col items-center gap-3 shadow-xl">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-950/60 border border-amber-700/60 flex items-center justify-center text-[#DFB743] text-xl">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                    <h3 class="text-white font-black text-base">No se encontró expediente para "${unitId}"</h3>
+                    <p class="text-xs text-slate-400 max-w-md">${errorMsg || 'Verifica el número de unidad (por ejemplo: 77, 71, 30, 5550) o selecciónala en el menú desplegable superior.'}</p>
+                    <div class="flex items-center gap-2 mt-2 flex-wrap justify-center">
+                        <button onclick="document.getElementById('select-unidades-historial').focus()" class="bg-[#282A2E] hover:bg-[#3A3D42] text-slate-200 border border-[#3A3D42] px-4 py-2 rounded-xl text-xs font-bold transition">
+                            Elegir del Listado
+                        </button>
+                    </div>
+                </div>
+            `;
         }
 
         function cambiarSubtabHistorial(subtab) {
@@ -6424,6 +6491,53 @@
             }
         }
 
+        function filtrarFolioRefaccionesHistorial(folio) {
+            window.filtroFolioHistorial = folio;
+            if (window.historialUnidadData) {
+                renderizarHistorialDiaPorDia(window.historialUnidadData);
+            }
+        }
+
+        function toggleComentarioRapidoHistorial() {
+            const box = document.getElementById('box-avance-rapido-inline');
+            if (box) {
+                box.classList.toggle('hidden');
+                const inp = document.getElementById('inline-avance-texto');
+                if (inp && !box.classList.contains('hidden')) inp.focus();
+            }
+        }
+
+        async function guardarAvanceRapidoInline(unitId) {
+            const texto = (document.getElementById('inline-avance-texto')?.value || '').trim();
+            const mecanico = (document.getElementById('inline-avance-mecanico')?.value || '').trim();
+            const porcentaje = document.getElementById('inline-avance-porcentaje')?.value || '';
+            if (!texto) {
+                mostrarToast('Escribe el comentario o avance antes de guardar');
+                return;
+            }
+            try {
+                const res = await fetch(`/api/unidad/${encodeURIComponent(unitId)}/avance`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        texto,
+                        mecanico,
+                        porcentaje: porcentaje ? Number(porcentaje) : null,
+                        autor: mecanico || 'Jefe de Taller'
+                    })
+                });
+                if (res.ok) {
+                    mostrarToast('Avance y comentario guardado en el historial');
+                    window.subtabHistorialActiva = 'timeline';
+                    seleccionarUnidadHistorial(unitId);
+                } else {
+                    mostrarToast('No se pudo guardar el comentario');
+                }
+            } catch (e) {
+                mostrarToast('Error de conexión al guardar comentario');
+            }
+        }
+
         function renderizarHistorialDiaPorDia(data) {
             window.historialUnidadData = data;
             const cont = document.getElementById('contenedor-historial-unidad');
@@ -6431,10 +6545,15 @@
             const resumen = data.resumen || {};
             const dias = data.dias || [];
             const refacciones = data.refacciones_desglosadas || u.piezas || [];
+            const foliosAgrupados = data.folios_agrupados || [];
             const antecedentes = data.antecedentes_intervenciones || [];
+            const rescatesUnidad = data.rescates_unidad || [];
+            const prevActual = data.preventivo_unidad || null;
+            const prevHistorico = data.preventivos_historico || [];
 
             const subtab = window.subtabHistorialActiva || 'timeline';
             const filtroTimeline = window.filtroTimelineActivo || 'todos';
+            const filtroFolio = window.filtroFolioHistorial || 'TODOS';
 
             const estilosEstado = {
                 mayor: 'bg-red-950 text-red-300 border border-red-800',
@@ -6444,157 +6563,206 @@
                 operativa: 'bg-emerald-950 text-emerald-300 border border-emerald-800'
             };
             const nombresEstado = {
-                mayor: 'Reparación Mayor ($$)',
-                proceso: 'En Proceso (Taller)',
+                mayor: 'Reparación Mayor',
+                proceso: 'En Reparación Activa',
                 listo: 'Lista para Entrega',
-                archivada: 'Liberada a Viaje / Operativa',
+                archivada: 'Liberada / Operativa',
                 operativa: 'En Operación / Flota'
             };
 
-            const estadoLabel = u.archivada ? (nombresEstado.archivada) : (nombresEstado[u.estado] || u.estado);
-            const estadoStyle = u.archivada ? estilosEstado.archivada : (estilosEstado[u.estado] || 'bg-[#282A2E] text-slate-200');
+            const estadoLabel = (u.archivada && !u.en_taller) ? nombresEstado.archivada : (nombresEstado[u.estado] || u.estado || 'En Seguimiento');
+            const estadoStyle = (u.archivada && !u.en_taller) ? estilosEstado.archivada : (estilosEstado[u.estado] || 'bg-[#282A2E] text-slate-200');
 
             const costoSinIva = Number(resumen.costo_sin_iva || u.costo_refacciones_sin_iva || u.costo || 0);
             const costoConIva = Number(resumen.costo_con_iva || u.costo_refacciones_con_iva || (costoSinIva * 1.16));
+            const foliosLista = (resumen.folios && resumen.folios.length > 0) ? resumen.folios : (u.folio_almacen ? [u.folio_almacen] : []);
+            const totalRescates = rescatesUnidad.length;
+            const totalAntecedentes = foliosAgrupados.length + antecedentes.length + totalRescates + prevHistorico.length;
+
+            // Badge de Preventivo PM si existe en radar
+            let pmBadgeHtml = '';
+            if (prevActual) {
+                const esVencido = String(prevActual.estatus || '').toUpperCase() === 'VENCIDO';
+                const pmCls = esVencido ? 'bg-red-950/80 border-red-700 text-red-300' : 'bg-cyan-950/80 border-cyan-700 text-cyan-200';
+                pmBadgeHtml = `
+                    <span class="text-xs border px-3 py-1 rounded-lg font-mono font-bold ${pmCls}">
+                        <i class="fa-solid fa-gauge-high mr-1"></i> PM: ${prevActual.estatusLabel || prevActual.estatus || 'Vigente'} (${Number(prevActual.km_actual || 0).toLocaleString('en-US')} km)
+                    </span>
+                `;
+            }
 
             let html = `
                 <!-- FICHA SUPERIOR EJECUTIVA DE LA UNIDAD -->
                 <div class="bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl p-4 sm:p-6 shadow-xl flex flex-col gap-4">
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-[#3A3D42]">
-                        <div class="flex flex-wrap items-center gap-2.5">
-                            <span class="text-3xl font-black text-white tracking-wide">Unidad ${u.id}</span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-2xl sm:text-3xl font-black text-white tracking-wide">${u.es_remolque ? 'Remolque / Caja' : 'Unidad'} ${u.id}</span>
                             <span class="text-xs font-bold px-3 py-1 rounded-full ${estadoStyle}">
                                 <i class="fa-solid fa-circle-dot mr-1"></i> ${estadoLabel}
                             </span>
                             <span class="text-xs bg-[#141518] border border-[#3A3D42] text-slate-300 px-3 py-1 rounded-lg">
                                 <i class="fa-solid fa-location-dot text-[#C59B27] mr-1"></i> ${u.sucursal || 'Apodaca'}
                             </span>
-                            ${u.folio_almacen ? `<span class="text-xs bg-purple-950/80 border border-purple-700/80 text-purple-200 px-3 py-1 rounded-lg font-mono font-bold">
-                                <i class="fa-solid fa-file-lines mr-1 text-purple-300"></i> O.T. / Folio #${u.folio_almacen}
-                            </span>` : ''}
+                            ${u.tipo_vehiculo ? `<span class="text-xs bg-[#141518] border border-[#3A3D42] text-slate-300 px-3 py-1 rounded-lg">${u.tipo_vehiculo}</span>` : ''}
+                            ${pmBadgeHtml}
+                            ${foliosLista.map(f => `
+                                <span class="text-xs bg-purple-950/80 border border-purple-700/80 text-purple-200 px-2.5 py-1 rounded-lg font-mono font-bold">
+                                    <i class="fa-solid fa-file-lines mr-1 text-purple-300"></i> Folio #${f}
+                                </span>
+                            `).join('')}
                         </div>
 
                         <!-- Botones de Acción Rápida -->
                         <div class="flex items-center gap-2 flex-wrap">
-                            <button onclick="cambiarSubtabHistorial('nuevo_avance')" class="btn-cess-gold px-3.5 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition">
-                                <i class="fa-solid fa-plus-circle"></i> Registrar Avance
+                            <button onclick="toggleComentarioRapidoHistorial()" class="btn-cess-gold px-3.5 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition">
+                                <i class="fa-solid fa-plus-circle"></i> + Agregar Avance / Nota
                             </button>
                             <button onclick="abrirModalDictadoPara('${u.id}')" class="bg-[#282A2E] hover:bg-[#3A3D42] text-slate-200 border border-[#3A3D42] px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition">
                                 <i class="fa-solid fa-microphone text-[#C59B27]"></i> Dictar
                             </button>
-                            <button onclick="copiarHistorialUnidadWA('${u.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition" title="Copiar resumen para WhatsApp">
+                            <button onclick="copiarHistorialUnidadWA('${u.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition" title="Copiar resumen completo para WhatsApp">
                                 <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp
                             </button>
                         </div>
                     </div>
 
-                    <!-- Diagnóstico / Motivo de Ingreso o Último Reporte -->
-                    <div class="bg-[#141518] p-3.5 rounded-xl border border-[#3A3D42] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Diagnóstico / Trabajo Realizado:</span>
-                            <p class="text-slate-100 font-bold text-sm">${u.reporte || u.defecto || 'Mantenimiento General'}</p>
+                    <!-- CAJA RÁPIDA INLINE PARA COMENTARIO / AVANCE SIN CAMBIAR DE PESTAÑA -->
+                    <div id="box-avance-rapido-inline" class="hidden bg-[#141518] border border-[#C59B27]/60 rounded-xl p-4 flex flex-col gap-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-black text-[#DFB743] uppercase tracking-wider">
+                                <i class="fa-solid fa-comment-medical mr-1"></i> Nuevo Avance o Comentario en ${u.es_remolque ? 'Remolque' : 'Unidad'} ${u.id}
+                            </span>
+                            <button onclick="toggleComentarioRapidoHistorial()" class="text-slate-400 hover:text-white text-sm font-bold">&times; Cerrar</button>
                         </div>
-                        ${u.fecha_salida ? `
-                            <div class="text-right text-xs bg-emerald-950/50 border border-emerald-800/60 px-3 py-1.5 rounded-lg">
-                                <span class="text-[10px] text-emerald-400 uppercase font-bold block">Liberada de Taller:</span>
-                                <span class="font-mono text-emerald-200 font-bold">${u.fecha_salida} ${u.hora_salida || ''}</span>
-                            </div>
-                        ` : ''}
+                        <textarea id="inline-avance-texto" rows="2" placeholder="Escribe qué trabajo se realizó, diagnóstico encontrado, piezas instaladas o comentario..." class="w-full bg-[#1E1E1E] border border-[#3A3D42] rounded-xl p-2.5 text-xs text-white focus:border-[#C59B27] focus:outline-none"></textarea>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="text" id="inline-avance-mecanico" value="${u.mecanico || ''}" placeholder="Mecánico / Responsable (ej. Martin Alvarado)" class="flex-1 min-w-[180px] bg-[#1E1E1E] border border-[#3A3D42] rounded-lg px-3 py-1.5 text-xs text-white focus:border-[#C59B27] focus:outline-none">
+                            <input type="number" id="inline-avance-porcentaje" placeholder="% Progreso" min="0" max="100" class="w-28 bg-[#1E1E1E] border border-[#3A3D42] rounded-lg px-3 py-1.5 text-xs text-white focus:border-[#C59B27] focus:outline-none">
+                            <button onclick="guardarAvanceRapidoInline('${u.id}')" class="btn-cess-gold px-4 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5">
+                                <i class="fa-solid fa-floppy-disk"></i> Guardar en Historial
+                            </button>
+                        </div>
                     </div>
 
-                    <!-- 4 TARJETAS DE MÉTRICAS CLAVE (FINANZAS Y OPERACIÓN) -->
+                    <!-- Diagnóstico / Trabajo Actual y Estatus de Ingreso/Salida -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div class="md:col-span-2 bg-[#141518] p-3.5 rounded-xl border border-[#3A3D42]">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Diagnóstico / Trabajo Registrado:</span>
+                            <p class="text-slate-100 font-bold text-sm leading-snug">${u.reporte || u.defecto || 'Mantenimiento General'}</p>
+                            ${u.mecanico ? `<span class="text-[11px] text-slate-400 block mt-1.5"><b class="text-slate-300">Mecánico asignado:</b> ${u.mecanico}</span>` : ''}
+                        </div>
+                        <div class="bg-[#141518] p-3.5 rounded-xl border border-[#3A3D42] flex flex-col justify-center gap-1.5 text-xs font-mono">
+                            <div>
+                                <span class="text-[10px] text-slate-400 uppercase font-bold block">Ingreso / Registro:</span>
+                                <span class="text-slate-200 font-bold">${u.fecha_ingreso || 'Registrado en historial'}</span>
+                            </div>
+                            ${u.fecha_salida ? `
+                                <div class="pt-1.5 border-t border-[#3A3D42]">
+                                    <span class="text-[10px] text-emerald-400 uppercase font-bold block">Última Liberación a Viaje:</span>
+                                    <span class="text-emerald-300 font-bold">${u.fecha_salida} ${u.hora_salida || ''}</span>
+                                    ${u.motivo_salida ? `<span class="text-[10px] text-slate-400 font-sans block">${u.motivo_salida}</span>` : ''}
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+
+                    <!-- 4 TARJETAS DE MÉTRICAS CLAVE -->
                     <div class="grid grid-cols-2 md:grid-cols-4 gap-3 font-mono text-xs">
                         <div class="bg-[#141518] p-3 rounded-xl border border-[#3A3D42] flex flex-col justify-between">
                             <span class="text-slate-400 text-[11px] font-bold uppercase">Inversión Refacciones:</span>
                             <div class="mt-1">
-                                <span class="text-sm sm:text-base font-black text-amber-400 block">$${costoSinIva.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} MXN</span>
+                                <span class="text-sm sm:text-base font-black text-amber-400 block">$${costoSinIva.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} s/IVA</span>
                                 <span class="text-[10px] text-emerald-400 font-bold block mt-0.5">+16% IVA: $${costoConIva.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
                             </div>
                         </div>
 
                         <div class="bg-[#141518] p-3 rounded-xl border border-[#3A3D42] flex flex-col justify-between">
-                            <span class="text-slate-400 text-[11px] font-bold uppercase">Refacciones Instaladas:</span>
+                            <span class="text-slate-400 text-[11px] font-bold uppercase">Piezas y Folios:</span>
                             <div class="mt-1">
-                                <span class="text-sm sm:text-base font-black text-emerald-300 block">${resumen.total_refacciones || refacciones.length} piezas</span>
-                                <span class="text-[10px] text-slate-400 block mt-0.5">En ${(resumen.folios || []).length || 1} orden(es) de taller</span>
+                                <span class="text-sm sm:text-base font-black text-emerald-300 block">${resumen.total_piezas_fisicas || refacciones.length} pzs (${refacciones.length} movs)</span>
+                                <span class="text-[10px] text-slate-400 block mt-0.5">${foliosAgrupados.length || foliosLista.length || 0} Folio(s) / Orden(es)</span>
                             </div>
                         </div>
 
                         <div class="bg-[#141518] p-3 rounded-xl border border-[#3A3D42] flex flex-col justify-between">
-                            <span class="text-slate-400 text-[11px] font-bold uppercase">Intervenciones Taller:</span>
+                            <span class="text-slate-400 text-[11px] font-bold uppercase">Avances y Comentarios:</span>
                             <div class="mt-1">
-                                <span class="text-sm sm:text-base font-black text-blue-400 block">${resumen.total_intervenciones || 1} ingreso(s)</span>
-                                <span class="text-[10px] text-slate-400 block mt-0.5">Estatus: ${estadoLabel}</span>
+                                <span class="text-sm sm:text-base font-black text-[#C59B27] block">${resumen.total_avances || (u.avances||[]).length} registrados</span>
+                                <span class="text-[10px] text-slate-400 block mt-0.5">${resumen.dias_con_actividad || dias.length} día(s) con actividad</span>
                             </div>
                         </div>
 
                         <div class="bg-[#141518] p-3 rounded-xl border border-[#3A3D42] flex flex-col justify-between">
-                            <span class="text-slate-400 text-[11px] font-bold uppercase">Avances & Trazabilidad:</span>
+                            <span class="text-slate-400 text-[11px] font-bold uppercase">Visitas, Rescates y PM:</span>
                             <div class="mt-1">
-                                <span class="text-sm sm:text-base font-black text-[#C59B27] block">${resumen.total_avances || (u.avances||[]).length} avances</span>
-                                <span class="text-[10px] text-slate-400 block mt-0.5">${resumen.dias_con_actividad || dias.length} días con registro</span>
+                                <span class="text-sm sm:text-base font-black text-blue-400 block">${resumen.total_intervenciones || 1} visita(s) • ${totalRescates} SOS</span>
+                                <span class="text-[10px] text-slate-400 block mt-0.5">${prevActual ? `PM: ${prevActual.estatusLabel || prevActual.estatus}` : `${prevHistorico.length} servicio(s) PM`}</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- BARRA DE NAVEGACIÓN DE SUB-PESTAÑAS -->
-                <div class="flex items-center gap-2 border-b border-[#3A3D42] pb-1 overflow-x-auto">
-                    <button onclick="cambiarSubtabHistorial('timeline')" class="px-4 py-2 font-bold text-xs rounded-xl flex items-center gap-2 transition ${subtab === 'timeline' ? 'bg-[#C59B27] text-black shadow-lg' : 'bg-[#1E1E1E] text-slate-300 hover:text-white border border-[#3A3D42]'}">
+                <div class="flex items-center gap-2 border-b border-[#3A3D42] pb-2 overflow-x-auto">
+                    <button onclick="cambiarSubtabHistorial('timeline')" class="px-4 py-2 font-bold text-xs rounded-xl flex items-center gap-2 transition whitespace-nowrap ${subtab === 'timeline' ? 'bg-[#C59B27] text-black shadow-lg' : 'bg-[#1E1E1E] text-slate-300 hover:text-white border border-[#3A3D42]'}">
                         <i class="fa-solid fa-timeline"></i> Línea de Tiempo (${resumen.total_eventos || 0})
                     </button>
-                    <button onclick="cambiarSubtabHistorial('refacciones')" class="px-4 py-2 font-bold text-xs rounded-xl flex items-center gap-2 transition ${subtab === 'refacciones' ? 'bg-[#C59B27] text-black shadow-lg' : 'bg-[#1E1E1E] text-slate-300 hover:text-white border border-[#3A3D42]'}">
+                    <button onclick="cambiarSubtabHistorial('refacciones')" class="px-4 py-2 font-bold text-xs rounded-xl flex items-center gap-2 transition whitespace-nowrap ${subtab === 'refacciones' ? 'bg-[#C59B27] text-black shadow-lg' : 'bg-[#1E1E1E] text-slate-300 hover:text-white border border-[#3A3D42]'}">
                         <i class="fa-solid fa-boxes-stacked"></i> Refacciones & Costos (${refacciones.length})
                     </button>
-                    <button onclick="cambiarSubtabHistorial('antecedentes')" class="px-4 py-2 font-bold text-xs rounded-xl flex items-center gap-2 transition ${subtab === 'antecedentes' ? 'bg-[#C59B27] text-black shadow-lg' : 'bg-[#1E1E1E] text-slate-300 hover:text-white border border-[#3A3D42]'}">
-                        <i class="fa-solid fa-file-invoice"></i> Antecedentes & Folios (${(resumen.folios || []).length || 1})
+                    <button onclick="cambiarSubtabHistorial('antecedentes')" class="px-4 py-2 font-bold text-xs rounded-xl flex items-center gap-2 transition whitespace-nowrap ${subtab === 'antecedentes' ? 'bg-[#C59B27] text-black shadow-lg' : 'bg-[#1E1E1E] text-slate-300 hover:text-white border border-[#3A3D42]'}">
+                        <i class="fa-solid fa-folder-open"></i> Antecedentes, Folios y Visitas (${totalAntecedentes || 1})
                     </button>
-                    <button onclick="cambiarSubtabHistorial('nuevo_avance')" class="px-4 py-2 font-bold text-xs rounded-xl flex items-center gap-2 transition ${subtab === 'nuevo_avance' ? 'bg-[#C59B27] text-black shadow-lg' : 'bg-[#1E1E1E] text-slate-300 hover:text-white border border-[#3A3D42]'}">
-                        <i class="fa-solid fa-comment-medical"></i> + Nuevo Avance
+                    <button onclick="cambiarSubtabHistorial('nuevo_avance')" class="px-4 py-2 font-bold text-xs rounded-xl flex items-center gap-2 transition whitespace-nowrap ${subtab === 'nuevo_avance' ? 'bg-[#C59B27] text-black shadow-lg' : 'bg-[#1E1E1E] text-slate-300 hover:text-white border border-[#3A3D42]'}">
+                        <i class="fa-solid fa-comment-medical"></i> + Nuevo Avance / Comentario
                     </button>
                 </div>
             `;
 
-            // CONTENIDO DE SUB-PESTAÑA 1: LÍNEA DE TIEMPO
+            // =========================================================================
+            // SUB-PESTAÑA 1: LÍNEA DE TIEMPO CLARA Y LEGIBLE
+            // =========================================================================
             if (subtab === 'timeline') {
                 html += `
-                    <!-- Filtros Rápidos de la Línea de Tiempo -->
                     <div class="flex items-center justify-between flex-wrap gap-2 pt-1">
                         <div class="flex items-center gap-1.5 flex-wrap text-xs">
-                            <span class="text-slate-500 font-bold uppercase text-[10px] mr-1">Filtrar por:</span>
+                            <span class="text-slate-500 font-bold uppercase text-[10px] mr-1">Mostrar:</span>
                             <button onclick="filtrarTimelineHistorial('todos')" class="px-3 py-1 rounded-lg font-bold text-[11px] transition ${filtroTimeline === 'todos' ? 'bg-[#C59B27] text-black' : 'bg-[#141518] text-slate-400 border border-[#3A3D42] hover:text-white'}">
-                                Todos (${resumen.total_eventos || 0})
-                            </button>
-                            <button onclick="filtrarTimelineHistorial('refaccion')" class="px-3 py-1 rounded-lg font-bold text-[11px] transition ${filtroTimeline === 'refaccion' ? 'bg-emerald-600 text-white' : 'bg-[#141518] text-slate-400 border border-[#3A3D42] hover:text-emerald-300'}">
-                                <i class="fa-solid fa-box-open mr-1"></i> Refacciones (${resumen.total_refacciones || refacciones.length})
+                                Todo (${resumen.total_eventos || 0})
                             </button>
                             <button onclick="filtrarTimelineHistorial('avance')" class="px-3 py-1 rounded-lg font-bold text-[11px] transition ${filtroTimeline === 'avance' ? 'bg-amber-600 text-white' : 'bg-[#141518] text-slate-400 border border-[#3A3D42] hover:text-amber-300'}">
-                                <i class="fa-solid fa-comment-dots mr-1"></i> Avances & Notas (${resumen.total_avances || (u.avances||[]).length})
+                                <i class="fa-solid fa-comment-dots mr-1"></i> Avances y Notas (${resumen.total_avances || 0})
+                            </button>
+                            <button onclick="filtrarTimelineHistorial('refaccion')" class="px-3 py-1 rounded-lg font-bold text-[11px] transition ${filtroTimeline === 'refaccion' ? 'bg-emerald-600 text-white' : 'bg-[#141518] text-slate-400 border border-[#3A3D42] hover:text-emerald-300'}">
+                                <i class="fa-solid fa-box-open mr-1"></i> Refacciones (${refacciones.length})
                             </button>
                             <button onclick="filtrarTimelineHistorial('orden')" class="px-3 py-1 rounded-lg font-bold text-[11px] transition ${filtroTimeline === 'orden' ? 'bg-blue-600 text-white' : 'bg-[#141518] text-slate-400 border border-[#3A3D42] hover:text-blue-300'}">
-                                <i class="fa-solid fa-wrench mr-1"></i> Órdenes / Estados
+                                <i class="fa-solid fa-wrench mr-1"></i> Folios y Estatus
+                            </button>
+                            <button onclick="filtrarTimelineHistorial('rescates_pm')" class="px-3 py-1 rounded-lg font-bold text-[11px] transition ${filtroTimeline === 'rescates_pm' ? 'bg-rose-600 text-white' : 'bg-[#141518] text-slate-400 border border-[#3A3D42] hover:text-rose-300'}">
+                                <i class="fa-solid fa-truck-medical mr-1"></i> Rescates y PM (${totalRescates + prevHistorico.length})
                             </button>
                         </div>
-                        <span class="text-[11px] text-slate-500 font-mono">${dias.length} día(s) con actividad</span>
+                        <span class="text-[11px] text-slate-500 font-mono">${dias.length} día(s) con registros</span>
                     </div>
 
                     <div class="flex flex-col gap-4 mt-2">
                 `;
 
                 if (dias.length === 0) {
-                    html += `<div class="p-8 text-center text-slate-500 italic bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl text-xs">
-                        Sin eventos registrados para la Unidad ${u.id}.
+                    html += `<div class="p-8 text-center text-slate-400 bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl text-xs">
+                        Aún no hay eventos en la línea de tiempo para esta unidad. Usa <b>"+ Agregar Avance / Nota"</b> para iniciar su registro.
                     </div>`;
                 } else {
                     let totalEventosMostrados = 0;
 
                     dias.forEach(dia => {
-                        // Filtrar eventos de este día según el filtro activo
                         const eventosFiltrados = (dia.eventos || []).filter(ev => {
                             if (filtroTimeline === 'todos') return true;
                             if (filtroTimeline === 'refaccion') return ev.tipo === 'refaccion';
                             if (filtroTimeline === 'avance') return ev.tipo === 'avance' || ev.tipo === 'nota';
                             if (filtroTimeline === 'orden') return ev.tipo === 'ingreso' || ev.tipo === 'salida' || ev.tipo === 'cambio_estatus' || ev.tipo === 'vinculacion_almacen';
+                            if (filtroTimeline === 'rescates_pm') return ev.tipo === 'rescate' || ev.tipo === 'preventivo';
                             return true;
                         });
 
@@ -6603,17 +6771,15 @@
 
                         html += `
                             <div class="bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl p-4 shadow-lg flex flex-col gap-3">
-                                <!-- Cabecera del Día -->
                                 <div class="flex items-center justify-between pb-2 border-b border-[#3A3D42]">
                                     <div class="flex items-center gap-2">
                                         <span class="w-2.5 h-2.5 rounded-full bg-[#C59B27] shadow"></span>
-                                        <span class="font-black text-white text-sm tracking-wide">${dia.fechaTitulo || dia.fechaTexto}</span>
+                                        <span class="font-black text-white text-sm tracking-wide capitalize">${dia.fechaTitulo || dia.fechaTexto}</span>
                                         <span class="text-[10px] bg-[#141518] border border-[#3A3D42] text-slate-400 px-2 py-0.5 rounded font-mono">${dia.fechaISO}</span>
                                     </div>
-                                    <span class="text-[11px] text-slate-400 font-mono font-bold">${eventosFiltrados.length} evento(s)</span>
+                                    <span class="text-[11px] text-slate-400 font-mono font-bold">${eventosFiltrados.length} movimiento(s)</span>
                                 </div>
 
-                                <!-- Lista de Eventos -->
                                 <div class="flex flex-col gap-2.5 pl-3 border-l-2 border-[#C59B27]/40 ml-2">
                         `;
 
@@ -6624,17 +6790,17 @@
                                         <div class="flex justify-between items-start gap-2">
                                             <div class="flex items-center gap-2 flex-wrap">
                                                 <span class="bg-emerald-950 text-emerald-300 border border-emerald-700 px-2 py-0.5 rounded font-bold text-[10px] uppercase flex items-center gap-1">
-                                                    <i class="fa-solid fa-box-open"></i> Refacción Instalada
+                                                    <i class="fa-solid fa-box-open"></i> Refacción Despachada
                                                 </span>
                                                 <span class="font-bold text-white text-sm">${ev.titulo || ev.evento}</span>
                                             </div>
-                                            <div class="text-right font-mono">
+                                            <div class="text-right font-mono shrink-0">
                                                 <span class="font-black text-emerald-400 text-sm block">$${(ev.costo_sin_iva || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} MXN</span>
                                                 <span class="text-[10px] text-slate-400 font-bold block">+16% IVA: $${(ev.costo_con_iva || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
                                             </div>
                                         </div>
                                         <div class="flex items-center gap-3 text-[11px] text-slate-400 font-mono flex-wrap pt-1 border-t border-[#3A3D42]/60">
-                                            <span><b class="text-slate-300">Folio:</b> #${ev.folio || 'S/F'}</span>
+                                            <span><b class="text-purple-300">Folio:</b> #${ev.folio || 'S/F'}</span>
                                             <span><b class="text-slate-300">N/P:</b> ${ev.numero_parte || 'S/N'}</span>
                                             <span><b class="text-slate-300">Marca:</b> ${ev.marca || 'GENÉRICA'}</span>
                                             <span><b class="text-slate-300">Recibió:</b> ${ev.autor || 'Taller'}</span>
@@ -6651,38 +6817,67 @@
                                         </div>
                                     `;
                                 }
-
                                 html += `
-                                    <div class="bg-[#141518] p-3.5 rounded-xl border border-amber-900/40 hover:border-amber-700/70 transition text-xs flex flex-col gap-1.5">
-                                        <div class="flex justify-between items-center">
-                                            <div class="flex items-center gap-2">
+                                    <div class="bg-[#141518] p-3.5 rounded-xl border border-amber-900/50 hover:border-amber-700/80 transition text-xs flex flex-col gap-1.5">
+                                        <div class="flex justify-between items-center gap-2">
+                                            <div class="flex items-center gap-2 flex-wrap">
                                                 <span class="bg-amber-950 text-amber-300 border border-amber-700 px-2 py-0.5 rounded font-bold text-[10px] uppercase flex items-center gap-1">
-                                                    <i class="fa-solid fa-comment-dots"></i> Avance Técnico
+                                                    <i class="fa-solid fa-comment-dots"></i> Avance / Comentario
                                                 </span>
                                                 <span class="font-bold text-white">${ev.titulo || 'Avance Técnico'}</span>
                                             </div>
-                                            <span class="text-[10px] text-slate-400 font-mono">${ev.hora || ''}</span>
+                                            <span class="text-[10px] text-[#C59B27] font-mono shrink-0">${ev.hora || ''}</span>
                                         </div>
-                                        <p class="text-slate-200 leading-relaxed font-medium mt-0.5 text-xs bg-[#1A1C20] p-2.5 rounded-lg border border-[#3A3D42]/60">${ev.evento}</p>
+                                        <p class="text-slate-100 leading-relaxed font-medium mt-0.5 text-xs bg-[#1A1C20] p-2.5 rounded-lg border border-[#3A3D42]/60">${ev.evento}</p>
                                         <div class="flex justify-between items-center text-[10px] text-slate-400 font-mono pt-1">
-                                            <span>Registrado por: <b class="text-slate-300">${ev.autor}</b></span>
+                                            <span>Registrado por: <b class="text-slate-200">${ev.autor}</b></span>
                                             ${ev.porcentaje ? `<span class="text-amber-400 font-bold">${ev.porcentaje}% Completado</span>` : ''}
                                         </div>
                                         ${fotoHtml}
                                     </div>
                                 `;
+                            } else if (ev.tipo === 'rescate') {
+                                html += `
+                                    <div class="bg-[#141518] p-3.5 rounded-xl border border-rose-900/60 hover:border-rose-700 transition text-xs flex flex-col gap-1.5">
+                                        <div class="flex justify-between items-center gap-2">
+                                            <div class="flex items-center gap-2 flex-wrap">
+                                                <span class="bg-rose-950 text-rose-300 border border-rose-700 px-2 py-0.5 rounded font-bold text-[10px] uppercase flex items-center gap-1">
+                                                    <i class="fa-solid fa-truck-medical"></i> Rescate Carretero
+                                                </span>
+                                                <span class="font-bold text-white">${ev.titulo}</span>
+                                            </div>
+                                            <span class="text-[10px] text-slate-400 font-mono">${ev.hora || ''} • ${ev.autor}</span>
+                                        </div>
+                                        <p class="text-slate-200 leading-relaxed font-medium bg-[#1A1C20] p-2.5 rounded-lg border border-rose-900/40">${ev.evento}</p>
+                                    </div>
+                                `;
+                            } else if (ev.tipo === 'preventivo') {
+                                html += `
+                                    <div class="bg-[#141518] p-3.5 rounded-xl border border-cyan-900/60 hover:border-cyan-700 transition text-xs flex flex-col gap-1.5">
+                                        <div class="flex justify-between items-center gap-2">
+                                            <div class="flex items-center gap-2 flex-wrap">
+                                                <span class="bg-cyan-950 text-cyan-300 border border-cyan-700 px-2 py-0.5 rounded font-bold text-[10px] uppercase flex items-center gap-1">
+                                                    <i class="fa-solid fa-shield-halved"></i> Preventivo PM
+                                                </span>
+                                                <span class="font-bold text-white">${ev.titulo}</span>
+                                            </div>
+                                            <span class="text-[10px] text-slate-400 font-mono">${ev.autor}</span>
+                                        </div>
+                                        <p class="text-slate-200 leading-relaxed font-medium">${ev.evento}</p>
+                                    </div>
+                                `;
                             } else {
-                                // Eventos de estatus, orden, ingreso, salida
                                 const esSalida = ev.tipo === 'salida';
                                 const esIngreso = ev.tipo === 'ingreso';
-                                const badgeColor = esSalida ? 'bg-purple-950 text-purple-300 border-purple-700' : (esIngreso ? 'bg-blue-950 text-blue-300 border-blue-700' : 'bg-[#1E1E1E] text-slate-300 border-[#3A3D42]');
+                                const esNota = ev.tipo === 'nota';
+                                const badgeColor = esSalida ? 'bg-purple-950 text-purple-300 border-purple-700' : (esIngreso ? 'bg-blue-950 text-blue-300 border-blue-700' : (esNota ? 'bg-slate-800 text-slate-200 border-slate-600' : 'bg-[#1E1E1E] text-slate-300 border-[#3A3D42]'));
 
                                 html += `
                                     <div class="bg-[#141518] p-3 rounded-xl border border-[#3A3D42] text-xs flex flex-col gap-1">
-                                        <div class="flex justify-between items-center">
+                                        <div class="flex justify-between items-center gap-2">
                                             <div class="flex items-center gap-2">
                                                 <span class="${badgeColor} border px-2 py-0.5 rounded font-bold text-[10px] uppercase">
-                                                    ${ev.titulo || 'Orden de Taller'}
+                                                    ${ev.titulo || 'Movimiento de Taller'}
                                                 </span>
                                             </div>
                                             <span class="text-[10px] text-slate-400 font-mono">${ev.autor || 'Control Flota'}</span>
@@ -6701,7 +6896,7 @@
 
                     if (totalEventosMostrados === 0) {
                         html += `<div class="p-8 text-center text-slate-500 italic bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl text-xs">
-                            No hay eventos con el filtro seleccionado.
+                            No hay eventos con el filtro seleccionado. Prueba seleccionar "Todo".
                         </div>`;
                     }
                 }
@@ -6709,22 +6904,50 @@
                 html += `</div>`;
             }
 
-            // CONTENIDO DE SUB-PESTAÑA 2: DESGLOSE DE REFACCIONES & COSTOS (TABLA)
+            // =========================================================================
+            // SUB-PESTAÑA 2: DESGLOSE DE REFACCIONES & COSTOS (FILTRABLE POR FOLIO)
+            // =========================================================================
             else if (subtab === 'refacciones') {
+                const foliosUnicos = Array.from(new Set(refacciones.map(r => String(r.folio || r.folio_almacen || 'S/F').trim()))).filter(Boolean);
+                const refFiltradas = filtroFolio === 'TODOS'
+                    ? refacciones
+                    : refacciones.filter(r => String(r.folio || r.folio_almacen || 'S/F').trim() === filtroFolio);
+
+                const subTotalFiltradoSinIva = refFiltradas.reduce((acc, r) => {
+                    const pu = Number(r.precio_unitario) || 0;
+                    const s = Number(r.costo_total_sin_iva || r.costo_total || (pu * Number(r.cantidad || 1)));
+                    return acc + s;
+                }, 0);
+                const subTotalFiltradoConIva = subTotalFiltradoSinIva * 1.16;
+
                 html += `
                     <div class="bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col gap-3">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-[#3A3D42]">
                             <div>
                                 <h3 class="text-sm font-black text-white flex items-center gap-2">
-                                    <i class="fa-solid fa-boxes-stacked text-[#C59B27]"></i> Catálogo de Refacciones Instaladas (${refacciones.length} piezas)
+                                    <i class="fa-solid fa-boxes-stacked text-[#C59B27]"></i> Desglose de Refacciones Instaladas (${refFiltradas.length} registro(s))
                                 </h3>
-                                <p class="text-xs text-slate-400">Desglose oficial de partes suministradas por Almacén CESS para la Unidad ${u.id}.</p>
+                                <p class="text-xs text-slate-400">Partes surtidas desde Almacén Central CESS y/o asignadas a la unidad ${u.id}.</p>
                             </div>
                             <div class="text-right font-mono">
-                                <span class="text-xs text-slate-400 block">Total con IVA (16%):</span>
-                                <span class="text-base font-black text-emerald-400">$${costoConIva.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} MXN</span>
+                                <span class="text-[11px] text-slate-400 block">Subtotal s/IVA: <b class="text-amber-400">$${subTotalFiltradoSinIva.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</b></span>
+                                <span class="text-sm font-black text-emerald-400">Total c/IVA 16%: $${subTotalFiltradoConIva.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} MXN</span>
                             </div>
                         </div>
+
+                        ${foliosUnicos.length > 0 ? `
+                            <div class="flex items-center gap-1.5 flex-wrap text-xs">
+                                <span class="text-[10px] text-slate-500 uppercase font-bold mr-1">Filtrar Folio:</span>
+                                <button onclick="filtrarFolioRefaccionesHistorial('TODOS')" class="px-2.5 py-1 rounded-lg font-mono font-bold text-[11px] transition ${filtroFolio === 'TODOS' ? 'bg-[#C59B27] text-black' : 'bg-[#141518] text-slate-300 border border-[#3A3D42]'}">
+                                    Todos (${refacciones.length})
+                                </button>
+                                ${foliosUnicos.map(fol => `
+                                    <button onclick="filtrarFolioRefaccionesHistorial('${fol}')" class="px-2.5 py-1 rounded-lg font-mono font-bold text-[11px] transition ${filtroFolio === fol ? 'bg-purple-600 text-white' : 'bg-[#141518] text-purple-300 border border-purple-800/60 hover:bg-purple-950/60'}">
+                                        #${fol}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        ` : ''}
 
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-xs font-mono">
@@ -6744,10 +6967,10 @@
                                 <tbody class="divide-y divide-[#3A3D42]/60">
                 `;
 
-                if (refacciones.length === 0) {
-                    html += `<tr><td colspan="9" class="p-8 text-center text-slate-500 italic">No se registran refacciones despachadas para esta unidad.</td></tr>`;
+                if (refFiltradas.length === 0) {
+                    html += `<tr><td colspan="9" class="p-8 text-center text-slate-500 italic">No se registran refacciones despachadas para esta selección.</td></tr>`;
                 } else {
-                    refacciones.forEach(r => {
+                    refFiltradas.forEach(r => {
                         const pu = Number(r.precio_unitario) || 0;
                         const sIva = Number(r.costo_total_sin_iva || r.costo_total || (pu * Number(r.cantidad || 1)));
                         const cIva = Number(r.costo_total_con_iva || (sIva * 1.16));
@@ -6770,14 +6993,13 @@
                         `;
                     });
 
-                    // Fila de Totales
                     html += `
                         <tr class="bg-[#141518] font-bold border-t-2 border-[#C59B27]/80 text-sm">
-                            <td colspan="2" class="p-3 text-white uppercase tracking-wider">TOTALES ACUMULADOS:</td>
-                            <td class="p-3 text-center text-white font-black">${refacciones.reduce((acc, r) => acc + (Number(r.cantidad) || 1), 0)} PZ</td>
-                            <td colspan="4" class="p-3 text-slate-400 text-xs font-sans">Suma total de refacciones aplicadas a la Unidad ${u.id}</td>
-                            <td class="p-3 text-right text-amber-400 font-black">$${costoSinIva.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
-                            <td class="p-3 text-right text-emerald-400 font-black">$${costoConIva.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                            <td colspan="2" class="p-3 text-white uppercase tracking-wider">TOTALES:</td>
+                            <td class="p-3 text-center text-white font-black">${refFiltradas.reduce((acc, r) => acc + (Number(r.cantidad) || 1), 0)} PZ</td>
+                            <td colspan="4" class="p-3 text-slate-400 text-xs font-sans">${filtroFolio === 'TODOS' ? 'Suma total acumulada' : 'Suma del Folio #' + filtroFolio}</td>
+                            <td class="p-3 text-right text-amber-400 font-black">$${subTotalFiltradoSinIva.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                            <td class="p-3 text-right text-emerald-400 font-black">$${subTotalFiltradoConIva.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
                         </tr>
                     `;
                 }
@@ -6790,68 +7012,165 @@
                 `;
             }
 
-            // CONTENIDO DE SUB-PESTAÑA 3: ANTECEDENTES & ÓRDENES DE TALLER
+            // =========================================================================
+            // SUB-PESTAÑA 3: ANTECEDENTES COMPLETOS, FOLIOS, VISITAS, RESCATES Y PM
+            // =========================================================================
             else if (subtab === 'antecedentes') {
                 html += `
-                    <div class="bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col gap-4">
-                        <div class="pb-2 border-b border-[#3A3D42]">
-                            <h3 class="text-sm font-black text-white flex items-center gap-2">
-                                <i class="fa-solid fa-file-invoice text-[#C59B27]"></i> Antecedentes e Intervenciones de Taller
-                            </h3>
-                            <p class="text-xs text-slate-400">Registro histórico de ingresos, órdenes de trabajo y cierres de la Unidad ${u.id}.</p>
+                    <div class="flex flex-col gap-4">
+                        <!-- BLOQUE A: DESGLOSE POR FOLIO / ORDEN DE TRABAJO -->
+                        <div class="bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col gap-3">
+                            <div class="pb-2 border-b border-[#3A3D42] flex justify-between items-center flex-wrap gap-2">
+                                <div>
+                                    <h3 class="text-sm font-black text-white flex items-center gap-2">
+                                        <i class="fa-solid fa-file-invoice text-[#C59B27]"></i> Folios / Órdenes de Mantenimiento (${foliosAgrupados.length})
+                                    </h3>
+                                    <p class="text-xs text-slate-400">Cada folio de almacén o taller registrado históricamente en esta unidad.</p>
+                                </div>
+                            </div>
+
+                            ${foliosAgrupados.length === 0 ? `
+                                <div class="bg-[#141518] p-4 rounded-xl border border-[#3A3D42] text-xs text-slate-400 italic">
+                                    Sin folios de almacén asociados todavía. Trabajo actual: <b class="text-white">${u.reporte || u.defecto || '-'}</b>
+                                </div>
+                            ` : `
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    ${foliosAgrupados.map(g => `
+                                        <div class="bg-[#141518] border border-purple-800/50 rounded-xl p-4 flex flex-col gap-2">
+                                            <div class="flex justify-between items-start gap-2">
+                                                <div>
+                                                    <span class="text-xs font-mono font-black bg-purple-950 text-purple-200 border border-purple-700 px-2.5 py-0.5 rounded">
+                                                        Folio #${g.folio}
+                                                    </span>
+                                                    <span class="text-[11px] text-slate-400 font-mono block mt-1.5">
+                                                        Fecha: ${g.fecha_inicio || '-'}${g.fecha_fin && g.fecha_fin !== g.fecha_inicio ? ' al ' + g.fecha_fin : ''}
+                                                    </span>
+                                                </div>
+                                                <div class="text-right font-mono">
+                                                    <span class="text-xs font-black text-amber-400 block">$${g.costo_sin_iva.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} s/IVA</span>
+                                                    <span class="text-[11px] font-bold text-emerald-400 block">+$IVA: $${g.costo_con_iva.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+                                                </div>
+                                            </div>
+                                            <div class="text-[11px] text-slate-300 border-t border-[#3A3D42]/60 pt-2">
+                                                <div class="flex justify-between text-slate-400 mb-1 font-mono">
+                                                    <span>${g.total_piezas} pieza(s) (${g.total_lineas} concepto(s))</span>
+                                                    <span>${g.solicitantes.join(', ') || 'Taller'}</span>
+                                                </div>
+                                                <ul class="list-disc pl-4 space-y-0.5 text-slate-200">
+                                                    ${g.piezas.slice(0, 5).map(p => `<li><b>${p.cantidad}x</b> ${p.descripcion} <span class="text-slate-400 font-mono">($${Number(p.costo_total_sin_iva || 0).toFixed(2)})</span></li>`).join('')}
+                                                    ${g.piezas.length > 5 ? `<li class="text-[#DFB743] italic cursor-pointer" onclick="filtrarFolioRefaccionesHistorial('${g.folio}'); cambiarSubtabHistorial('refacciones');">Ver todas las ${g.piezas.length} refacciones de este folio...</li>` : ''}
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            `}
                         </div>
 
-                        <!-- ORDEN ACTUAL O RECIENTE -->
-                        <div class="bg-[#141518] border border-purple-800/60 rounded-xl p-4 flex flex-col gap-2">
-                            <div class="flex justify-between items-start flex-wrap gap-2">
-                                <div>
-                                    <span class="text-[10px] font-bold uppercase bg-purple-950 text-purple-300 border border-purple-700 px-2.5 py-0.5 rounded">
-                                        Última Orden Registrada: #${u.folio_almacen || (resumen.folios && resumen.folios[0]) || '4115'}
-                                    </span>
-                                    <h4 class="font-bold text-white text-base mt-2">${u.reporte || u.defecto}</h4>
-                                </div>
-                                <span class="text-xs font-mono font-bold px-3 py-1 rounded-full ${estadoStyle}">
-                                    ${estadoLabel}
-                                </span>
+                        <!-- BLOQUE B: HISTORIAL DE VISITAS, LIBERACIONES Y CORTES EN TALLER -->
+                        <div class="bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col gap-3">
+                            <div class="pb-2 border-b border-[#3A3D42]">
+                                <h3 class="text-sm font-black text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-clock-rotate-left text-blue-400"></i> Antecedentes de Visitas, Liberaciones y Rescates
+                                </h3>
+                                <p class="text-xs text-slate-400">Entradas previas a taller, salidas a viaje y auxilios carreteros registrados.</p>
                             </div>
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-[#3A3D42]/60 text-xs font-mono">
-                                <div>
-                                    <span class="text-slate-500 block text-[10px]">Sucursal:</span>
-                                    <span class="text-slate-200 font-bold">${u.sucursal || 'Apodaca'}</span>
+
+                            ${(antecedentes.length === 0 && rescatesUnidad.length === 0) ? `
+                                <div class="bg-[#141518] p-4 rounded-xl border border-[#3A3D42] text-xs text-slate-400">
+                                    <b class="text-white">Registro actual:</b> ${u.reporte || u.defecto || 'En seguimiento'} • Estado: <span class="text-[#DFB743] font-bold">${estadoLabel}</span>
                                 </div>
-                                <div>
-                                    <span class="text-slate-500 block text-[10px]">Fecha Ingreso:</span>
-                                    <span class="text-slate-200 font-bold">${u.fecha_ingreso || 'Registrado'}</span>
+                            ` : `
+                                <div class="flex flex-col gap-2.5">
+                                    ${rescatesUnidad.map(rc => `
+                                        <div class="bg-[#141518] border border-rose-800/60 rounded-xl p-3.5 text-xs flex flex-col gap-1">
+                                            <div class="flex justify-between items-center flex-wrap gap-2">
+                                                <span class="bg-rose-950 text-rose-300 border border-rose-700 px-2 py-0.5 rounded font-bold text-[10px] uppercase">
+                                                    Rescate Carretero ${rc.folio || ''} • ${rc.estatus || rc.estado}
+                                                </span>
+                                                <span class="font-mono text-slate-400">${rc.fecha || ''} ${rc.hora_reporte || ''}</span>
+                                            </div>
+                                            <p class="text-white font-bold mt-1">${rc.falla_reportada || 'Auxilio en ruta'}</p>
+                                            <div class="text-slate-400 font-mono text-[11px] flex flex-wrap gap-3">
+                                                ${rc.carretera ? `<span>Carretera: <b class="text-slate-200">${rc.carretera} ${rc.kilometro ? 'KM ' + rc.kilometro : ''}</b></span>` : ''}
+                                                <span>Mecánico/Prov: <b class="text-slate-200">${rc.mecanico_asignado || rc.proveedor_externo || '-'}</b></span>
+                                                ${(rc.costo_real || rc.costo_estimado) ? `<span>Costo: <b class="text-amber-400">$${Number(rc.costo_real || rc.costo_estimado).toFixed(2)} MXN</b></span>` : ''}
+                                            </div>
+                                        </div>
+                                    `).join('')}
+
+                                    ${antecedentes.map(ant => `
+                                        <div class="bg-[#141518] border border-[#3A3D42] rounded-xl p-3.5 text-xs flex flex-col gap-1">
+                                            <div class="flex justify-between items-center flex-wrap gap-2">
+                                                <div class="flex items-center gap-2">
+                                                    <span class="${ant.origen === 'liberacion' ? 'bg-blue-950 text-blue-300 border-blue-700' : 'bg-[#1E1E1E] text-slate-300 border-[#3A3D42]'} border px-2 py-0.5 rounded font-bold text-[10px] uppercase">
+                                                        ${ant.origen === 'liberacion' ? 'Salida / Liberación' : 'Corte Diario'}
+                                                    </span>
+                                                    <span class="font-bold text-slate-200">${ant.titulo_jornada}</span>
+                                                </div>
+                                                <span class="font-mono text-slate-400">${ant.fecha || ''} ${ant.hora || ''}</span>
+                                            </div>
+                                            <p class="text-slate-100 font-medium mt-1">${ant.defecto}</p>
+                                            <div class="text-[11px] text-slate-400 font-mono flex flex-wrap gap-3 pt-1 border-t border-[#3A3D42]/50">
+                                                <span>Patio: <b class="text-slate-300">${ant.sucursal}</b></span>
+                                                ${ant.folio ? `<span>Folio: <b class="text-purple-300">#${ant.folio}</b></span>` : ''}
+                                                ${ant.km_salida ? `<span>KM Salida: <b class="text-slate-200">${ant.km_salida}</b></span>` : ''}
+                                                ${ant.costo > 0 ? `<span>Costo: <b class="text-emerald-400">$${Number(ant.costo).toFixed(2)} MXN</b></span>` : ''}
+                                            </div>
+                                            ${ant.notas_salida ? `<p class="text-slate-400 italic text-[11px]">Notas: ${ant.notas_salida}</p>` : ''}
+                                        </div>
+                                    `).join('')}
                                 </div>
-                                <div>
-                                    <span class="text-slate-500 block text-[10px]">Liberación:</span>
-                                    <span class="text-emerald-300 font-bold">${u.fecha_salida ? (u.fecha_salida + ' ' + (u.hora_salida || '')) : 'En seguimiento'}</span>
-                                </div>
-                                <div>
-                                    <span class="text-slate-500 block text-[10px]">Gasto Refacciones:</span>
-                                    <span class="text-emerald-400 font-bold">$${costoSinIva.toFixed(2)} MXN</span>
-                                </div>
-                            </div>
-                            ${u.motivo_salida ? `
-                                <div class="bg-[#1E1E1E] p-2.5 rounded-lg border border-[#3A3D42] text-xs mt-1">
-                                    <span class="text-[10px] uppercase font-bold text-slate-400 block">Detalles de Liberación:</span>
-                                    <p class="text-slate-200 mt-0.5">${u.motivo_salida} ${u.km_salida ? ' (KM: ' + u.km_salida + ')' : ''} ${u.notas_salida ? ' - ' + u.notas_salida : ''}</p>
-                                </div>
-                            ` : ''}
+                            `}
                         </div>
+
+                        <!-- BLOQUE C: FICHA DE MANTENIMIENTO PREVENTIVO (PM) Y KILOMETRAJE -->
+                        ${(prevActual || prevHistorico.length > 0) ? `
+                            <div class="bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col gap-3">
+                                <div class="pb-2 border-b border-[#3A3D42]">
+                                    <h3 class="text-sm font-black text-white flex items-center gap-2">
+                                        <i class="fa-solid fa-gauge-high text-cyan-400"></i> Control de Mantenimiento Preventivo (PM)
+                                    </h3>
+                                </div>
+                                ${prevActual ? `
+                                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 bg-[#141518] p-3.5 rounded-xl border border-cyan-900/50 text-xs font-mono">
+                                        <div><span class="text-slate-500 block text-[10px]">Estatus PM:</span><b class="${String(prevActual.estatus).toUpperCase()==='VENCIDO' ? 'text-red-400' : 'text-emerald-400'}">${prevActual.estatusLabel || prevActual.estatus}</b></div>
+                                        <div><span class="text-slate-500 block text-[10px]">KM Actual:</span><b class="text-white">${Number(prevActual.km_actual || 0).toLocaleString('en-US')} km</b></div>
+                                        <div><span class="text-slate-500 block text-[10px]">Último Servicio:</span><b class="text-slate-200">${prevActual.fecha_realizado || '-'}</b></div>
+                                        <div><span class="text-slate-500 block text-[10px]">Próximo MTTO:</span><b class="text-cyan-300">${Number(prevActual.proximo_mtto_km || 0).toLocaleString('en-US')} km</b></div>
+                                        <div><span class="text-slate-500 block text-[10px]">KM Restantes:</span><b class="${Number(prevActual.km_restantes) < 0 ? 'text-red-400' : 'text-emerald-400'}">${Number(prevActual.km_restantes || 0).toLocaleString('en-US')} km</b></div>
+                                    </div>
+                                ` : ''}
+                                ${prevHistorico.length > 0 ? `
+                                    <div class="flex flex-col gap-2">
+                                        ${prevHistorico.map(pb => `
+                                            <div class="bg-[#141518] p-3 rounded-xl border border-[#3A3D42] text-xs flex justify-between items-center flex-wrap gap-2">
+                                                <div>
+                                                    <span class="text-cyan-300 font-bold">${pb.observaciones || 'Servicio Preventivo'}</span>
+                                                    <span class="text-slate-400 font-mono block text-[11px]">Fecha: ${pb.fecha || '-'} • KM: ${Number(pb.km_actual || 0).toLocaleString('en-US')} km</span>
+                                                </div>
+                                                ${pb.costo_sin_iva ? `<span class="font-mono font-bold text-emerald-400">$${Number(pb.costo_sin_iva).toFixed(2)} MXN s/IVA</span>` : ''}
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        ` : ''}
                     </div>
                 `;
             }
 
-            // CONTENIDO DE SUB-PESTAÑA 4: REGISTRAR NUEVO AVANCE / COMENTARIO
+            // =========================================================================
+            // SUB-PESTAÑA 4: REGISTRAR NUEVO AVANCE / COMENTARIO
+            // =========================================================================
             else if (subtab === 'nuevo_avance') {
                 html += `
                     <div class="bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl p-5 shadow-xl flex flex-col gap-4 max-w-2xl mx-auto w-full">
                         <div class="pb-2 border-b border-[#3A3D42]">
                             <h3 class="text-sm font-black text-white flex items-center gap-2">
-                                <i class="fa-solid fa-comment-medical text-[#C59B27]"></i> Registrar Avance o Nota Técnica en Unidad ${u.id}
+                                <i class="fa-solid fa-comment-medical text-[#C59B27]"></i> Registrar Avance o Comentario en ${u.es_remolque ? 'Remolque' : 'Unidad'} ${u.id}
                             </h3>
-                            <p class="text-xs text-slate-400">Agrega comentarios sobre el trabajo realizado, piezas cambiadas o novedades mecánicas.</p>
+                            <p class="text-xs text-slate-400">Agrega comentarios sobre el trabajo realizado, diagnósticos, piezas cambiadas o novedades mecánicas.</p>
                         </div>
 
                         <div class="flex flex-col gap-3 text-xs">
@@ -6863,7 +7182,7 @@
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <label class="text-slate-300 font-bold block mb-1">Mecánico / Responsable:</label>
-                                    <input type="text" id="input-historial-avance-mecanico" placeholder="Ej: Martin Alvarado" class="w-full bg-[#141518] border border-[#3A3D42] rounded-xl px-3 py-2 text-white focus:border-[#C59B27] focus:outline-none">
+                                    <input type="text" id="input-historial-avance-mecanico" value="${u.mecanico || ''}" placeholder="Ej: Martin Alvarado" class="w-full bg-[#141518] border border-[#3A3D42] rounded-xl px-3 py-2 text-white focus:border-[#C59B27] focus:outline-none">
                                 </div>
                                 <div>
                                     <label class="text-slate-300 font-bold block mb-1">% de Progreso (Opcional):</label>
