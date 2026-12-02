@@ -66,6 +66,12 @@ async function inicializarEsquemaPostgres() {
                 tipo_procedimiento VARCHAR(64) DEFAULT 'correctivo',
                 folio_almacen VARCHAR(64),
                 fecha_ingreso VARCHAR(64),
+                fecha_listo VARCHAR(64),
+                fecha_salida VARCHAR(64),
+                hora_salida VARCHAR(32),
+                motivo_salida TEXT,
+                notas_salida TEXT,
+                km_salida NUMERIC,
                 archivada BOOLEAN DEFAULT false,
                 avances JSONB DEFAULT '[]'::jsonb,
                 piezas JSONB DEFAULT '[]'::jsonb,
@@ -73,6 +79,12 @@ async function inicializarEsquemaPostgres() {
                 datos_extra JSONB DEFAULT '{}'::jsonb,
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
+            ALTER TABLE taller_unidades ADD COLUMN IF NOT EXISTS fecha_listo VARCHAR(64);
+            ALTER TABLE taller_unidades ADD COLUMN IF NOT EXISTS fecha_salida VARCHAR(64);
+            ALTER TABLE taller_unidades ADD COLUMN IF NOT EXISTS hora_salida VARCHAR(32);
+            ALTER TABLE taller_unidades ADD COLUMN IF NOT EXISTS motivo_salida TEXT;
+            ALTER TABLE taller_unidades ADD COLUMN IF NOT EXISTS notas_salida TEXT;
+            ALTER TABLE taller_unidades ADD COLUMN IF NOT EXISTS km_salida NUMERIC;
 
             CREATE TABLE IF NOT EXISTS taller_unidades_archivadas (
                 id VARCHAR(64) PRIMARY KEY,
@@ -112,9 +124,11 @@ async function inicializarEsquemaPostgres() {
                 folio_almacen VARCHAR(64),
                 fecha VARCHAR(64),
                 fecha_ingreso VARCHAR(64),
+                fecha_listo VARCHAR(64),
                 piezas JSONB DEFAULT '[]'::jsonb,
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
+            ALTER TABLE taller_remolques ADD COLUMN IF NOT EXISTS fecha_listo VARCHAR(64);
 
             CREATE TABLE IF NOT EXISTS taller_rescates (
                 id VARCHAR(64) PRIMARY KEY,
@@ -644,7 +658,10 @@ async function obtenerUnidadesTaller() {
                     costo_correctivo: Number(r.costo_correctivo) || 0,
                     tipo_procedimiento: r.tipo_procedimiento,
                     folio_almacen: r.folio_almacen,
-                    fecha_ingreso: r.fecha_ingreso,
+                    fecha_ingreso: r.fecha_ingreso || null,
+                    fecha_listo: r.fecha_listo || null,
+                    categoriaFalla: (r.datos_extra && r.datos_extra.categoriaFalla) || undefined,
+                    fechaRefaccion: (r.datos_extra && r.datos_extra.fechaRefaccion) || undefined,
                     archivada: r.archivada,
                     avances: r.avances || [],
                     piezas: r.piezas || [],
@@ -678,10 +695,15 @@ async function guardarUnidadesTaller(unidades) {
             try {
                 await client.query('BEGIN');
                 for (const u of unidades) {
+                    const extra = {
+                        categoriaFalla: u.categoriaFalla || null,
+                        fechaRefaccion: u.fechaRefaccion || null,
+                        estadoTimestamp: u.estadoTimestamp || null
+                    };
                     await client.query(`
                         INSERT INTO taller_unidades 
-                        (id, sucursal, estado, defecto, reporte, notas, costo, costo_refacciones, costo_preventivo, costo_correctivo, tipo_procedimiento, folio_almacen, fecha_ingreso, archivada, avances, piezas, historial, updated_at)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, CURRENT_TIMESTAMP)
+                        (id, sucursal, estado, defecto, reporte, notas, costo, costo_refacciones, costo_preventivo, costo_correctivo, tipo_procedimiento, folio_almacen, fecha_ingreso, fecha_listo, archivada, avances, piezas, historial, datos_extra, updated_at)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, CURRENT_TIMESTAMP)
                         ON CONFLICT (id) DO UPDATE SET
                             sucursal = EXCLUDED.sucursal,
                             estado = EXCLUDED.estado,
@@ -694,16 +716,19 @@ async function guardarUnidadesTaller(unidades) {
                             costo_correctivo = EXCLUDED.costo_correctivo,
                             tipo_procedimiento = EXCLUDED.tipo_procedimiento,
                             folio_almacen = EXCLUDED.folio_almacen,
+                            fecha_ingreso = COALESCE(EXCLUDED.fecha_ingreso, taller_unidades.fecha_ingreso),
+                            fecha_listo = EXCLUDED.fecha_listo,
                             archivada = EXCLUDED.archivada,
                             avances = EXCLUDED.avances,
                             piezas = EXCLUDED.piezas,
                             historial = EXCLUDED.historial,
+                            datos_extra = EXCLUDED.datos_extra,
                             updated_at = CURRENT_TIMESTAMP;
                     `, [
                         String(u.id), u.sucursal || 'Apodaca', u.estado || 'proceso', u.defecto || '', u.reporte || '', u.notas || '',
                         Number(u.costo) || 0, Number(u.costo_refacciones) || 0, Number(u.costo_preventivo) || 0, Number(u.costo_correctivo) || 0,
-                        u.tipo_procedimiento || 'correctivo', u.folio_almacen || null, u.fecha_ingreso || null, Boolean(u.archivada),
-                        JSON.stringify(u.avances || []), JSON.stringify(u.piezas || []), JSON.stringify(u.historial || [])
+                        u.tipo_procedimiento || 'correctivo', u.folio_almacen || null, u.fecha_ingreso || null, u.fecha_listo || null, Boolean(u.archivada),
+                        JSON.stringify(u.avances || []), JSON.stringify(u.piezas || []), JSON.stringify(u.historial || []), JSON.stringify(extra)
                     ]);
                 }
                 // Actualización segura de unidades activas sin sobreescritura destructiva
@@ -743,6 +768,7 @@ async function obtenerRemolquesTaller() {
                     folio_almacen: r.folio_almacen,
                     fecha: r.fecha,
                     fechaIngreso: r.fecha_ingreso,
+                    fecha_listo: r.fecha_listo || null,
                     piezas: r.piezas || []
                 }));
             }
@@ -773,8 +799,8 @@ async function guardarRemolquesTaller(remolques) {
                 for (const r of remolques) {
                     await client.query(`
                         INSERT INTO taller_remolques 
-                        (id, tipo, marca, anio, placas, estado, sistema, defecto, reporte, mecanico, costo, costo_refacciones, sucursal, folio_almacen, fecha, fecha_ingreso, piezas, updated_at)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, CURRENT_TIMESTAMP)
+                        (id, tipo, marca, anio, placas, estado, sistema, defecto, reporte, mecanico, costo, costo_refacciones, sucursal, folio_almacen, fecha, fecha_ingreso, fecha_listo, piezas, updated_at)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, CURRENT_TIMESTAMP)
                         ON CONFLICT (id) DO UPDATE SET
                             tipo = EXCLUDED.tipo,
                             marca = EXCLUDED.marca,
@@ -790,14 +816,15 @@ async function guardarRemolquesTaller(remolques) {
                             sucursal = EXCLUDED.sucursal,
                             folio_almacen = EXCLUDED.folio_almacen,
                             fecha = EXCLUDED.fecha,
-                            fecha_ingreso = EXCLUDED.fecha_ingreso,
+                            fecha_ingreso = COALESCE(EXCLUDED.fecha_ingreso, taller_remolques.fecha_ingreso),
+                            fecha_listo = EXCLUDED.fecha_listo,
                             piezas = EXCLUDED.piezas,
                             updated_at = CURRENT_TIMESTAMP;
                     `, [
                         String(r.id), r.tipo || 'Caja Seca 53', r.marca || '', r.anio || '', r.placas || '', r.estado || 'proceso',
                         r.sistema || 'General', r.defecto || '', r.reporte || '', r.mecanico || 'Sin asignar',
                         Number(r.costo) || 0, Number(r.costo_refacciones) || 0, r.sucursal || 'Apodaca', r.folio_almacen || null,
-                        r.fecha || null, r.fechaIngreso || null, JSON.stringify(r.piezas || [])
+                        r.fecha || null, r.fechaIngreso || null, r.fecha_listo || null, JSON.stringify(r.piezas || [])
                     ]);
                 }
                 const activeIds = remolques.map(r => String(r.id));
@@ -1607,7 +1634,8 @@ async function sincronizarTodoHaciaDisco(rootDir = __dirname) {
                     costo_correctivo: Number(r.costo_correctivo) || 0,
                     tipo_procedimiento: r.tipo_procedimiento,
                     folio_almacen: r.folio_almacen,
-                    fecha_ingreso: r.fecha_ingreso,
+                    fecha_ingreso: r.fecha_ingreso || null,
+                    fecha_listo: r.fecha_listo || null,
                     fecha_salida: r.fecha_salida || '',
                     hora_salida: r.hora_salida || '',
                     motivo_salida: r.motivo_salida || 'Salida de taller / Asignada a viaje',
@@ -1686,7 +1714,8 @@ async function obtenerUnidadesArchivadasTaller() {
                     costo_correctivo: Number(r.costo_correctivo) || 0,
                     tipo_procedimiento: r.tipo_procedimiento,
                     folio_almacen: r.folio_almacen,
-                    fecha_ingreso: r.fecha_ingreso,
+                    fecha_ingreso: r.fecha_ingreso || null,
+                    fecha_listo: r.fecha_listo || null,
                     fecha_salida: r.fecha_salida || '',
                     hora_salida: r.hora_salida || '',
                     motivo_salida: r.motivo_salida || 'Salida de taller / Asignada a viaje',
@@ -1709,6 +1738,74 @@ async function obtenerUnidadesArchivadasTaller() {
     return [];
 }
 
+async function guardarUnidadesArchivadasTaller(archivadas) {
+    if (!Array.isArray(archivadas)) return false;
+    try {
+        const f = path.join(__dirname, 'taller_unidades_archivadas.json');
+        fs.writeFileSync(f, JSON.stringify(archivadas, null, 2), 'utf8');
+    } catch (e) {}
+
+    if (isPostgresAvailable && pool) {
+        try {
+            const client = await pool.connect();
+            try {
+                await client.query('BEGIN');
+                for (const u of archivadas) {
+                    const extra = {
+                        categoriaFalla: u.categoriaFalla || null,
+                        fechaRefaccion: u.fechaRefaccion || null
+                    };
+                    await client.query(`
+                        INSERT INTO taller_unidades
+                        (id, sucursal, estado, defecto, reporte, notas, costo, costo_refacciones, costo_preventivo, costo_correctivo, tipo_procedimiento, folio_almacen, fecha_ingreso, fecha_listo, fecha_salida, hora_salida, motivo_salida, notas_salida, km_salida, archivada, avances, piezas, historial, datos_extra, updated_at)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, true, $20, $21, $22, $23, CURRENT_TIMESTAMP)
+                        ON CONFLICT (id) DO UPDATE SET
+                            sucursal = EXCLUDED.sucursal,
+                            estado = EXCLUDED.estado,
+                            defecto = EXCLUDED.defecto,
+                            reporte = EXCLUDED.reporte,
+                            notas = EXCLUDED.notas,
+                            costo = EXCLUDED.costo,
+                            costo_refacciones = EXCLUDED.costo_refacciones,
+                            costo_preventivo = EXCLUDED.costo_preventivo,
+                            costo_correctivo = EXCLUDED.costo_correctivo,
+                            tipo_procedimiento = EXCLUDED.tipo_procedimiento,
+                            folio_almacen = EXCLUDED.folio_almacen,
+                            fecha_ingreso = COALESCE(EXCLUDED.fecha_ingreso, taller_unidades.fecha_ingreso),
+                            fecha_listo = COALESCE(EXCLUDED.fecha_listo, taller_unidades.fecha_listo),
+                            fecha_salida = EXCLUDED.fecha_salida,
+                            hora_salida = EXCLUDED.hora_salida,
+                            motivo_salida = EXCLUDED.motivo_salida,
+                            notas_salida = EXCLUDED.notas_salida,
+                            km_salida = EXCLUDED.km_salida,
+                            archivada = true,
+                            avances = EXCLUDED.avances,
+                            piezas = EXCLUDED.piezas,
+                            historial = EXCLUDED.historial,
+                            datos_extra = EXCLUDED.datos_extra,
+                            updated_at = CURRENT_TIMESTAMP;
+                    `, [
+                        String(u.id), u.sucursal || 'Apodaca', u.estado || 'listo', u.defecto || '', u.reporte || '', u.notas || '',
+                        Number(u.costo) || 0, Number(u.costo_refacciones) || 0, Number(u.costo_preventivo) || 0, Number(u.costo_correctivo) || 0,
+                        u.tipo_procedimiento || 'correctivo', u.folio_almacen || null, u.fecha_ingreso || null, u.fecha_listo || null,
+                        u.fecha_salida || null, u.hora_salida || null, u.motivo_salida || null, u.notas_salida || null,
+                        u.km_salida ? Number(u.km_salida) : null,
+                        JSON.stringify(u.avances || []), JSON.stringify(u.piezas || []), JSON.stringify(u.historial || []), JSON.stringify(extra)
+                    ]);
+                }
+                await client.query('COMMIT');
+                return true;
+            } catch (err) {
+                await client.query('ROLLBACK');
+                console.error('[PostgreSQL Save Archivadas Error]:', err.message);
+            } finally {
+                client.release();
+            }
+        } catch(e) {}
+    }
+    return true;
+}
+
 module.exports = {
     pool,
     isPostgresAvailable: () => isPostgresAvailable,
@@ -1718,6 +1815,7 @@ module.exports = {
     // Taller
     obtenerUnidadesTaller,
   obtenerUnidadesArchivadasTaller,
+    guardarUnidadesArchivadasTaller,
     guardarUnidadesTaller,
     obtenerRemolquesTaller,
     guardarRemolquesTaller,
