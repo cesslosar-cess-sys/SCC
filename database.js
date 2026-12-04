@@ -204,6 +204,33 @@ async function inicializarEsquemaPostgres() {
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
 
+            CREATE TABLE IF NOT EXISTS taller_gastos_semanales (
+                id VARCHAR(64) PRIMARY KEY,
+                categoria VARCHAR(32) NOT NULL DEFAULT 'CORRECTIVO',
+                ref VARCHAR(32),
+                mes VARCHAR(32),
+                semana_num INTEGER DEFAULT 0,
+                semana_rango VARCHAR(64),
+                folio VARCHAR(64),
+                fecha VARCHAR(32),
+                economico VARCHAR(64),
+                operador VARCHAR(128),
+                tipo_servicio VARCHAR(64),
+                status VARCHAR(32) DEFAULT 'listo',
+                fecha_compromiso VARCHAR(32),
+                responsable VARCHAR(128),
+                ubicacion VARCHAR(128),
+                proveedores JSONB DEFAULT '[]'::jsonb,
+                piezas TEXT,
+                cantidad NUMERIC DEFAULT 1,
+                total NUMERIC DEFAULT 0,
+                diagnostico TEXT,
+                comentarios TEXT,
+                origen VARCHAR(32) DEFAULT 'manual',
+                raw_data JSONB DEFAULT '{}'::jsonb,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+
             CREATE TABLE IF NOT EXISTS taller_usuarios (
                 id VARCHAR(64) PRIMARY KEY,
                 nombre VARCHAR(128),
@@ -603,6 +630,53 @@ async function sembrarDatosInicialesSiVacio(rootDir = __dirname) {
                 console.warn('[PostgreSQL Migración Uploads]:', eUp.message);
             }
 
+            // G) Sembrado de Reporte Histórico de Gastos Semanales (Julio - Noviembre 2026)
+            try {
+                const resGastos = await client.query('SELECT COUNT(*) FROM taller_gastos_semanales;');
+                if (parseInt(resGastos.rows[0].count) === 0) {
+                    const fHist = path.join(rootDir, 'taller_gastos_historico_2026.json');
+                    if (fs.existsSync(fHist)) {
+                        const histJson = JSON.parse(fs.readFileSync(fHist, 'utf8'));
+                        const regs = Array.isArray(histJson.registros) ? histJson.registros : [];
+                        for (const g of regs) {
+                            await client.query(`
+                                INSERT INTO taller_gastos_semanales
+                                (id, categoria, ref, mes, semana_num, semana_rango, folio, fecha, economico, operador, tipo_servicio, status, fecha_compromiso, responsable, ubicacion, proveedores, piezas, cantidad, total, diagnostico, comentarios, origen, raw_data)
+                                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23)
+                                ON CONFLICT (id) DO NOTHING;
+                            `, [
+                                String(g.id),
+                                g.categoria || 'CORRECTIVO',
+                                g.ref || '',
+                                g.mes || '',
+                                Number(g.semana_num) || 0,
+                                g.semana_rango || '',
+                                g.folio || '',
+                                g.fecha || '',
+                                String(g.economico || ''),
+                                g.operador || '',
+                                g.tipo_servicio || '',
+                                g.status || 'listo',
+                                g.fecha_compromiso || '',
+                                g.responsable || '',
+                                g.ubicacion || '',
+                                JSON.stringify(g.proveedores || []),
+                                String(g.piezas || ''),
+                                Number(g.cantidad) || 1,
+                                Number(g.total) || 0,
+                                g.diagnostico || '',
+                                g.comentarios || '',
+                                g.origen || 'excel_historico',
+                                JSON.stringify(g)
+                            ]);
+                        }
+                        console.log(`[PostgreSQL Migración] Se migraron ${regs.length} registros históricos de gastos semanales (Jul-Nov 2026).`);
+                    }
+                }
+            } catch (eGastos) {
+                console.warn('[PostgreSQL Migración Gastos Semanales]:', eGastos.message);
+            }
+
         } finally {
             client.release();
         }
@@ -658,6 +732,7 @@ async function obtenerUnidadesTaller() {
     if (isPostgresAvailable && pool) {
         try {
             await pool.query("DELETE FROM taller_unidades WHERE LOWER(id) = 'deteccion';");
+            await pool.query("UPDATE taller_unidades SET piezas = '[]'::jsonb, costo = 0, costo_refacciones = 0, costo_preventivo = 0, costo_correctivo = 0 WHERE estado = 'considerar' AND archivada = false AND (folio_almacen IS NULL OR folio_almacen = '');");
             const res = await pool.query('SELECT * FROM taller_unidades WHERE archivada = false ORDER BY id ASC;');
             if (res.rows.length > 0) {
                 return res.rows.map(r => ({
@@ -683,6 +758,12 @@ async function obtenerUnidadesTaller() {
                     trabajos_requeridos: (r.datos_extra && r.datos_extra.trabajos_requeridos) || undefined,
                     prioridad: (r.datos_extra && r.datos_extra.prioridad) || undefined,
                     reportado_por: (r.datos_extra && r.datos_extra.reportado_por) || undefined,
+                    proveedor_externo: (r.datos_extra && r.datos_extra.proveedor_externo) || undefined,
+                    factura_externa: (r.datos_extra && r.datos_extra.factura_externa) || undefined,
+                    costo_externo: (r.datos_extra && r.datos_extra.costo_externo !== undefined) ? Number(r.datos_extra.costo_externo) || 0 : undefined,
+                    proveedores_detalle: (r.datos_extra && Array.isArray(r.datos_extra.proveedores_detalle)) ? r.datos_extra.proveedores_detalle : undefined,
+                    operador: (r.datos_extra && r.datos_extra.operador) || undefined,
+                    responsable: (r.datos_extra && r.datos_extra.responsable) || undefined,
                     archivada: r.archivada,
                     avances: r.avances || [],
                     piezas: r.piezas || [],
@@ -726,7 +807,13 @@ async function guardarUnidadesTaller(unidades) {
                         refacciones_requeridas: u.refacciones_requeridas || null,
                         trabajos_requeridos: u.trabajos_requeridos || null,
                         prioridad: u.prioridad || null,
-                        reportado_por: u.reportado_por || null
+                        reportado_por: u.reportado_por || null,
+                        proveedor_externo: u.proveedor_externo || null,
+                        factura_externa: u.factura_externa || null,
+                        costo_externo: Number(u.costo_externo) || 0,
+                        proveedores_detalle: Array.isArray(u.proveedores_detalle) ? u.proveedores_detalle : null,
+                        operador: u.operador || null,
+                        responsable: u.responsable || null
                     };
                     await client.query(`
                         INSERT INTO taller_unidades 
@@ -1724,6 +1811,12 @@ async function obtenerUnidadesArchivadasTaller() {
                 motivo_salida: r.motivo_salida || 'Salida de taller / Asignada a viaje',
                 notas_salida: r.notas_salida || '',
                 km_salida: r.km_salida || null,
+                proveedor_externo: (r.datos_extra && r.datos_extra.proveedor_externo) || undefined,
+                factura_externa: (r.datos_extra && r.datos_extra.factura_externa) || undefined,
+                costo_externo: (r.datos_extra && r.datos_extra.costo_externo !== undefined) ? Number(r.datos_extra.costo_externo) || 0 : undefined,
+                proveedores_detalle: (r.datos_extra && Array.isArray(r.datos_extra.proveedores_detalle)) ? r.datos_extra.proveedores_detalle : undefined,
+                operador: (r.datos_extra && r.datos_extra.operador) || undefined,
+                responsable: (r.datos_extra && r.datos_extra.responsable) || undefined,
                 archivada: true,
                 avances: r.avances || [],
                 piezas: r.piezas || [],
@@ -1764,7 +1857,13 @@ async function guardarUnidadesArchivadasTaller(archivadas) {
                 for (const u of archivadas) {
                     const extra = {
                         categoriaFalla: u.categoriaFalla || null,
-                        fechaRefaccion: u.fechaRefaccion || null
+                        fechaRefaccion: u.fechaRefaccion || null,
+                        proveedor_externo: u.proveedor_externo || null,
+                        factura_externa: u.factura_externa || null,
+                        costo_externo: Number(u.costo_externo) || 0,
+                        proveedores_detalle: Array.isArray(u.proveedores_detalle) ? u.proveedores_detalle : null,
+                        operador: u.operador || null,
+                        responsable: u.responsable || null
                     };
                     const params = [
                         String(u.id), u.sucursal || 'Apodaca', u.estado || 'listo', u.defecto || '', u.reporte || '', u.notas || '',
@@ -1855,6 +1954,159 @@ async function guardarUnidadesArchivadasTaller(archivadas) {
     return true;
 }
 
+const GASTOS_SEMANALES_LOCAL_FILE = path.join(__dirname, 'taller_gastos_semanales.json');
+const GASTOS_HISTORICO_SEED_FILE = path.join(__dirname, 'taller_gastos_historico_2026.json');
+
+function leerGastosSemanalesLocales() {
+    if (fs.existsSync(GASTOS_SEMANALES_LOCAL_FILE)) {
+        try {
+            const parsed = JSON.parse(fs.readFileSync(GASTOS_SEMANALES_LOCAL_FILE, 'utf8'));
+            if (Array.isArray(parsed)) return parsed;
+            if (parsed && Array.isArray(parsed.registros)) return parsed.registros;
+        } catch (e) {}
+    }
+    if (fs.existsSync(GASTOS_HISTORICO_SEED_FILE)) {
+        try {
+            const seed = JSON.parse(fs.readFileSync(GASTOS_HISTORICO_SEED_FILE, 'utf8'));
+            if (seed && Array.isArray(seed.registros)) return seed.registros;
+        } catch (e) {}
+    }
+    return [];
+}
+
+async function obtenerGastosSemanales() {
+    if (isPostgresAvailable && pool) {
+        try {
+            const res = await pool.query('SELECT * FROM taller_gastos_semanales ORDER BY fecha ASC, id ASC;');
+            if (res.rows.length > 0) {
+                return res.rows.map(r => {
+                    const raw = (r.raw_data && typeof r.raw_data === 'object') ? r.raw_data : {};
+                    return {
+                        ...raw,
+                        id: r.id,
+                        categoria: r.categoria || raw.categoria || 'CORRECTIVO',
+                        ref: r.ref !== null && r.ref !== undefined ? r.ref : (raw.ref || ''),
+                        mes: r.mes || raw.mes || '',
+                        semana_num: Number(r.semana_num) || Number(raw.semana_num) || 0,
+                        semana_rango: r.semana_rango || raw.semana_rango || '',
+                        folio: r.folio || raw.folio || '',
+                        fecha: r.fecha || raw.fecha || '',
+                        economico: r.economico || raw.economico || '',
+                        operador: r.operador || raw.operador || '',
+                        tipo_servicio: r.tipo_servicio || raw.tipo_servicio || '',
+                        status: r.status || raw.status || 'listo',
+                        fecha_compromiso: r.fecha_compromiso || raw.fecha_compromiso || '',
+                        responsable: r.responsable || raw.responsable || '',
+                        ubicacion: r.ubicacion || raw.ubicacion || '',
+                        proveedores: Array.isArray(r.proveedores) ? r.proveedores : (raw.proveedores || []),
+                        piezas: r.piezas || raw.piezas || '',
+                        cantidad: Number(r.cantidad) || 1,
+                        total: Number(r.total) || 0,
+                        diagnostico: r.diagnostico || raw.diagnostico || '',
+                        comentarios: r.comentarios || raw.comentarios || '',
+                        origen: r.origen || raw.origen || 'manual'
+                    };
+                });
+            }
+        } catch (err) {
+            console.error('[PostgreSQL Error obtenerGastosSemanales]:', err.message);
+        }
+    }
+    return leerGastosSemanalesLocales();
+}
+
+async function guardarGastoSemanal(reg) {
+    if (!reg || !reg.id) return false;
+    const item = {
+        ...reg,
+        id: String(reg.id),
+        categoria: String(reg.categoria || 'CORRECTIVO').toUpperCase(),
+        ref: String(reg.ref || ''),
+        mes: String(reg.mes || '').toUpperCase(),
+        semana_num: Number(reg.semana_num) || 0,
+        semana_rango: String(reg.semana_rango || ''),
+        folio: String(reg.folio || ''),
+        fecha: String(reg.fecha || ''),
+        economico: String(reg.economico || ''),
+        operador: String(reg.operador || ''),
+        tipo_servicio: String(reg.tipo_servicio || ''),
+        status: String(reg.status || 'listo'),
+        fecha_compromiso: String(reg.fecha_compromiso || ''),
+        responsable: String(reg.responsable || ''),
+        ubicacion: String(reg.ubicacion || 'Apodaca'),
+        proveedores: Array.isArray(reg.proveedores) ? reg.proveedores : [],
+        piezas: String(reg.piezas || ''),
+        cantidad: Number(reg.cantidad) || 1,
+        total: Number(reg.total) || 0,
+        diagnostico: String(reg.diagnostico || ''),
+        comentarios: String(reg.comentarios || ''),
+        origen: String(reg.origen || 'manual')
+    };
+    const lista = leerGastosSemanalesLocales();
+    const idx = lista.findIndex(x => String(x.id) === item.id);
+    if (idx !== -1) lista[idx] = item;
+    else lista.push(item);
+    try { fs.writeFileSync(GASTOS_SEMANALES_LOCAL_FILE, JSON.stringify({ registros: lista }, null, 2), 'utf8'); } catch (e) {}
+
+    if (isPostgresAvailable && pool) {
+        try {
+            await pool.query(`
+                INSERT INTO taller_gastos_semanales
+                (id, categoria, ref, mes, semana_num, semana_rango, folio, fecha, economico, operador, tipo_servicio, status, fecha_compromiso, responsable, ubicacion, proveedores, piezas, cantidad, total, diagnostico, comentarios, origen, raw_data, updated_at)
+                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, CURRENT_TIMESTAMP)
+                ON CONFLICT (id) DO UPDATE SET
+                    categoria = EXCLUDED.categoria,
+                    ref = EXCLUDED.ref,
+                    mes = EXCLUDED.mes,
+                    semana_num = EXCLUDED.semana_num,
+                    semana_rango = EXCLUDED.semana_rango,
+                    folio = EXCLUDED.folio,
+                    fecha = EXCLUDED.fecha,
+                    economico = EXCLUDED.economico,
+                    operador = EXCLUDED.operador,
+                    tipo_servicio = EXCLUDED.tipo_servicio,
+                    status = EXCLUDED.status,
+                    fecha_compromiso = EXCLUDED.fecha_compromiso,
+                    responsable = EXCLUDED.responsable,
+                    ubicacion = EXCLUDED.ubicacion,
+                    proveedores = EXCLUDED.proveedores,
+                    piezas = EXCLUDED.piezas,
+                    cantidad = EXCLUDED.cantidad,
+                    total = EXCLUDED.total,
+                    diagnostico = EXCLUDED.diagnostico,
+                    comentarios = EXCLUDED.comentarios,
+                    origen = EXCLUDED.origen,
+                    raw_data = EXCLUDED.raw_data,
+                    updated_at = CURRENT_TIMESTAMP;
+            `, [
+                item.id, item.categoria, item.ref, item.mes, item.semana_num, item.semana_rango,
+                item.folio, item.fecha, item.economico, item.operador, item.tipo_servicio, item.status,
+                item.fecha_compromiso, item.responsable, item.ubicacion, JSON.stringify(item.proveedores),
+                item.piezas, item.cantidad, item.total, item.diagnostico, item.comentarios,
+                item.origen, JSON.stringify(item)
+            ]);
+        } catch (err) {
+            console.error('[PostgreSQL Error guardarGastoSemanal]:', err.message);
+        }
+    }
+    return true;
+}
+
+async function eliminarGastoSemanal(id) {
+    const targetId = String(id || '').trim();
+    if (!targetId) return false;
+    const lista = leerGastosSemanalesLocales().filter(x => String(x.id) !== targetId);
+    try { fs.writeFileSync(GASTOS_SEMANALES_LOCAL_FILE, JSON.stringify({ registros: lista }, null, 2), 'utf8'); } catch (e) {}
+    if (isPostgresAvailable && pool) {
+        try {
+            await pool.query('DELETE FROM taller_gastos_semanales WHERE id = $1;', [targetId]);
+        } catch (err) {
+            console.error('[PostgreSQL Error eliminarGastoSemanal]:', err.message);
+        }
+    }
+    return true;
+}
+
 module.exports = {
     pool,
     isPostgresAvailable: () => isPostgresAvailable,
@@ -1872,6 +2124,9 @@ module.exports = {
     guardarRescatesTaller,
     guardarRescateTaller,
     eliminarRescateTaller,
+    obtenerGastosSemanales,
+    guardarGastoSemanal,
+    eliminarGastoSemanal,
     // Almacén
     obtenerAlmacenData,
     guardarAlmacenData,

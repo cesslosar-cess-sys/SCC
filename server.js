@@ -468,17 +468,32 @@ function saveTitulosColumnas(titulos) {
 // =========================================================================
 let ultimoSyncFirestore = 0;
 let cachePreventivosFirestore = null;
+let lastPreventivosHash = '';
 
 async function sincronizarPreventivosConFirestore(forzar = false) {
     const ahora = Date.now();
-    // Cache de 3 minutos para evitar saturación a menos que se fuerce
-    if (!forzar && cachePreventivosFirestore && (ahora - ultimoSyncFirestore < 180000)) {
+    // Caché corto de 15 segundos para sincronización prácticamente inmediata con Diésel
+    if (!forzar && cachePreventivosFirestore && (ahora - ultimoSyncFirestore < 15000)) {
         return cachePreventivosFirestore;
     }
 
     const FS_KEY = process.env.FIREBASE_API_KEY || ['AIzaSyDg9Q5n2A3', 'UghhmGoI21uNQP5MKFbXJpgs'].join('');
-    const FIRESTORE_PREVENTIVOS_URL = `https://firestore.googleapis.com/v1/projects/diesel-cess-40bbf/databases/(default)/documents/preventivos?pageSize=300&key=${FS_KEY}`;
-    const FIRESTORE_HISTORIAL_URL = `https://firestore.googleapis.com/v1/projects/diesel-cess-40bbf/databases/(default)/documents/preventivos_historial?pageSize=150&key=${FS_KEY}`;
+    const BASE_FS = `https://firestore.googleapis.com/v1/projects/diesel-cess-40bbf/databases/(default)/documents`;
+
+    const fetchAllDocs = async (collection) => {
+        const docsAll = [];
+        let pageToken = '';
+        for (let page = 0; page < 8; page++) {
+            const url = `${BASE_FS}/${collection}?pageSize=500&key=${FS_KEY}${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`;
+            const r = await fetch(url).catch(() => null);
+            if (!r || !r.ok) break;
+            const j = await r.json().catch(() => null);
+            if (j && Array.isArray(j.documents)) docsAll.push(...j.documents);
+            if (j && j.nextPageToken) pageToken = j.nextPageToken;
+            else break;
+        }
+        return docsAll;
+    };
 
     try {
         const parseVal = (v) => {
@@ -491,18 +506,16 @@ async function sincronizarPreventivosConFirestore(forzar = false) {
             return null;
         };
 
-        const [resPrev, resHist] = await Promise.all([
-            fetch(FIRESTORE_PREVENTIVOS_URL).catch(() => null),
-            fetch(FIRESTORE_HISTORIAL_URL).catch(() => null)
+        const [docsPrev, docsHist] = await Promise.all([
+            fetchAllDocs('preventivos'),
+            fetchAllDocs('preventivos_historial')
         ]);
 
         let list = [];
         let bitacora = [];
 
-        if (resPrev && resPrev.ok) {
-            const dataPrev = await resPrev.json();
-            const docs = dataPrev.documents || [];
-            list = docs.map(d => {
+        if (docsPrev.length > 0) {
+            list = docsPrev.map(d => {
                 const f = d.fields || {};
                 const u = parseVal(f.unidad) || d.name.split('/').pop();
                 const kmAct = Number(parseVal(f.km_actual)) || 0;
@@ -544,9 +557,7 @@ async function sincronizarPreventivosConFirestore(forzar = false) {
             });
         }
 
-        if (resHist && resHist.ok) {
-            const dataHist = await resHist.json();
-            const docsHist = dataHist.documents || [];
+        if (docsHist.length > 0) {
             bitacora = docsHist.map(d => {
                 const f = d.fields || {};
                 return {
@@ -562,6 +573,17 @@ async function sincronizarPreventivosConFirestore(forzar = false) {
                     intervalo: Number(parseVal(f.intervalo)) || 35000,
                     timestamp: parseVal(f.timestamp) || d.createTime
                 };
+            }).sort((a, b) => {
+                const parseDt = (item) => {
+                    if (item.timestamp) {
+                        const ms = Date.parse(item.timestamp);
+                        if (Number.isFinite(ms)) return ms;
+                    }
+                    const m = String(item.fecha || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+                    if (m) return Date.UTC(Number(m[3].length === 2 ? '20' + m[3] : m[3]), Number(m[2]) - 1, Number(m[1]));
+                    return 0;
+                };
+                return parseDt(b) - parseDt(a);
             });
         }
 
@@ -587,6 +609,19 @@ async function sincronizarPreventivosConFirestore(forzar = false) {
             ultimoSyncFirestore = ahora;
             cachePreventivosFirestore = cacheData;
 
+            const newHash = `${list.length}:${vencidos}:${proximos}:${vigentes}:${bitacora.length}:${list.map(x => `${x.unidad}:${x.estatus}:${x.km_actual}`).join('|')}`;
+            if (lastPreventivosHash && newHash !== lastPreventivosHash) {
+                try {
+                    broadcastSSE('preventivos_updated', {
+                        count: list.length,
+                        stats: cacheData.stats,
+                        bitacora_count: bitacora.length,
+                        timestamp: cacheData.timestamp
+                    });
+                } catch(e) {}
+            }
+            lastPreventivosHash = newHash;
+
             // Persistir en copias locales y de despliegue
             const paths = [
                 path.join(__dirname, 'combustible_preventivos_cache.json'),
@@ -601,7 +636,7 @@ async function sincronizarPreventivosConFirestore(forzar = false) {
                 } catch(e) {}
             });
 
-            console.log(`>>> [Firestore Sync] ${list.length} preventivos sincronizados con Diésel en vivo (${vencidos} vencidos, ${proximos} próximos).`);
+            console.log(`>>> [Firestore Sync] ${list.length} preventivos y ${bitacora.length} bitácoras sincronizados con Diésel en vivo (${vencidos} vencidos, ${proximos} próximos, ${vigentes} vigentes).`);
             return cacheData;
         }
     } catch(err) {
@@ -613,9 +648,9 @@ async function sincronizarPreventivosConFirestore(forzar = false) {
 
 function getPreventivosData() {
     if (cachePreventivosFirestore && cachePreventivosFirestore.preventivos && cachePreventivosFirestore.preventivos.length > 0) {
-        // Si tiene más de 3 minutos, refrescar en segundo plano sin bloquear
-        if (Date.now() - ultimoSyncFirestore > 180000) {
-            sincronizarPreventivosConFirestore(false).catch(() => {});
+        // Si tiene más de 15 segundos, refrescar en segundo plano sin bloquear
+        if (Date.now() - ultimoSyncFirestore > 15000) {
+            sincronizarPreventivosConFirestore(true).catch(() => {});
         }
         return cachePreventivosFirestore;
     }
@@ -968,6 +1003,20 @@ function sincronizarFoliosConAlmacen(origen = 'Watcher Almacén') {
     const sincronizarLista = (lista, esArchivada = false) => {
         let cambios = false;
         lista.forEach(unidad => {
+            // Las tarjetas en A Considerar / Detecciones aún no ingresan a taller; no mezclar folios pasados de almacén
+            if (!esArchivada && unidad.estado === 'considerar') {
+                if ((Array.isArray(unidad.piezas) && unidad.piezas.length > 0) || Number(unidad.costo_refacciones) > 0 || Number(unidad.costo) > 0) {
+                    if (!unidad.folio_almacen) {
+                        unidad.piezas = [];
+                        unidad.costo_refacciones = 0;
+                        unidad.costo_preventivo = 0;
+                        unidad.costo_correctivo = 0;
+                        unidad.costo = 0;
+                        cambios = true;
+                    }
+                }
+                return;
+            }
             const uIdClean = String(unidad.id || '').trim().toUpperCase();
             const uNumClean = uIdClean.replace(/^0+/, '');
 
@@ -1389,7 +1438,15 @@ function saveUnidades(incomingUnidades, autor = 'Sistema') {
         if (u.costo_mano_obra !== undefined) u.costo_mano_obra = Math.round((Number(u.costo_mano_obra) || 0) * 100) / 100;
         if (u.costo_externo !== undefined) u.costo_externo = Math.round((Number(u.costo_externo) || 0) * 100) / 100;
         if (Array.isArray(u.piezas) && u.piezas.length > 0) {
-            u.piezas = u.piezas.map((p, idx) => normalizarPieza(p, idx, u.folio_almacen)).filter(Boolean);
+            if (u.estado === 'considerar' && !u.folio_almacen) {
+                u.piezas = [];
+                u.costo_refacciones = 0;
+                u.costo_preventivo = 0;
+                u.costo_correctivo = 0;
+                u.costo = 0;
+            } else {
+                u.piezas = u.piezas.map((p, idx) => normalizarPieza(p, idx, u.folio_almacen)).filter(Boolean);
+            }
         }
     });
 
@@ -1721,8 +1778,8 @@ app.post('/api/unidad/deteccion', async (req, res) => {
             u.historial.unshift({
                 fecha: `${fecha}, ${hora}`,
                 timestamp_iso: ahoraIso,
-                evento: `Tómame en cuenta (En carretera): ${situacion || ''}`,
-                accion: `Tómame en cuenta (En carretera): ${situacion || ''}`,
+                evento: `Detección registrada (En operación): ${situacion || ''}`,
+                accion: `Detección registrada (En operación): ${situacion || ''}`,
                 tipo: 'deteccion',
                 autor: reportado_por || 'Supervisor'
             });
@@ -1733,14 +1790,14 @@ app.post('/api/unidad/deteccion', async (req, res) => {
                 estado: 'considerar',
                 archivada: false,
                 en_carretera: true,
-                defecto: situacion || 'Aviso futuro para contemplar en taller',
+                defecto: situacion || 'Detección técnica para programar en taller',
                 reporte: descDeteccion,
                 situacion_detectada: situacion || '',
                 refacciones_requeridas: refacciones || '',
                 trabajos_requeridos: trabajos || '',
                 prioridad: prioridad || 'MEDIA',
                 reportado_por: reportado_por || 'Supervisor',
-                costo: Number(costo_estimado) || 0,
+                costo: 0,
                 costo_refacciones: 0,
                 costo_preventivo: 0,
                 costo_correctivo: 0,
@@ -1752,14 +1809,20 @@ app.post('/api/unidad/deteccion', async (req, res) => {
                 historial: [{
                     fecha: `${fecha}, ${hora}`,
                     timestamp_iso: ahoraIso,
-                    evento: `Tómame en cuenta (Trabajando en carretera): ${situacion || ''}`,
-                    accion: `Tómame en cuenta (Trabajando en carretera): ${situacion || ''}`,
+                    evento: `Detección registrada (En operación): ${situacion || ''}`,
+                    accion: `Detección registrada (En operación): ${situacion || ''}`,
                     tipo: 'deteccion',
                     autor: reportado_por || 'Supervisor'
                 }]
             };
             unidades.unshift(u);
         }
+        u.piezas = [];
+        u.folio_almacen = '';
+        u.costo_refacciones = 0;
+        u.costo_preventivo = 0;
+        u.costo_correctivo = 0;
+        u.costo = Number(costo_estimado) || 0;
 
         // Respaldar en tabla dedicada taller_unidades_archivadas si ya estaba liberada para no perder su historial anterior
         if (unidadEnRuta && dbERP && typeof dbERP.guardarUnidadesArchivadasTaller === 'function') {
@@ -3815,7 +3878,10 @@ app.get('/api/torre-control', async (req, res) => {
         let costoRescatesTotal = 0;
         rescates.forEach(r => { costoRescatesTotal += Number(r.costo_real || r.costo || r.costo_estimado) || 0; });
 
-        // Preventivos
+        // Preventivos (siempre frescos si la caché supera 15s)
+        if (Date.now() - ultimoSyncFirestore > 15000) {
+            try { await sincronizarPreventivosConFirestore(true); } catch(e) {}
+        }
         let preventivosData = { vencidos: 0, vigentes: 0, proximos: 0, unidadesVencidas: [] };
         const prevCache = getPreventivosData();
         const pList = prevCache.preventivos || [];
@@ -5766,7 +5832,7 @@ app.post('/api/almacen/folio/:folio/modificar-pieza', (req, res) => {
 
 // --- 23. MÓDULO DE MANTENIMIENTOS PREVENTIVOS (VINCULADO A SISTEMA DE CONTROL CESS COMBUSTIBLE EN VIVO) ---
 app.get('/api/preventivos', async (req, res) => {
-    if (req.query.sync === 'true') {
+    if (req.query.sync === 'true' || !cachePreventivosFirestore || (Date.now() - ultimoSyncFirestore > 15000)) {
         try {
             await sincronizarPreventivosConFirestore(true);
         } catch(e) {}
@@ -6036,7 +6102,866 @@ app.get('/api/reportes/gerencial', (req, res) => {
     });
 });
 
-app.get('/api/preventivos/bitacora', (req, res) => {
+// =========================================================================
+// REPORTE SEMANAL Y MENSUAL DE GASTOS DE TALLER (GERENCIAL + MULTIPROVEEDOR)
+// =========================================================================
+const TARGETS_MENSUALES_GASTOS = {
+    PREVENTIVO: 126936.51,
+    CORRECTIVO: 514286.08,
+    RESCATE: 126521.44
+};
+const MESES_ORDER_MAP = {
+    ENERO: '01', FEBRERO: '02', MARZO: '03', ABRIL: '04', MAYO: '05', JUNIO: '06',
+    JULIO: '07', AGOSTO: '08', SEPTIEMBRE: '09', OCTUBRE: '10', NOVIEMBRE: '11', DICIEMBRE: '12'
+};
+const NUM_TO_MES_NOMBRE = {
+    '01': 'ENERO', '02': 'FEBRERO', '03': 'MARZO', '04': 'ABRIL', '05': 'MAYO', '06': 'JUNIO',
+    '07': 'JULIO', '08': 'AGOSTO', '09': 'SEPTIEMBRE', '10': 'OCTUBRE', '11': 'NOVIEMBRE', '12': 'DICIEMBRE'
+};
+
+function normalizarFechaISO_Gasto(raw) {
+    if (!raw) return '';
+    const s = String(raw).trim();
+    if (!s) return '';
+    const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (isoMatch) return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+    const slashMatch = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+    if (slashMatch) {
+        let p1 = parseInt(slashMatch[1], 10);
+        let p2 = parseInt(slashMatch[2], 10);
+        let yy = parseInt(slashMatch[3], 10);
+        if (yy < 100) yy += 2000;
+        // DD/MM/YYYY en fechas de sistema MX (salvo si p2 > 12 -> MM/DD/YYYY)
+        let dd = p1, mm = p2;
+        if (p2 > 12 && p1 <= 12) { mm = p1; dd = p2; }
+        return `${yy}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+    }
+    const parsed = new Date(s);
+    if (!isNaN(parsed.getTime())) return getMxDateISO(parsed);
+    return '';
+}
+
+function getSemanaOperativaLunSab(fechaISO) {
+    if (!fechaISO || !/^\d{4}-\d{2}-\d{2}$/.test(fechaISO)) {
+        return { key: 'SIN-SEM', num: 0, label: 'Sin Semana', rango: '' };
+    }
+    const d = new Date(`${fechaISO}T12:00:00`);
+    if (isNaN(d.getTime())) {
+        return { key: 'SIN-SEM', num: 0, label: 'Sin Semana', rango: '' };
+    }
+    const dow = d.getDay(); // 0=Dom, 1=Lun .. 6=Sab
+    const diffToMon = dow === 0 ? -6 : (1 - dow);
+    const mon = new Date(d);
+    mon.setDate(d.getDate() + diffToMon);
+    const sat = new Date(mon);
+    sat.setDate(mon.getDate() + 5);
+
+    const fmt = (dt) => `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}`;
+    const monISO = `${mon.getFullYear()}-${String(mon.getMonth() + 1).padStart(2, '0')}-${String(mon.getDate()).padStart(2, '0')}`;
+    const firstDayMonth = new Date(d.getFullYear(), d.getMonth(), 1);
+    const firstDow = firstDayMonth.getDay() === 0 ? 7 : firstDayMonth.getDay();
+    const semMes = Math.ceil((d.getDate() + firstDow - 1) / 7);
+    const rango = `${fmt(mon)} - ${fmt(sat)}`;
+    return {
+        key: monISO,
+        num: semMes,
+        rango,
+        label: `Sem ${semMes} (${rango})`
+    };
+}
+
+function normalizarListaProveedores(provsRaw, fallbackProv, fallbackFact, fallbackTotal) {
+    const out = [];
+    if (Array.isArray(provsRaw)) {
+        provsRaw.forEach(p => {
+            if (!p) return;
+            const proveedor = String(p.proveedor || '').trim();
+            const factura = String(p.factura || '').trim();
+            const subtotal = Number(p.subtotal) || 0;
+            if (proveedor || factura || subtotal > 0) {
+                out.push({ proveedor: proveedor || 'Proveedor', factura, subtotal: Number(subtotal.toFixed(2)) });
+            }
+        });
+    }
+    if (out.length === 0 && (fallbackProv || fallbackFact || (Number(fallbackTotal) || 0) > 0)) {
+        out.push({
+            proveedor: String(fallbackProv || 'Taller / Almacen').trim(),
+            factura: String(fallbackFact || '').trim(),
+            subtotal: Number((Number(fallbackTotal) || 0).toFixed(2))
+        });
+    }
+    return out.slice(0, 4);
+}
+
+async function construirReporteSemanalConsolidado(query = {}) {
+    const filtroMes = String(query.mes || 'TODOS').trim().toUpperCase();
+    const filtroSemana = String(query.semana || 'TODAS').trim();
+    const filtroCategoria = String(query.categoria || 'TODAS').trim().toUpperCase();
+    const filtroSucursal = String(query.sucursal || 'TODAS').trim();
+
+    let manualYHistorico = [];
+    if (dbERP && typeof dbERP.obtenerGastosSemanales === 'function') {
+        manualYHistorico = await dbERP.obtenerGastosSemanales();
+    }
+
+    const todosRegistros = [];
+    const foliosManualDic = new Set();
+    const unidadFechaPrevManual = new Set();
+    const idsOverride = new Set();
+
+    (manualYHistorico || []).forEach(g => {
+        const fechaISO = normalizarFechaISO_Gasto(g.fecha) || '';
+        const mes = String(g.mes || (fechaISO ? NUM_TO_MES_NOMBRE[fechaISO.slice(5, 7)] : '') || '').toUpperCase();
+        const anio = fechaISO ? fechaISO.slice(0, 4) : '2026';
+        const mesKey = `${anio}-${MESES_ORDER_MAP[mes] || (fechaISO ? fechaISO.slice(5, 7) : '00')}`;
+        const semOp = getSemanaOperativaLunSab(fechaISO);
+        const provs = normalizarListaProveedores(g.proveedores, g.proveedor, g.factura, g.total);
+        const sumProvs = provs.reduce((s, p) => s + (Number(p.subtotal) || 0), 0);
+        const total = Number(g.total) > 0 ? Number(Number(g.total).toFixed(2)) : Number(sumProvs.toFixed(2));
+        const item = {
+            ...g,
+            id: String(g.id),
+            categoria: String(g.categoria || 'CORRECTIVO').toUpperCase(),
+            mes,
+            mes_key: mesKey,
+            anio,
+            fecha: fechaISO || g.fecha || '',
+            semana_num: Number(g.semana_num) || semOp.num || 0,
+            semana_rango: g.semana_rango || semOp.rango,
+            semana_key: semOp.key !== 'SIN-SEM' ? semOp.key : `${mesKey}-S${Number(g.semana_num) || 1}`,
+            semana_label: semOp.rango ? `Sem ${Number(g.semana_num) || semOp.num} (${semOp.rango})` : (`Sem ${Number(g.semana_num) || 1}`),
+            proveedores: provs,
+            total,
+            editable: true
+        };
+        todosRegistros.push(item);
+        if (g.origen_ref_id) idsOverride.add(String(g.origen_ref_id));
+        if (mesKey >= '2026-12') {
+            if (item.folio) foliosManualDic.add(String(item.folio).trim().toUpperCase());
+            if (item.categoria === 'PREVENTIVO' && item.economico && item.fecha) {
+                unidadFechaPrevManual.add(`${String(item.economico).trim().toUpperCase()}|${item.fecha}`);
+            }
+        }
+    });
+
+    // Feed automático en tiempo real a partir de Diciembre 2026 (>= 2026-12-01)
+    const unidadesActivas = getUnidades();
+    const unidadesArch = getUnidadesArchivadas();
+    const remolques = getRemolques();
+    const rescates = (getRescates() || []).filter(r => String(r.unidad).trim() !== '75');
+    const serviciosExt = obtenerServiciosExternosAlmacen();
+    const prevBitacora = getBitacoraPreventivos() || [];
+
+    const todasTaller = [...unidadesActivas, ...unidadesArch, ...remolques];
+    const foliosVivosDic = new Set(foliosManualDic);
+    const unidadFechaPrevVivos = new Set(unidadFechaPrevManual);
+    let seqCorr = 1, seqPrev = 1, seqResc = 1;
+
+    todasTaller.forEach(u => {
+        if (!u || !u.id) return;
+        const costoTotal = Math.max(Number(u.costo) || 0, Number(u.costo_refacciones) || 0, (Number(u.costo_preventivo) || 0) + (Number(u.costo_correctivo) || 0) + (Number(u.costo_externo) || 0));
+        if (u.estado === 'considerar' && costoTotal <= 0 && !u.folio_almacen) return;
+        const fechaRaw = u.fecha_listo || u.fecha_salida || u.fecha_ingreso || u.estadoTimestamp || '';
+        const fechaISO = normalizarFechaISO_Gasto(fechaRaw);
+        if (!fechaISO || fechaISO < '2026-12-01') return;
+
+        const liveId = `LIVE-TALLER-${String(u.id).trim()}-${u.folio_almacen || fechaISO}`;
+        if (idsOverride.has(liveId)) return;
+        const folioClean = String(u.folio_almacen || '').trim();
+        if (folioClean && foliosManualDic.has(folioClean.toUpperCase())) return;
+        if (folioClean) foliosVivosDic.add(folioClean.toUpperCase());
+
+        const proc = String(u.tipo_procedimiento || ((Number(u.costo_preventivo) > 0 && Number(u.costo_correctivo) > 0) ? 'mixto' : (Number(u.costo_preventivo) > 0 ? 'preventivo' : 'correctivo'))).toLowerCase();
+        const mes = NUM_TO_MES_NOMBRE[fechaISO.slice(5, 7)] || 'DICIEMBRE';
+        const anio = fechaISO.slice(0, 4);
+        const mesKey = `${anio}-${fechaISO.slice(5, 7)}`;
+        const semOp = getSemanaOperativaLunSab(fechaISO);
+
+        // Construir proveedores desde proveedores_detalle + Almacén + Externo
+        let provsBase = normalizarListaProveedores(u.proveedores_detalle, '', '', 0);
+        if (provsBase.length === 0) {
+            const cRef = Number(u.costo_refacciones) || 0;
+            const cExt = Number(u.costo_externo) || 0;
+            if (cRef > 0) provsBase.push({ proveedor: 'inventario', factura: folioClean || '', subtotal: Number(cRef.toFixed(2)) });
+            if (u.proveedor_externo || cExt > 0) {
+                provsBase.push({
+                    proveedor: String(u.proveedor_externo || 'Proveedor Externo').trim(),
+                    factura: String(u.factura_externa || '').trim(),
+                    subtotal: Number(cExt.toFixed(2))
+                });
+            }
+            const sumActual = provsBase.reduce((s, p) => s + p.subtotal, 0);
+            if (provsBase.length === 0 && costoTotal > 0) {
+                provsBase.push({ proveedor: 'inventario', factura: folioClean || '', subtotal: Number(costoTotal.toFixed(2)) });
+            } else if (costoTotal > sumActual + 0.01) {
+                provsBase.push({ proveedor: 'taller', factura: folioClean || '', subtotal: Number((costoTotal - sumActual).toFixed(2)) });
+            }
+        }
+
+        const catPrincipal = proc === 'preventivo' ? 'PREVENTIVO' : (proc === 'rescate' ? 'RESCATE' : 'CORRECTIVO');
+        const totalProvs = Number(provsBase.reduce((s, p) => s + (Number(p.subtotal) || 0), 0).toFixed(2));
+        const totalFinal = Math.max(costoTotal, totalProvs);
+        const statusStr = u.archivada ? 'listo' : (u.estado === 'listo' ? 'listo' : (u.estado === 'mayor' ? 'mayor' : 'proceso'));
+
+        if (catPrincipal === 'PREVENTIVO') {
+            unidadFechaPrevVivos.add(`${String(u.id).trim().toUpperCase()}|${fechaISO}`);
+        }
+
+        const refCode = catPrincipal === 'PREVENTIVO'
+            ? `PA26-V${String(seqPrev++).padStart(2, '0')}`
+            : (catPrincipal === 'RESCATE' ? `RC26-V${String(seqResc++).padStart(2, '0')}` : `CA26-V${String(seqCorr++).padStart(2, '0')}`);
+
+        todosRegistros.push({
+            id: liveId,
+            categoria: catPrincipal,
+            ref: refCode,
+            mes,
+            mes_key: mesKey,
+            anio,
+            semana_num: semOp.num,
+            semana_rango: semOp.rango,
+            semana_key: semOp.key,
+            semana_label: semOp.label,
+            folio: folioClean,
+            fecha: fechaISO,
+            economico: String(u.id),
+            operador: String(u.operador || u.reportado_por || ''),
+            tipo_servicio: proc === 'preventivo' ? 'preventivo' : (proc === 'rescate' ? 'rescate larmont' : (u.proveedor_externo ? 'correctivo externo' : 'correctivo larmont')),
+            status: statusStr,
+            fecha_compromiso: u.fechaRefaccion || (u.fecha_listo ? normalizarFechaISO_Gasto(u.fecha_listo) : ''),
+            responsable: String(u.responsable || 'Taller'),
+            ubicacion: String(u.sucursal || 'Apodaca'),
+            proveedores: provsBase,
+            piezas: Array.isArray(u.piezas) ? u.piezas.map(p => p.descripcion || p.numero_parte).slice(0, 5).join(', ') : '',
+            cantidad: Array.isArray(u.piezas) && u.piezas.length > 0 ? u.piezas.length : 1,
+            total: Number(totalFinal.toFixed(2)),
+            diagnostico: String(u.defecto || u.reporte || ''),
+            comentarios: String(u.notas || ''),
+            origen: 'live_taller',
+            editable: true
+        });
+    });
+
+    // Live Rescates Carreteros (>= 2026-12-01)
+    rescates.forEach(r => {
+        const fechaISO = normalizarFechaISO_Gasto(r.fecha || r.created_at || '');
+        if (!fechaISO || fechaISO < '2026-12-01') return;
+        const liveId = `LIVE-RESC-${String(r.id)}`;
+        if (idsOverride.has(liveId)) return;
+        const folioR = String(r.folio || '').trim();
+        if (folioR && foliosVivosDic.has(folioR.toUpperCase())) return;
+
+        const costoReal = Number(r.costo_real) || 0;
+        const costoEst = Number(r.costo_estimado) || 0;
+        let provsR = normalizarListaProveedores(r.proveedores_detalle, r.proveedor_externo || 'larmont', folioR, costoReal || costoEst);
+        const totalR = Number(Math.max(costoReal, costoEst, provsR.reduce((s, p) => s + p.subtotal, 0)).toFixed(2));
+        const mes = NUM_TO_MES_NOMBRE[fechaISO.slice(5, 7)] || 'DICIEMBRE';
+        const anio = fechaISO.slice(0, 4);
+        const semOp = getSemanaOperativaLunSab(fechaISO);
+
+        todosRegistros.push({
+            id: liveId,
+            categoria: 'RESCATE',
+            ref: folioR || `RC26-L${String(seqResc++).padStart(2, '0')}`,
+            mes,
+            mes_key: `${anio}-${fechaISO.slice(5, 7)}`,
+            anio,
+            semana_num: semOp.num,
+            semana_rango: semOp.rango,
+            semana_key: semOp.key,
+            semana_label: semOp.label,
+            folio: folioR,
+            fecha: fechaISO,
+            economico: String(r.unidad || ''),
+            operador: String(r.operador || ''),
+            tipo_servicio: r.proveedor_externo ? 'rescate proveedor' : 'rescate larmont',
+            status: (r.estado === 'CONCLUIDO' || r.estatus === 'CONCLUIDO') ? 'listo' : 'proceso',
+            fecha_compromiso: fechaISO,
+            responsable: String(r.mecanico_asignado || 'Auxilio Móvil'),
+            ubicacion: [r.sucursal, r.carretera, r.km ? `KM ${r.km}` : ''].filter(Boolean).join(' - '),
+            proveedores: provsR,
+            piezas: '',
+            cantidad: 1,
+            total: totalR,
+            diagnostico: String(r.falla_reportada || r.tipo_falla || ''),
+            comentarios: String(r.notas || ''),
+            origen: 'live_rescates',
+            editable: true
+        });
+    });
+
+    // Live Servicios Externos de Almacén (>= 2026-12-01)
+    (serviciosExt || []).forEach((s, idx) => {
+        const fechaISO = normalizarFechaISO_Gasto(s.fecha || '');
+        if (!fechaISO || fechaISO < '2026-12-01') return;
+        const folioExt = String(s.folio || '').trim();
+        if (folioExt && foliosVivosDic.has(folioExt.toUpperCase())) return;
+        const liveId = `LIVE-EXT-${String(s.id || idx)}`;
+        if (idsOverride.has(liveId)) return;
+        if (folioExt) foliosVivosDic.add(folioExt.toUpperCase());
+
+        const totalExt = Number(s.costo) || 0;
+        const mes = NUM_TO_MES_NOMBRE[fechaISO.slice(5, 7)] || 'DICIEMBRE';
+        const anio = fechaISO.slice(0, 4);
+        const semOp = getSemanaOperativaLunSab(fechaISO);
+
+        todosRegistros.push({
+            id: liveId,
+            categoria: 'CORRECTIVO',
+            ref: `CA26-E${String(seqCorr++).padStart(2, '0')}`,
+            mes,
+            mes_key: `${anio}-${fechaISO.slice(5, 7)}`,
+            anio,
+            semana_num: semOp.num,
+            semana_rango: semOp.rango,
+            semana_key: semOp.key,
+            semana_label: semOp.label,
+            folio: folioExt,
+            fecha: fechaISO,
+            economico: String(s.unidad || ''),
+            operador: '',
+            tipo_servicio: 'correctivo externo',
+            status: 'listo',
+            fecha_compromiso: fechaISO,
+            responsable: 'Almacén / Compras',
+            ubicacion: String(s.sucursal || 'Apodaca'),
+            proveedores: [{ proveedor: String(s.proveedor || 'Proveedor Externo'), factura: folioExt, subtotal: Number(totalExt.toFixed(2)) }],
+            piezas: String(s.descripcion || ''),
+            cantidad: Number(s.cantidad) || 1,
+            total: Number(totalExt.toFixed(2)),
+            diagnostico: String(s.descripcion || 'Servicio Externo'),
+            comentarios: String(s.notas || ''),
+            origen: 'live_almacen_ext',
+            editable: true
+        });
+    });
+
+    // Live Bitácora Preventivos Diésel (>= 2026-12-01) sin duplicar Taller
+    prevBitacora.forEach((b, idx) => {
+        const fechaISO = normalizarFechaISO_Gasto(b.fecha || '');
+        if (!fechaISO || fechaISO < '2026-12-01') return;
+        const uniStr = String(b.unidad || '').trim();
+        if (!uniStr) return;
+        const keyPrev = `${uniStr.toUpperCase()}|${fechaISO}`;
+        if (unidadFechaPrevVivos.has(keyPrev)) return;
+        const liveId = `LIVE-PREV-${uniStr}-${fechaISO}-${idx}`;
+        if (idsOverride.has(liveId)) return;
+        unidadFechaPrevVivos.add(keyPrev);
+
+        const costoP = Number(b.costo || b.total || 0);
+        const mes = NUM_TO_MES_NOMBRE[fechaISO.slice(5, 7)] || 'DICIEMBRE';
+        const anio = fechaISO.slice(0, 4);
+        const semOp = getSemanaOperativaLunSab(fechaISO);
+
+        todosRegistros.push({
+            id: liveId,
+            categoria: 'PREVENTIVO',
+            ref: `PA26-D${String(seqPrev++).padStart(2, '0')}`,
+            mes,
+            mes_key: `${anio}-${fechaISO.slice(5, 7)}`,
+            anio,
+            semana_num: semOp.num,
+            semana_rango: semOp.rango,
+            semana_key: semOp.key,
+            semana_label: semOp.label,
+            folio: '',
+            fecha: fechaISO,
+            economico: uniStr,
+            operador: String(b.operador || ''),
+            tipo_servicio: String(b.tipo || 'preventivo'),
+            status: 'listo',
+            fecha_compromiso: fechaISO,
+            responsable: String(b.responsable || b.registrado_por || 'Taller'),
+            ubicacion: String(b.ubicacion || b.sucursal || 'Apodaca'),
+            proveedores: costoP > 0 ? [{ proveedor: 'inventario / servicio', factura: '', subtotal: costoP }] : [],
+            piezas: b.km_realizado ? `KM ${Number(b.km_realizado).toLocaleString('es-MX')}` : '',
+            cantidad: 1,
+            total: Number(costoP.toFixed(2)),
+            diagnostico: String(b.comentarios || b.servicio || 'Mantenimiento Preventivo'),
+            comentarios: String(b.marca ? `${b.marca} ${b.tracto || ''}`.trim() : ''),
+            origen: 'live_diesel_prev',
+            editable: true
+        });
+    });
+
+    // Construir Resumen Histórico Mensual completo (antes de filtros de mes/semana, manteniendo filtro sucursal si aplica)
+    const baseSuc = (filtroSucursal && filtroSucursal !== 'TODAS')
+        ? todosRegistros.filter(r => String(r.ubicacion || '').toLowerCase().includes(filtroSucursal.toLowerCase()))
+        : todosRegistros;
+
+    const mesesOrden = ['JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'];
+    const mapMes = new Map();
+    mesesOrden.forEach(m => {
+        mapMes.set(m, {
+            mes: m,
+            mes_key: `2026-${MESES_ORDER_MAP[m]}`,
+            preventivo: 0, correcto_count: 0,
+            correctivo: 0, prev_count: 0,
+            rescate: 0, resc_count: 0,
+            total: 0, unidades_total: 0
+        });
+    });
+    baseSuc.forEach(r => {
+        const m = r.mes || 'DICIEMBRE';
+        if (!mapMes.has(m)) {
+            mapMes.set(m, {
+                mes: m, mes_key: r.mes_key || `2026-${MESES_ORDER_MAP[m] || '99'}`,
+                preventivo: 0, correcto_count: 0, correctivo: 0, prev_count: 0, rescate: 0, resc_count: 0,
+                total: 0, unidades_total: 0
+            });
+        }
+        const b = mapMes.get(m);
+        if (r.categoria === 'PREVENTIVO') { b.preventivo += r.total; b.prev_count++; }
+        else if (r.categoria === 'RESCATE') { b.rescate += r.total; b.resc_count++; }
+        else { b.correctivo += r.total; b.correcto_count++; }
+        b.total += r.total;
+        b.unidades_total++;
+    });
+
+    const resumenHistorico = Array.from(mapMes.values())
+        .map(b => ({
+            mes: b.mes,
+            mes_key: b.mes_key,
+            preventivo: Number(b.preventivo.toFixed(2)),
+            correctivo: Number(b.correctivo.toFixed(2)),
+            rescate: Number(b.rescate.toFixed(2)),
+            total: Number(b.total.toFixed(2)),
+            prev_count: b.prev_count,
+            corr_count: b.correcto_count,
+            resc_count: b.resc_count,
+            unidades_total: b.unidades_total
+        }))
+        .sort((a, b) => a.mes_key.localeCompare(b.mes_key));
+
+    // Filtrar para el detalle semanal / gráficas activas
+    let filtrados = baseSuc.slice();
+    if (filtroMes && filtroMes !== 'TODOS') {
+        filtrados = filtrados.filter(r => r.mes === filtroMes);
+    }
+    if (filtroSemana && filtroSemana !== 'TODAS') {
+        filtrados = filtrados.filter(r => String(r.semana_key) === filtroSemana || String(r.semana_label) === filtroSemana);
+    }
+    if (filtroCategoria && filtroCategoria !== 'TODAS') {
+        filtrados = filtrados.filter(r => r.categoria === filtroCategoria);
+    }
+
+    filtrados.sort((a, b) => {
+        const fa = a.fecha || '9999-99-99', fb = b.fecha || '9999-99-99';
+        if (fa !== fb) return fa.localeCompare(fb);
+        return String(a.ref || a.id).localeCompare(String(b.ref || b.id));
+    });
+
+    // Agrupar por Semana Operativa (Lunes a Sábado) -> TOTAL X SEMANA
+    const semanasMap = new Map();
+    const provMap = new Map();
+    const unidadesMap = new Map();
+
+    let totalPrev = 0, totalCorr = 0, totalResc = 0;
+    let cntPrev = 0, cntCorr = 0, cntResc = 0;
+
+    filtrados.forEach(r => {
+        if (r.categoria === 'PREVENTIVO') { totalPrev += r.total; cntPrev++; }
+        else if (r.categoria === 'RESCATE') { totalResc += r.total; cntResc++; }
+        else { totalCorr += r.total; cntCorr++; }
+
+        const sk = `${r.mes}|${r.semana_key}`;
+        if (!semanasMap.has(sk)) {
+            semanasMap.set(sk, {
+                mes: r.mes,
+                semana_key: r.semana_key,
+                semana_num: r.semana_num,
+                semana_label: r.semana_label,
+                preventivo: 0, correctivo: 0, rescate: 0, total: 0, registros: 0
+            });
+        }
+        const sb = semanasMap.get(sk);
+        if (r.categoria === 'PREVENTIVO') sb.preventivo += r.total;
+        else if (r.categoria === 'RESCATE') sb.rescate += r.total;
+        else sb.correctivo += r.total;
+        sb.total += r.total;
+        sb.registros++;
+
+        // Proveedores
+        if (Array.isArray(r.proveedores) && r.proveedores.length > 0) {
+            r.proveedores.forEach(p => {
+                const nom = String(p.proveedor || 'Sin especificar').trim().toUpperCase();
+                if (!provMap.has(nom)) provMap.set(nom, { proveedor: nom, total: 0, eventos: 0 });
+                const pb = provMap.get(nom);
+                pb.total += Number(p.subtotal) || 0;
+                pb.eventos++;
+            });
+        } else if (r.total > 0) {
+            const nom = 'TALLER / INVENTARIO';
+            if (!provMap.has(nom)) provMap.set(nom, { proveedor: nom, total: 0, eventos: 0 });
+            provMap.get(nom).total += r.total;
+            provMap.get(nom).eventos++;
+        }
+
+        // Unidades más costosas
+        const ec = String(r.economico || '').trim();
+        if (ec) {
+            if (!unidadesMap.has(ec)) unidadesMap.set(ec, { economico: ec, total: 0, eventos: 0, preventivo: 0, correctivo: 0, rescate: 0 });
+            const ub = unidadesMap.get(ec);
+            ub.total += r.total;
+            ub.eventos++;
+            if (r.categoria === 'PREVENTIVO') ub.preventivo += r.total;
+            else if (r.categoria === 'RESCATE') ub.rescate += r.total;
+            else ub.correctivo += r.total;
+        }
+    });
+
+    const porSemana = Array.from(semanasMap.values())
+        .map(s => ({
+            ...s,
+            preventivo: Number(s.preventivo.toFixed(2)),
+            correctivo: Number(s.correctivo.toFixed(2)),
+            rescate: Number(s.rescate.toFixed(2)),
+            total: Number(s.total.toFixed(2))
+        }))
+        .sort((a, b) => String(a.semana_key).localeCompare(String(b.semana_key)));
+
+    const porProveedor = Array.from(provMap.values())
+        .map(p => ({ ...p, total: Number(p.total.toFixed(2)) }))
+        .sort((a, b) => b.total - a.total)
+        .slice(0, 15);
+
+    const topUnidades = Array.from(unidadesMap.values())
+        .map(u => ({
+            ...u,
+            total: Number(u.total.toFixed(2)),
+            preventivo: Number(u.preventivo.toFixed(2)),
+            correctivo: Number(u.correctivo.toFixed(2)),
+            rescate: Number(u.rescate.toFixed(2))
+        }))
+        .sort((a, b) => b.total - a.total)
+        .slice(0, 15);
+
+    const totalMesesSeleccionados = (filtroMes && filtroMes !== 'TODOS') ? 1 : resumenHistorico.filter(m => m.total > 0).length || 1;
+    const targetsPeriodo = {
+        PREVENTIVO: Number((TARGETS_MENSUALES_GASTOS.PREVENTIVO * totalMesesSeleccionados).toFixed(2)),
+        CORRECTIVO: Number((TARGETS_MENSUALES_GASTOS.CORRECTIVO * totalMesesSeleccionados).toFixed(2)),
+        RESCATE: Number((TARGETS_MENSUALES_GASTOS.RESCATE * totalMesesSeleccionados).toFixed(2)),
+        TOTAL: Number(((TARGETS_MENSUALES_GASTOS.PREVENTIVO + TARGETS_MENSUALES_GASTOS.CORRECTIVO + TARGETS_MENSUALES_GASTOS.RESCATE) * totalMesesSeleccionados).toFixed(2))
+    };
+
+    // Opciones de semana disponibles para el mes seleccionado
+    const baseMesParaSemanas = (filtroMes && filtroMes !== 'TODOS')
+        ? baseSuc.filter(r => r.mes === filtroMes)
+        : baseSuc;
+    const semanasDisponiblesMap = new Map();
+    baseMesParaSemanas.forEach(r => {
+        if (r.semana_key && !semanasDisponiblesMap.has(r.semana_key)) {
+            semanasDisponiblesMap.set(r.semana_key, { key: r.semana_key, label: r.semana_label, mes: r.mes });
+        }
+    });
+    const semanasDisponibles = Array.from(semanasDisponiblesMap.values())
+        .sort((a, b) => String(a.key).localeCompare(String(b.key)));
+
+    return {
+        success: true,
+        filtros: { mes: filtroMes, semana: filtroSemana, categoria: filtroCategoria, sucursal: filtroSucursal },
+        targets_mensuales: {
+            ...TARGETS_MENSUALES_GASTOS,
+            TOTAL: Number((TARGETS_MENSUALES_GASTOS.PREVENTIVO + TARGETS_MENSUALES_GASTOS.CORRECTIVO + TARGETS_MENSUALES_GASTOS.RESCATE).toFixed(2))
+        },
+        targets_periodo: targetsPeriodo,
+        resumen_mes: {
+            correctivos: { cantidad: cntCorr, costo: Number(totalCorr.toFixed(2)) },
+            preventivos: { cantidad: cntPrev, costo: Number(totalPrev.toFixed(2)) },
+            rescates: { cantidad: cntResc, costo: Number(totalResc.toFixed(2)) },
+            total: { cantidad: filtrados.length, costo: Number((totalCorr + totalPrev + totalResc).toFixed(2)) }
+        },
+        resumen_historico: resumenHistorico,
+        meses_disponibles: resumenHistorico.map(m => m.mes),
+        semanas_disponibles: semanasDisponibles,
+        por_semana: porSemana,
+        por_proveedor: porProveedor,
+        top_unidades: topUnidades,
+        correctivos: filtrados.filter(r => r.categoria === 'CORRECTIVO'),
+        preventivos: filtrados.filter(r => r.categoria === 'PREVENTIVO'),
+        rescates: filtrados.filter(r => r.categoria === 'RESCATE'),
+        registros: filtrados
+    };
+}
+
+app.get('/api/reportes/semanal', async (req, res) => {
+    try {
+        const rep = await construirReporteSemanalConsolidado(req.query || {});
+        res.json(rep);
+    } catch (err) {
+        console.error('[Reporte Semanal Error]:', err);
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+app.get('/api/reportes/semanal/excel', async (req, res) => {
+    try {
+        if (!xlsx) return res.status(500).json({ success: false, error: 'Librería xlsx no disponible en servidor' });
+        const rep = await construirReporteSemanalConsolidado(req.query || {});
+        const wb = xlsx.utils.book_new();
+
+        const buildTotalSemanaMap = (rows) => {
+            const sums = {};
+            const lastIdx = {};
+            rows.forEach((r, idx) => {
+                const sk = String(r.semana_key || r.semana_label || '');
+                sums[sk] = (sums[sk] || 0) + (Number(r.total) || 0);
+                lastIdx[sk] = idx;
+            });
+            return { sums, lastIdx };
+        };
+
+        // 1. HOJA CORRECTIVOS
+        const corrMeta = buildTotalSemanaMap(rep.correctivos);
+        const corrRows = rep.correctivos.map((r, idx) => {
+            const p = r.proveedores || [];
+            const sk = String(r.semana_key || r.semana_label || '');
+            const totalSem = corrMeta.lastIdx[sk] === idx ? Number((corrMeta.sums[sk] || 0).toFixed(2)) : '';
+            return {
+                'REF.': r.ref || '',
+                'MES': r.mes || '',
+                'SEMANA / FOLIO': r.folio || r.semana_label || r.semana_num || '',
+                'FECHA': r.fecha || '',
+                'ECONOMICO': r.economico || '',
+                'OPERADOR': r.operador || '',
+                'TIPO DE SERVICIO': r.tipo_servicio || '',
+                'STATUS': r.status || 'listo',
+                'F. COMPROMISO': r.fecha_compromiso || '',
+                'RESPONSABLE': r.responsable || '',
+                'UBICACIÓN': r.ubicacion || '',
+                'PROVEEDOR 1': p[0] ? p[0].proveedor : '',
+                'FACTURA 1': p[0] ? p[0].factura : '',
+                'SUBTOTAL 1': p[0] ? p[0].subtotal : '',
+                'PROVEEDOR 2': p[1] ? p[1].proveedor : '',
+                'FACTURA 2': p[1] ? p[1].factura : '',
+                'SUBTOTAL 2': p[1] ? p[1].subtotal : '',
+                'PROVEEDOR 3': p[2] ? p[2].proveedor : '',
+                'FACTURA 3': p[2] ? p[2].factura : '',
+                'SUBTOTAL 3': p[2] ? p[2].subtotal : '',
+                'PROVEEDOR 4': p[3] ? p[3].proveedor : '',
+                'FACTURA 4': p[3] ? p[3].factura : '',
+                'SUBTOTAL 4': p[3] ? p[3].subtotal : '',
+                'TOTAL': Number(r.total) || 0,
+                'DIAGNOSTICO': r.diagnostico || '',
+                'COMENTARIOS': r.comentarios || '',
+                'TOTAL X SEMANA': totalSem
+            };
+        });
+        const wsCorr = xlsx.utils.json_to_sheet(corrRows.length ? corrRows : [{ 'REF.': 'Sin registros en el periodo' }]);
+        xlsx.utils.book_append_sheet(wb, wsCorr, 'CORRECTIVOS');
+
+        // 2. HOJA PREVENTIVOS
+        const prevMeta = buildTotalSemanaMap(rep.preventivos);
+        const prevRows = rep.preventivos.map((r, idx) => {
+            const p0 = (r.proveedores && r.proveedores[0]) || {};
+            const sk = String(r.semana_key || r.semana_label || '');
+            const totalSem = prevMeta.lastIdx[sk] === idx ? Number((prevMeta.sums[sk] || 0).toFixed(2)) : '';
+            return {
+                'REF.': r.ref || '',
+                'MES': r.mes || '',
+                'SEMANA / FOLIO': r.folio || r.semana_label || r.semana_num || '',
+                'FECHA': r.fecha || '',
+                'ECONOMICO': r.economico || '',
+                'OPERADOR': r.operador || '',
+                'TIPO': r.tipo_servicio || 'preventivo',
+                'STATUS': r.status || 'listo',
+                'RESPONSABLE': r.responsable || '',
+                'UBICACIÓN': r.ubicacion || '',
+                'PROVEEDOR 1': p0.proveedor || '',
+                'FACTURA 1': p0.factura || '',
+                'PIEZAS': r.piezas || '',
+                'CANTIDAD': Number(r.cantidad) || 1,
+                'TOTAL': Number(r.total) || 0,
+                'DIAGNOSTICO': r.diagnostico || '',
+                'COMENTARIOS': r.comentarios || '',
+                'TOTAL X SEMANA': totalSem
+            };
+        });
+        const wsPrev = xlsx.utils.json_to_sheet(prevRows.length ? prevRows : [{ 'REF.': 'Sin registros en el periodo' }]);
+        xlsx.utils.book_append_sheet(wb, wsPrev, 'PREVENTIVOS');
+
+        // 3. HOJA RESC.CARRETERO
+        const rescMeta = buildTotalSemanaMap(rep.rescates);
+        const rescRows = rep.rescates.map((r, idx) => {
+            const p = r.proveedores || [];
+            const sk = String(r.semana_key || r.semana_label || '');
+            const totalSem = rescMeta.lastIdx[sk] === idx ? Number((rescMeta.sums[sk] || 0).toFixed(2)) : '';
+            return {
+                'REF.': r.ref || '',
+                'MES': r.mes || '',
+                'SEMANA / FOLIO': r.folio || r.semana_label || r.semana_num || '',
+                'FECHA': r.fecha || '',
+                'ECONOMICO': r.economico || '',
+                'OPERADOR': r.operador || '',
+                'TIPO DE RESCATE': r.tipo_servicio || '',
+                'STATUS': r.status || 'listo',
+                'F. COMPROMISO': r.fecha_compromiso || '',
+                'RESPONSABLE': r.responsable || '',
+                'UBICACIÓN': r.ubicacion || '',
+                'PROVEEDOR 1': p[0] ? p[0].proveedor : '',
+                'FACTURA 1': p[0] ? p[0].factura : '',
+                'SUBTOTAL 1': p[0] ? p[0].subtotal : '',
+                'PROVEEDOR 2': p[1] ? p[1].proveedor : '',
+                'FACTURA 2': p[1] ? p[1].factura : '',
+                'SUBTOTAL 2': p[1] ? p[1].subtotal : '',
+                'PROVEEDOR 3': p[2] ? p[2].proveedor : '',
+                'FACTURA 3': p[2] ? p[2].factura : '',
+                'SUBTOTAL 3': p[2] ? p[2].subtotal : '',
+                'TOTAL': Number(r.total) || 0,
+                'DIAGNOSTICO': r.diagnostico || '',
+                'COMENTARIOS': r.comentarios || '',
+                'TOTAL X SEMANA': totalSem
+            };
+        });
+        const wsResc = xlsx.utils.json_to_sheet(rescRows.length ? rescRows : [{ 'REF.': 'Sin registros en el periodo' }]);
+        xlsx.utils.book_append_sheet(wb, wsResc, 'RESC.CARRETERO');
+
+        // 4. HOJA RESUMEN MENSUAL
+        const rm = rep.resumen_mes;
+        const wsResMes = xlsx.utils.json_to_sheet([
+            { 'MANTENIMIENTOS': 'CORRECTIVOS', 'CANTIDAD': rm.correctivos.cantidad, 'COSTO': rm.correctivos.costo, 'TARGET MENSUAL': rep.targets_mensuales.CORRECTIVO },
+            { 'MANTENIMIENTOS': 'PREVENTIVOS', 'CANTIDAD': rm.preventivos.cantidad, 'COSTO': rm.preventivos.costo, 'TARGET MENSUAL': rep.targets_mensuales.PREVENTIVO },
+            { 'MANTENIMIENTOS': 'RESC. CARRETERO', 'CANTIDAD': rm.rescates.cantidad, 'COSTO': rm.rescates.costo, 'TARGET MENSUAL': rep.targets_mensuales.RESCATE },
+            { 'MANTENIMIENTOS': 'TOTAL GENERAL', 'CANTIDAD': rm.total.cantidad, 'COSTO': rm.total.costo, 'TARGET MENSUAL': rep.targets_mensuales.TOTAL }
+        ]);
+        xlsx.utils.book_append_sheet(wb, wsResMes, 'RESUMEN MENSUAL');
+
+        // 5. HOJA GASTOS (HISTÓRICO)
+        const gastosRows = rep.resumen_historico.map(m => ({
+            'MES': m.mes,
+            'PREVENTIVO': m.preventivo,
+            'TARGET PREVENTIVO': rep.targets_mensuales.PREVENTIVO,
+            'CORRECTIVO': m.correctivo,
+            'TARGET CORRECTIVO': rep.targets_mensuales.CORRECTIVO,
+            'RESCATES CARRETEROS': m.rescate,
+            'TARGET RESCATES': rep.targets_mensuales.RESCATE,
+            'TOTAL': m.total,
+            'UNIDADES': m.unidades_total
+        }));
+        const wsGastos = xlsx.utils.json_to_sheet(gastosRows);
+        xlsx.utils.book_append_sheet(wb, wsGastos, 'GASTOS');
+
+        const buf = xlsx.write(wb, { type: 'buffer', bookType: 'xlsx' });
+        const sufijo = (rep.filtros && rep.filtros.mes && rep.filtros.mes !== 'TODOS') ? rep.filtros.mes : '2026_CONSOLIDADO';
+        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        res.setHeader('Content-Disposition', `attachment; filename="Bitacora_Gastos_Taller_${sufijo}.xlsx"`);
+        res.send(buf);
+    } catch (err) {
+        console.error('[Export Excel Semanal Error]:', err);
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+app.post('/api/reportes/semanal/registro', async (req, res) => {
+    try {
+        const b = req.body || {};
+        const fechaISO = normalizarFechaISO_Gasto(b.fecha) || getMxDateISO();
+        const semOp = getSemanaOperativaLunSab(fechaISO);
+        const mes = String(b.mes || NUM_TO_MES_NOMBRE[fechaISO.slice(5, 7)] || 'DICIEMBRE').toUpperCase();
+        const provs = normalizarListaProveedores(b.proveedores, b.proveedor, b.factura, b.total);
+        const totalCalc = provs.reduce((s, p) => s + (Number(p.subtotal) || 0), 0);
+        const total = Number(b.total) > 0 ? Number(Number(b.total).toFixed(2)) : Number(totalCalc.toFixed(2));
+        const item = {
+            id: b.id || `MANUAL-${Date.now()}`,
+            categoria: String(b.categoria || 'CORRECTIVO').toUpperCase(),
+            ref: String(b.ref || '').trim() || `M-${String(Date.now()).slice(-4)}`,
+            mes,
+            semana_num: Number(b.semana_num) || semOp.num,
+            semana_rango: b.semana_rango || semOp.rango,
+            folio: String(b.folio || '').trim(),
+            fecha: fechaISO,
+            economico: String(b.economico || '').trim(),
+            operador: String(b.operador || '').trim(),
+            tipo_servicio: String(b.tipo_servicio || '').trim() || (String(b.categoria).toUpperCase() === 'PREVENTIVO' ? 'preventivo' : (String(b.categoria).toUpperCase() === 'RESCATE' ? 'rescate proveedor' : 'correctivo larmont')),
+            status: String(b.status || 'listo').trim(),
+            fecha_compromiso: normalizarFechaISO_Gasto(b.fecha_compromiso) || fechaISO,
+            responsable: String(b.responsable || 'Taller').trim(),
+            ubicacion: String(b.ubicacion || 'Apodaca').trim(),
+            proveedores: provs,
+            piezas: String(b.piezas || '').trim(),
+            cantidad: Number(b.cantidad) || 1,
+            total,
+            diagnostico: String(b.diagnostico || '').trim(),
+            comentarios: String(b.comentarios || '').trim(),
+            origen: b.origen || 'manual',
+            origen_ref_id: b.origen_ref_id || null
+        };
+        if (dbERP && typeof dbERP.guardarGastoSemanal === 'function') {
+            await dbERP.guardarGastoSemanal(item);
+        }
+        broadcastSSE('gastos_semanales_updated', { id: item.id, accion: 'crear' });
+        res.json({ success: true, registro: item });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+app.put('/api/reportes/semanal/registro/:id', async (req, res) => {
+    try {
+        const regId = String(req.params.id || '').trim();
+        const b = req.body || {};
+        const fechaISO = normalizarFechaISO_Gasto(b.fecha) || getMxDateISO();
+        const semOp = getSemanaOperativaLunSab(fechaISO);
+        const mes = String(b.mes || NUM_TO_MES_NOMBRE[fechaISO.slice(5, 7)] || 'DICIEMBRE').toUpperCase();
+        const provs = normalizarListaProveedores(b.proveedores, b.proveedor, b.factura, b.total);
+        const totalCalc = provs.reduce((s, p) => s + (Number(p.subtotal) || 0), 0);
+        const total = Number(b.total) > 0 ? Number(Number(b.total).toFixed(2)) : Number(totalCalc.toFixed(2));
+        const isLive = regId.startsWith('LIVE-');
+        const targetId = isLive ? `OVR-${regId}` : regId;
+        const item = {
+            id: targetId,
+            categoria: String(b.categoria || 'CORRECTIVO').toUpperCase(),
+            ref: String(b.ref || '').trim(),
+            mes,
+            semana_num: Number(b.semana_num) || semOp.num,
+            semana_rango: b.semana_rango || semOp.rango,
+            folio: String(b.folio || '').trim(),
+            fecha: fechaISO,
+            economico: String(b.economico || '').trim(),
+            operador: String(b.operador || '').trim(),
+            tipo_servicio: String(b.tipo_servicio || '').trim(),
+            status: String(b.status || 'listo').trim(),
+            fecha_compromiso: normalizarFechaISO_Gasto(b.fecha_compromiso) || fechaISO,
+            responsable: String(b.responsable || 'Taller').trim(),
+            ubicacion: String(b.ubicacion || 'Apodaca').trim(),
+            proveedores: provs,
+            piezas: String(b.piezas || '').trim(),
+            cantidad: Number(b.cantidad) || 1,
+            total,
+            diagnostico: String(b.diagnostico || '').trim(),
+            comentarios: String(b.comentarios || '').trim(),
+            origen: b.origen || 'manual_edit',
+            origen_ref_id: isLive ? regId : (b.origen_ref_id || null)
+        };
+        if (dbERP && typeof dbERP.guardarGastoSemanal === 'function') {
+            await dbERP.guardarGastoSemanal(item);
+        }
+        broadcastSSE('gastos_semanales_updated', { id: item.id, accion: 'editar' });
+        res.json({ success: true, registro: item });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+app.delete('/api/reportes/semanal/registro/:id', async (req, res) => {
+    try {
+        const regId = String(req.params.id || '').trim();
+        if (dbERP && typeof dbERP.eliminarGastoSemanal === 'function') {
+            await dbERP.eliminarGastoSemanal(regId);
+        }
+        broadcastSSE('gastos_semanales_updated', { id: regId, accion: 'eliminar' });
+        res.json({ success: true });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+app.get('/api/preventivos/bitacora', async (req, res) => {
+    if (req.query.sync === 'true' || !cachePreventivosFirestore || (Date.now() - ultimoSyncFirestore > 15000)) {
+        try {
+            await sincronizarPreventivosConFirestore(true);
+        } catch(e) {}
+    }
     let bitacora = getBitacoraPreventivos();
     const unidadParam = req.query.unidad ? String(req.query.unidad).trim() : null;
     if (unidadParam) {
@@ -7620,8 +8545,8 @@ app.listen(PORT, '0.0.0.0', () => {
         try { sincronizarPreventivosConFirestore(true); } catch(e) {}
     }, 1500);
 
-    // Intervalo de actualización en segundo plano con Diésel Firestore cada 5 minutos
+    // Intervalo de actualización en segundo plano con Diésel Firestore cada 45 segundos
     setInterval(() => {
-        try { sincronizarPreventivosConFirestore(false); } catch(e) {}
-    }, 300000);
+        try { sincronizarPreventivosConFirestore(true); } catch(e) {}
+    }, 45000);
 });

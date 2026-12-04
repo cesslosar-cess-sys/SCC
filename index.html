@@ -2022,6 +2022,213 @@
             </div>
         </div>
 
+        <!-- SECCIÓN GERENCIAL: REPORTE SEMANAL & MENSUAL DE GASTOS (JUL-NOV HISTÓRICO + DICIEMBRE+ EN VIVO) -->
+        <div id="seccion-reporte-semanal-gastos" class="bg-[#1E1E1E] border border-[#C59B27]/50 rounded-2xl p-4 sm:p-5 shadow-2xl flex flex-col gap-4 mt-2">
+            <!-- Encabezado y Acciones -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-[#3A3D42]">
+                <div>
+                    <h2 class="text-sm sm:text-base font-black text-white flex items-center gap-2">
+                        <i class="fa-solid fa-file-invoice-dollar text-[#C59B27]"></i>
+                        Reporte Semanal &amp; Mensual de Gastos (Gerencial)
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#C59B27]/20 text-[#DFB743] border border-[#C59B27]/40">Corte Lunes a Sábado</span>
+                    </h2>
+                    <p class="text-[11px] text-slate-400 mt-0.5">
+                        Histórico Jul–Nov 2026 integrado + alimentación automática en vivo desde Diciembre 2026 (Taller, Almacén, Preventivos y Rescates).
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="abrirModalGastoSemanal()" class="bg-[#282A2E] hover:bg-[#3A3D42] text-[#DFB743] border border-[#C59B27]/50 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-plus"></i> Registrar Gasto / Factura
+                    </button>
+                    <button type="button" onclick="descargarExcelReporteSemanal()" class="bg-[#107c41] hover:bg-[#0f6b38] text-white px-3.5 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 shadow-lg transition">
+                        <i class="fa-solid fa-file-excel"></i> Descargar Excel 5 Hojas (.xlsx)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filtros Operativos (Mes / Semana Lun-Sáb / Categoría / Búsqueda) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 bg-[#141518] p-3 rounded-xl border border-[#3A3D42]">
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Mes de Reporte</label>
+                    <select id="rep-sem-filtro-mes" onchange="onCambioFiltroMesSemanal()" class="w-full bg-[#1E1E1E] border border-[#3A3D42] rounded-lg px-2.5 py-1.5 text-xs text-white font-bold focus:outline-none focus:border-[#C59B27]">
+                        <option value="TODOS">Todos (Jul – Dic 2026)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Semana (Lun a Sáb)</label>
+                    <select id="rep-sem-filtro-semana" onchange="cargarReporteSemanalGastos()" class="w-full bg-[#1E1E1E] border border-[#3A3D42] rounded-lg px-2.5 py-1.5 text-xs text-white font-bold focus:outline-none focus:border-[#C59B27]">
+                        <option value="TODAS">Todas las semanas</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Tipo de Mantenimiento</label>
+                    <select id="rep-sem-filtro-cat" onchange="cargarReporteSemanalGastos()" class="w-full bg-[#1E1E1E] border border-[#3A3D42] rounded-lg px-2.5 py-1.5 text-xs text-white font-bold focus:outline-none focus:border-[#C59B27]">
+                        <option value="TODAS">Todos los tipos</option>
+                        <option value="CORRECTIVO">Correctivos</option>
+                        <option value="PREVENTIVO">Preventivos</option>
+                        <option value="RESCATE">Rescates Carreteros</option>
+                    </select>
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Buscar Económico, Folio, Proveedor, Factura o Falla</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass text-slate-500 text-xs absolute left-3 top-2.5"></i>
+                        <input type="text" id="rep-sem-busqueda" oninput="filtrarTablaReporteSemanal()" placeholder="Ej: 4125, Difrenosa, 85, F-2993..." class="w-full bg-[#1E1E1E] border border-[#3A3D42] rounded-lg pl-8 pr-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#C59B27]">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 Tarjetas KPI vs Target Gerencial Mensual -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="bg-[#141518] border border-blue-800/50 rounded-xl p-3 flex flex-col gap-1">
+                    <div class="flex justify-between items-center text-[10px] font-bold uppercase text-blue-300">
+                        <span>Correctivos (<span id="rep-sem-cnt-corr">0</span>)</span>
+                        <span id="rep-sem-badge-corr" class="px-1.5 py-0.5 rounded bg-blue-950 text-blue-300 font-mono">0%</span>
+                    </div>
+                    <div id="rep-sem-tot-corr" class="text-lg font-black text-white font-mono">$0.00</div>
+                    <div class="text-[10px] text-slate-400 font-mono">Target: <span id="rep-sem-tgt-corr">$514,286.08</span></div>
+                </div>
+                <div class="bg-[#141518] border border-emerald-800/50 rounded-xl p-3 flex flex-col gap-1">
+                    <div class="flex justify-between items-center text-[10px] font-bold uppercase text-emerald-300">
+                        <span>Preventivos (<span id="rep-sem-cnt-prev">0</span>)</span>
+                        <span id="rep-sem-badge-prev" class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 font-mono">0%</span>
+                    </div>
+                    <div id="rep-sem-tot-prev" class="text-lg font-black text-white font-mono">$0.00</div>
+                    <div class="text-[10px] text-slate-400 font-mono">Target: <span id="rep-sem-tgt-prev">$126,936.51</span></div>
+                </div>
+                <div class="bg-[#141518] border border-amber-700/50 rounded-xl p-3 flex flex-col gap-1">
+                    <div class="flex justify-between items-center text-[10px] font-bold uppercase text-amber-300">
+                        <span>Rescates Ruta (<span id="rep-sem-cnt-resc">0</span>)</span>
+                        <span id="rep-sem-badge-resc" class="px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 font-mono">0%</span>
+                    </div>
+                    <div id="rep-sem-tot-resc" class="text-lg font-black text-white font-mono">$0.00</div>
+                    <div class="text-[10px] text-slate-400 font-mono">Target: <span id="rep-sem-tgt-resc">$126,521.44</span></div>
+                </div>
+                <div class="bg-[#141518] border border-[#C59B27]/60 rounded-xl p-3 flex flex-col gap-1">
+                    <div class="flex justify-between items-center text-[10px] font-bold uppercase text-[#DFB743]">
+                        <span>Total Periodo (<span id="rep-sem-cnt-tot">0</span>)</span>
+                        <span id="rep-sem-badge-tot" class="px-1.5 py-0.5 rounded bg-[#C59B27]/20 text-[#DFB743] font-mono">0%</span>
+                    </div>
+                    <div id="rep-sem-tot-gen" class="text-lg font-black text-[#DFB743] font-mono">$0.00</div>
+                    <div class="text-[10px] text-slate-400 font-mono">Target Global: <span id="rep-sem-tgt-tot">$767,744.03</span></div>
+                </div>
+            </div>
+
+            <!-- 3 Gráficas Gerenciales -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div class="bg-[#141518] border border-[#3A3D42] rounded-xl p-3.5 flex flex-col gap-2">
+                    <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
+                        <i class="fa-solid fa-chart-column text-[#C59B27]"></i> Tendencia Mensual vs Target ($767.7k)
+                    </h3>
+                    <div class="h-56 relative">
+                        <canvas id="chart-gastos-mensual"></canvas>
+                    </div>
+                </div>
+                <div class="bg-[#141518] border border-[#3A3D42] rounded-xl p-3.5 flex flex-col gap-2">
+                    <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
+                        <i class="fa-solid fa-calendar-week text-cyan-400"></i> Desglose Semanal (TOTAL X SEMANA)
+                    </h3>
+                    <div class="h-56 relative">
+                        <canvas id="chart-gastos-semanal"></canvas>
+                    </div>
+                </div>
+                <div class="bg-[#141518] border border-[#3A3D42] rounded-xl p-3.5 flex flex-col gap-2">
+                    <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
+                        <i class="fa-solid fa-ranking-star text-emerald-400"></i> Top Proveedores e Inventario
+                    </h3>
+                    <div class="h-56 relative">
+                        <canvas id="chart-gastos-proveedores"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resumen TOTAL X SEMANA (Tarjetas Rápidas Lunes-Sábado) -->
+            <div class="bg-[#141518] border border-[#3A3D42] rounded-xl p-3">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-[11px] font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-calendar-days text-[#C59B27]"></i> Cortes Semanales (Lunes a Sábado)
+                    </span>
+                    <span class="text-[10px] text-slate-400 font-mono">Clic en una semana para filtrar</span>
+                </div>
+                <div id="rep-sem-cards-semanas" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Sub-pestañas estilo hojas de Excel -->
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#3A3D42] pb-2">
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="cambiarTabReporteSemanal('TODOS')" id="tab-rep-sem-TODOS" class="px-3 py-1.5 rounded-lg text-xs font-black bg-[#C59B27] text-black transition">Todos (<span id="cnt-tab-todos">0</span>)</button>
+                    <button type="button" onclick="cambiarTabReporteSemanal('CORRECTIVO')" id="tab-rep-sem-CORRECTIVO" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#141518] text-slate-300 border border-[#3A3D42] hover:text-white transition">Correctivos (<span id="cnt-tab-corr">0</span>)</button>
+                    <button type="button" onclick="cambiarTabReporteSemanal('PREVENTIVO')" id="tab-rep-sem-PREVENTIVO" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#141518] text-slate-300 border border-[#3A3D42] hover:text-white transition">Preventivos (<span id="cnt-tab-prev">0</span>)</button>
+                    <button type="button" onclick="cambiarTabReporteSemanal('RESCATE')" id="tab-rep-sem-RESCATE" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#141518] text-slate-300 border border-[#3A3D42] hover:text-white transition">Rescates (<span id="cnt-tab-resc">0</span>)</button>
+                    <button type="button" onclick="cambiarTabReporteSemanal('RESUMEN')" id="tab-rep-sem-RESUMEN" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#141518] text-slate-300 border border-[#3A3D42] hover:text-white transition">Resumen Mensual &amp; Top Unidades</button>
+                </div>
+                <span id="rep-sem-resumen-conteo" class="text-[11px] font-mono text-slate-400">Mostrando 0 registros</span>
+            </div>
+
+            <!-- Tabla Detallada de Registros (CORRECTIVOS / PREVENTIVOS / RESCATES) -->
+            <div id="rep-sem-contenedor-tabla" class="overflow-x-auto max-h-[460px] overflow-y-auto custom-scroll rounded-xl border border-[#3A3D42]">
+                <table class="w-full text-left border-collapse text-xs min-w-[1040px]">
+                    <thead class="bg-[#141518] text-[10px] uppercase tracking-wider text-slate-400 sticky top-0 z-10 border-b border-[#3A3D42]">
+                        <tr>
+                            <th class="p-2.5">REF. / Tipo</th>
+                            <th class="p-2.5">Mes / Semana (Lun-Sáb)</th>
+                            <th class="p-2.5">Folio</th>
+                            <th class="p-2.5">Fecha</th>
+                            <th class="p-2.5">Económico</th>
+                            <th class="p-2.5">Operador / Suc.</th>
+                            <th class="p-2.5">Proveedores (1..4) y Facturas</th>
+                            <th class="p-2.5 text-right">Total</th>
+                            <th class="p-2.5">Diagnóstico / Comentarios</th>
+                            <th class="p-2.5 text-center">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rep-sem-tbody" class="divide-y divide-[#3A3D42]/40">
+                        <tr><td colspan="10" class="p-6 text-center text-slate-400">Cargando reporte semanal...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Vista Tab RESUMEN MENSUAL Y TOP UNIDADES -->
+            <div id="rep-sem-contenedor-resumen" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="bg-[#141518] border border-[#3A3D42] rounded-xl p-3 overflow-x-auto">
+                    <h4 class="text-xs font-bold text-white mb-2 flex items-center gap-1.5">
+                        <i class="fa-solid fa-table text-[#C59B27]"></i> Comparativo Mensual Histórico (Jul – Dic 2026)
+                    </h4>
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead class="text-[10px] uppercase text-slate-400 border-b border-[#3A3D42]">
+                            <tr>
+                                <th class="py-1.5 px-2">Mes</th>
+                                <th class="py-1.5 px-2 text-right text-emerald-400">Preventivo</th>
+                                <th class="py-1.5 px-2 text-right text-blue-400">Correctivo</th>
+                                <th class="py-1.5 px-2 text-right text-amber-400">Rescates</th>
+                                <th class="py-1.5 px-2 text-right text-[#DFB743]">Total</th>
+                                <th class="py-1.5 px-2 text-center">Unid.</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rep-sem-tbody-historico" class="divide-y divide-[#282A2E]"></tbody>
+                    </table>
+                </div>
+                <div class="bg-[#141518] border border-[#3A3D42] rounded-xl p-3 overflow-x-auto">
+                    <h4 class="text-xs font-bold text-white mb-2 flex items-center gap-1.5">
+                        <i class="fa-solid fa-truck-monster text-rose-400"></i> Top Unidades con Mayor Inversión (Periodo Filtrado)
+                    </h4>
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead class="text-[10px] uppercase text-slate-400 border-b border-[#3A3D42]">
+                            <tr>
+                                <th class="py-1.5 px-2">Económico</th>
+                                <th class="py-1.5 px-2 text-center">Eventos</th>
+                                <th class="py-1.5 px-2 text-right text-emerald-400">Prev.</th>
+                                <th class="py-1.5 px-2 text-right text-blue-400">Corr.</th>
+                                <th class="py-1.5 px-2 text-right text-amber-400">Resc.</th>
+                                <th class="py-1.5 px-2 text-right text-[#DFB743]">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rep-sem-tbody-top-unidades" class="divide-y divide-[#282A2E]"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <!-- BOTONES FLOTANTES MÓVILES (DICTADO GLOBAL Y CÁMARA DOCUMENTOS) -->
@@ -2324,7 +2531,7 @@
     <!-- MODAL: EDICIÓN RÁPIDA (OPTIMIZADA PARA TECLADO EN PC Y CELULAR) -->
     <!-- ======================================================== -->
     <div id="modal-edicion-rapida" class="fixed inset-0 bg-black/85 backdrop-blur-sm hidden flex justify-center items-center z-50 p-4">
-        <div class="bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl w-full max-w-md p-5 flex flex-col shadow-2xl animate-in fade-in duration-150">
+        <div class="bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl w-full max-w-md p-5 flex flex-col shadow-2xl animate-in fade-in duration-150 max-h-[92vh] overflow-y-auto custom-scroll">
             <div class="flex justify-between items-center mb-3 pb-2 border-b border-[#3A3D42]">
                 <div class="flex items-center gap-2">
                     <div class="w-8 h-8 rounded-lg bg-[#C59B27] text-black flex items-center justify-center font-black">
@@ -2409,21 +2616,53 @@
                         <option value="externo">Taller Externo (Proveedor Foráneo)</option>
                     </select>
 
-                    <!-- Campos condicionales para Taller Externo / Proveedor -->
+                    <!-- Campos condicionales / Desglose Multi-Proveedor (1..4) -->
                     <div id="contenedor-campos-externo" class="hidden flex flex-col gap-2 pt-2 border-t border-[#3A3D42]/60">
                         <div class="grid grid-cols-2 gap-2">
                             <div>
-                                <label class="block text-[10px] text-slate-400 font-bold mb-0.5">Proveedor / Taller Externo</label>
-                                <input type="text" id="edit-rapido-proveedor" placeholder="Ej: Kenworth / Llantera" class="w-full bg-[#1E1E1E] border border-[#3A3D42] rounded-lg p-1.5 text-white text-xs focus:outline-none focus:border-[#C59B27]">
+                                <label class="block text-[10px] text-slate-400 font-bold mb-0.5">Proveedor 1 / Externo</label>
+                                <input type="text" id="edit-rapido-proveedor" placeholder="Ej: Difrenosa / Inventario" class="w-full bg-[#1E1E1E] border border-[#3A3D42] rounded-lg p-1.5 text-white text-xs focus:outline-none focus:border-[#C59B27]">
                             </div>
                             <div>
-                                <label class="block text-[10px] text-slate-400 font-bold mb-0.5">N° Factura / Folio Externo</label>
+                                <label class="block text-[10px] text-slate-400 font-bold mb-0.5">Factura 1 / Folio</label>
                                 <input type="text" id="edit-rapido-factura" placeholder="Ej: F-98214" class="w-full bg-[#1E1E1E] border border-[#3A3D42] rounded-lg p-1.5 text-white text-xs focus:outline-none focus:border-[#C59B27]">
                             </div>
                         </div>
                         <div>
-                            <label class="block text-[10px] text-slate-400 font-bold mb-0.5">Costo Factura Externa ($ MXN)</label>
-                            <input type="number" id="edit-rapido-costo-externo" placeholder="0" class="w-full bg-[#1E1E1E] border border-[#3A3D42] rounded-lg p-1.5 text-white font-mono text-xs focus:outline-none focus:border-[#C59B27]">
+                            <label class="block text-[10px] text-slate-400 font-bold mb-0.5">Subtotal Proveedor 1 ($ MXN)</label>
+                            <input type="number" step="0.01" id="edit-rapido-costo-externo" placeholder="0" class="w-full bg-[#1E1E1E] border border-[#3A3D42] rounded-lg p-1.5 text-white font-mono text-xs focus:outline-none focus:border-[#C59B27]">
+                        </div>
+                    </div>
+                    <div class="pt-1">
+                        <button type="button" onclick="toggleMultiProveedorEdicionRapida()" class="text-[10px] text-indigo-300 hover:text-white font-bold flex items-center gap-1 transition">
+                            <i class="fa-solid fa-layer-group"></i> <span id="lbl-toggle-multiprov-rapido">+ Desglosar Multi-Proveedor (1 a 4 Facturas / Proveedores)</span>
+                        </button>
+                        <div id="contenedor-multiprov-rapido" class="hidden flex flex-col gap-1.5 mt-2 p-2 rounded-lg bg-[#1E1E1E] border border-[#3A3D42]">
+                            <div class="grid grid-cols-12 gap-1 text-[9px] text-slate-400 font-bold uppercase">
+                                <span class="col-span-5">Proveedor</span>
+                                <span class="col-span-3">Factura</span>
+                                <span class="col-span-4">Subtotal ($)</span>
+                            </div>
+                            <div class="grid grid-cols-12 gap-1">
+                                <input type="text" id="er-prov-1" placeholder="Prov 1" class="col-span-5 bg-[#141518] border border-[#3A3D42] rounded p-1 text-[11px] text-white">
+                                <input type="text" id="er-fact-1" placeholder="Fact 1" class="col-span-3 bg-[#141518] border border-[#3A3D42] rounded p-1 text-[11px] text-white font-mono">
+                                <input type="number" step="0.01" id="er-sub-1" placeholder="0.00" oninput="recalcularMultiProvRapido()" class="col-span-4 bg-[#141518] border border-[#3A3D42] rounded p-1 text-[11px] text-white font-mono">
+                            </div>
+                            <div class="grid grid-cols-12 gap-1">
+                                <input type="text" id="er-prov-2" placeholder="Prov 2" class="col-span-5 bg-[#141518] border border-[#3A3D42] rounded p-1 text-[11px] text-white">
+                                <input type="text" id="er-fact-2" placeholder="Fact 2" class="col-span-3 bg-[#141518] border border-[#3A3D42] rounded p-1 text-[11px] text-white font-mono">
+                                <input type="number" step="0.01" id="er-sub-2" placeholder="0.00" oninput="recalcularMultiProvRapido()" class="col-span-4 bg-[#141518] border border-[#3A3D42] rounded p-1 text-[11px] text-white font-mono">
+                            </div>
+                            <div class="grid grid-cols-12 gap-1">
+                                <input type="text" id="er-prov-3" placeholder="Prov 3" class="col-span-5 bg-[#141518] border border-[#3A3D42] rounded p-1 text-[11px] text-white">
+                                <input type="text" id="er-fact-3" placeholder="Fact 3" class="col-span-3 bg-[#141518] border border-[#3A3D42] rounded p-1 text-[11px] text-white font-mono">
+                                <input type="number" step="0.01" id="er-sub-3" placeholder="0.00" oninput="recalcularMultiProvRapido()" class="col-span-4 bg-[#141518] border border-[#3A3D42] rounded p-1 text-[11px] text-white font-mono">
+                            </div>
+                            <div class="grid grid-cols-12 gap-1">
+                                <input type="text" id="er-prov-4" placeholder="Prov 4" class="col-span-5 bg-[#141518] border border-[#3A3D42] rounded p-1 text-[11px] text-white">
+                                <input type="text" id="er-fact-4" placeholder="Fact 4" class="col-span-3 bg-[#141518] border border-[#3A3D42] rounded p-1 text-[11px] text-white font-mono">
+                                <input type="number" step="0.01" id="er-sub-4" placeholder="0.00" oninput="recalcularMultiProvRapido()" class="col-span-4 bg-[#141518] border border-[#3A3D42] rounded p-1 text-[11px] text-white font-mono">
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -2435,6 +2674,132 @@
                     <div class="flex gap-2 w-full sm:w-auto justify-end">
                         <button type="button" onclick="cerrarEdicionRapida()" class="bg-[#282A2E] hover:bg-[#3A3D42] text-slate-300 px-4 py-2 rounded-xl font-bold flex-1 sm:flex-initial">Cancelar</button>
                         <button type="submit" class="btn-cess-gold px-5 py-2 rounded-xl font-black shadow-lg flex-1 sm:flex-initial">Guardar Avance</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: REGISTRAR / EDITAR GASTO SEMANAL MULTIPROVEEDOR -->
+    <div id="modal-gasto-semanal" class="fixed inset-0 bg-black/85 backdrop-blur-sm hidden flex justify-center items-center z-50 p-4">
+        <div class="bg-[#1E1E1E] border border-[#C59B27]/60 rounded-2xl w-full max-w-2xl p-5 flex flex-col shadow-2xl overflow-y-auto max-h-[92vh] custom-scroll">
+            <div class="flex justify-between items-center mb-3 pb-2 border-b border-[#3A3D42]">
+                <h3 class="text-sm font-black text-white flex items-center gap-2">
+                    <i class="fa-solid fa-file-invoice-dollar text-[#C59B27]"></i>
+                    <span id="modal-gasto-sem-titulo">Registrar / Editar Gasto Semanal</span>
+                </h3>
+                <button type="button" onclick="cerrarModalGastoSemanal()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+            <form onsubmit="guardarModalGastoSemanal(event)" class="flex flex-col gap-3 text-xs">
+                <input type="hidden" id="gs-id" value="">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div>
+                        <label class="block font-bold text-slate-400 mb-1">Categoría *</label>
+                        <select id="gs-categoria" class="w-full bg-[#141518] border border-[#3A3D42] rounded-lg p-2 text-white font-bold text-xs focus:border-[#C59B27] focus:outline-none">
+                            <option value="CORRECTIVO">Correctivo</option>
+                            <option value="PREVENTIVO">Preventivo</option>
+                            <option value="RESCATE">Rescate Carretero</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-400 mb-1">Fecha *</label>
+                        <input type="date" id="gs-fecha" required class="w-full bg-[#141518] border border-[#3A3D42] rounded-lg p-2 text-white font-mono text-xs focus:border-[#C59B27] focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-400 mb-1">Económico / Unidad *</label>
+                        <input type="text" id="gs-economico" required placeholder="Ej: 85 o 2505" class="w-full bg-[#141518] border border-[#3A3D42] rounded-lg p-2 text-white font-bold text-xs focus:border-[#C59B27] focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-400 mb-1">Folio / Orden</label>
+                        <input type="text" id="gs-folio" placeholder="Ej: 4160" class="w-full bg-[#141518] border border-[#3A3D42] rounded-lg p-2 text-white font-mono text-xs focus:border-[#C59B27] focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div>
+                        <label class="block font-bold text-slate-400 mb-1">REF.</label>
+                        <input type="text" id="gs-ref" placeholder="Auto si vacío" class="w-full bg-[#141518] border border-[#3A3D42] rounded-lg p-2 text-white font-mono text-xs focus:border-[#C59B27] focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-400 mb-1">Operador</label>
+                        <input type="text" id="gs-operador" class="w-full bg-[#141518] border border-[#3A3D42] rounded-lg p-2 text-white text-xs focus:border-[#C59B27] focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-400 mb-1">Responsable</label>
+                        <input type="text" id="gs-responsable" placeholder="Ej: Gabriel / Martin" class="w-full bg-[#141518] border border-[#3A3D42] rounded-lg p-2 text-white text-xs focus:border-[#C59B27] focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-400 mb-1">Ubicación / Sucursal</label>
+                        <input type="text" id="gs-ubicacion" placeholder="Apodaca / Querétaro" class="w-full bg-[#141518] border border-[#3A3D42] rounded-lg p-2 text-white text-xs focus:border-[#C59B27] focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block font-bold text-slate-400 mb-1">Tipo de Servicio / Rescate</label>
+                        <input type="text" id="gs-tipo" placeholder="correctivo larmont / preventivo / rescate proveedor" class="w-full bg-[#141518] border border-[#3A3D42] rounded-lg p-2 text-white text-xs focus:border-[#C59B27] focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-400 mb-1">Estatus</label>
+                        <select id="gs-status" class="w-full bg-[#141518] border border-[#3A3D42] rounded-lg p-2 text-white text-xs focus:border-[#C59B27] focus:outline-none">
+                            <option value="listo">listo</option>
+                            <option value="proceso">proceso</option>
+                            <option value="mayor">mayor</option>
+                            <option value="pendiente">pendiente</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="bg-[#141518] p-3 rounded-xl border border-[#3A3D42] flex flex-col gap-2">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[10px] font-black text-[#DFB743] uppercase tracking-wider">Desglose Proveedores y Facturas (1 a 4)</span>
+                        <span class="text-xs font-mono font-black text-emerald-400">Total: <span id="gs-total-preview">$0.00</span></span>
+                    </div>
+                    <div class="grid grid-cols-12 gap-1.5 text-[10px] text-slate-400 font-bold">
+                        <span class="col-span-5">PROVEEDOR</span>
+                        <span class="col-span-3">FACTURA</span>
+                        <span class="col-span-4">SUBTOTAL ($)</span>
+                    </div>
+                    <div class="grid grid-cols-12 gap-1.5">
+                        <input type="text" id="gs-prov-1" placeholder="Proveedor 1 / inventario" class="col-span-5 bg-[#1E1E1E] border border-[#3A3D42] rounded-lg p-1.5 text-white text-xs">
+                        <input type="text" id="gs-fact-1" placeholder="Factura 1" class="col-span-3 bg-[#1E1E1E] border border-[#3A3D42] rounded-lg p-1.5 text-white text-xs font-mono">
+                        <input type="number" step="0.01" id="gs-sub-1" placeholder="0.00" oninput="recalcularTotalModalGasto()" class="col-span-4 bg-[#1E1E1E] border border-[#3A3D42] rounded-lg p-1.5 text-white text-xs font-mono">
+                    </div>
+                    <div class="grid grid-cols-12 gap-1.5">
+                        <input type="text" id="gs-prov-2" placeholder="Proveedor 2" class="col-span-5 bg-[#1E1E1E] border border-[#3A3D42] rounded-lg p-1.5 text-white text-xs">
+                        <input type="text" id="gs-fact-2" placeholder="Factura 2" class="col-span-3 bg-[#1E1E1E] border border-[#3A3D42] rounded-lg p-1.5 text-white text-xs font-mono">
+                        <input type="number" step="0.01" id="gs-sub-2" placeholder="0.00" oninput="recalcularTotalModalGasto()" class="col-span-4 bg-[#1E1E1E] border border-[#3A3D42] rounded-lg p-1.5 text-white text-xs font-mono">
+                    </div>
+                    <div class="grid grid-cols-12 gap-1.5">
+                        <input type="text" id="gs-prov-3" placeholder="Proveedor 3" class="col-span-5 bg-[#1E1E1E] border border-[#3A3D42] rounded-lg p-1.5 text-white text-xs">
+                        <input type="text" id="gs-fact-3" placeholder="Factura 3" class="col-span-3 bg-[#1E1E1E] border border-[#3A3D42] rounded-lg p-1.5 text-white text-xs font-mono">
+                        <input type="number" step="0.01" id="gs-sub-3" placeholder="0.00" oninput="recalcularTotalModalGasto()" class="col-span-4 bg-[#1E1E1E] border border-[#3A3D42] rounded-lg p-1.5 text-white text-xs font-mono">
+                    </div>
+                    <div class="grid grid-cols-12 gap-1.5">
+                        <input type="text" id="gs-prov-4" placeholder="Proveedor 4" class="col-span-5 bg-[#1E1E1E] border border-[#3A3D42] rounded-lg p-1.5 text-white text-xs">
+                        <input type="text" id="gs-fact-4" placeholder="Factura 4" class="col-span-3 bg-[#1E1E1E] border border-[#3A3D42] rounded-lg p-1.5 text-white text-xs font-mono">
+                        <input type="number" step="0.01" id="gs-sub-4" placeholder="0.00" oninput="recalcularTotalModalGasto()" class="col-span-4 bg-[#1E1E1E] border border-[#3A3D42] rounded-lg p-1.5 text-white text-xs font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-slate-400 font-bold mb-0.5">Total Manual Directo ($) (si aplica)</label>
+                        <input type="number" step="0.01" id="gs-total-manual" placeholder="Se calcula automáticamente de los subtotales si se deja en 0" class="w-full bg-[#1E1E1E] border border-[#3A3D42] rounded-lg p-1.5 text-emerald-300 font-mono font-bold text-xs">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-400 mb-1">Diagnóstico / Piezas o Trabajo Realizado</label>
+                    <textarea id="gs-diagnostico" rows="2" class="w-full bg-[#141518] border border-[#3A3D42] rounded-lg p-2 text-white text-xs focus:border-[#C59B27] focus:outline-none"></textarea>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-400 mb-1">Comentarios</label>
+                    <input type="text" id="gs-comentarios" class="w-full bg-[#141518] border border-[#3A3D42] rounded-lg p-2 text-white text-xs focus:border-[#C59B27] focus:outline-none">
+                </div>
+
+                <div class="pt-2 border-t border-[#3A3D42] flex justify-between items-center">
+                    <button type="button" id="btn-gs-eliminar" onclick="eliminarGastoSemanalDesdeModal()" class="hidden bg-red-950/60 hover:bg-red-900 text-red-300 border border-red-700/60 px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-trash-can"></i> Eliminar
+                    </button>
+                    <div class="flex gap-2 ml-auto">
+                        <button type="button" onclick="cerrarModalGastoSemanal()" class="px-4 py-2 rounded-xl bg-[#282A2E] text-slate-300 font-bold">Cancelar</button>
+                        <button type="submit" class="btn-cess-gold px-5 py-2 rounded-xl font-black shadow-lg">Guardar Registro</button>
                     </div>
                 </div>
             </form>
@@ -3061,7 +3426,7 @@
                     </div>
                     <div>
                         <h3 class="text-sm font-bold text-white">Agregar Detección / A Considerar</h3>
-                        <p class="text-[11px] text-slate-400">Tómame en cuenta: unidad operando en carretera para programar en taller próximos días</p>
+                        <p class="text-[11px] text-slate-400">Registro preventivo de anomalía técnica para programación en taller</p>
                     </div>
                 </div>
                 <button onclick="cerrarModalNuevaDeteccion()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
@@ -3847,6 +4212,24 @@
                 <div>
                     <label class="block font-bold text-slate-400 mb-1">Notas / Detalle de Conclusión</label>
                     <textarea id="edit-rescate-notas" rows="2" class="w-full bg-[#141518] border border-[#3A3D42] rounded-xl p-2 text-white text-xs focus:border-amber-500 focus:outline-none"></textarea>
+                </div>
+                <div class="bg-[#141518] p-2.5 rounded-xl border border-[#3A3D42] flex flex-col gap-1.5">
+                    <span class="text-[10px] font-bold text-amber-300 uppercase">Desglose Proveedores / Facturas Rescate (Opcional 1 a 3)</span>
+                    <div class="grid grid-cols-12 gap-1">
+                        <input type="text" id="er-resc-prov-1" placeholder="Proveedor 1" class="col-span-5 bg-[#1E1E1E] border border-[#3A3D42] rounded p-1 text-[11px] text-white">
+                        <input type="text" id="er-resc-fact-1" placeholder="Factura 1" class="col-span-3 bg-[#1E1E1E] border border-[#3A3D42] rounded p-1 text-[11px] text-white font-mono">
+                        <input type="number" step="0.01" id="er-resc-sub-1" placeholder="Subtotal 1" oninput="recalcularMultiProvRescate()" class="col-span-4 bg-[#1E1E1E] border border-[#3A3D42] rounded p-1 text-[11px] text-white font-mono">
+                    </div>
+                    <div class="grid grid-cols-12 gap-1">
+                        <input type="text" id="er-resc-prov-2" placeholder="Proveedor 2" class="col-span-5 bg-[#1E1E1E] border border-[#3A3D42] rounded p-1 text-[11px] text-white">
+                        <input type="text" id="er-resc-fact-2" placeholder="Factura 2" class="col-span-3 bg-[#1E1E1E] border border-[#3A3D42] rounded p-1 text-[11px] text-white font-mono">
+                        <input type="number" step="0.01" id="er-resc-sub-2" placeholder="Subtotal 2" oninput="recalcularMultiProvRescate()" class="col-span-4 bg-[#1E1E1E] border border-[#3A3D42] rounded p-1 text-[11px] text-white font-mono">
+                    </div>
+                    <div class="grid grid-cols-12 gap-1">
+                        <input type="text" id="er-resc-prov-3" placeholder="Proveedor 3" class="col-span-5 bg-[#1E1E1E] border border-[#3A3D42] rounded p-1 text-[11px] text-white">
+                        <input type="text" id="er-resc-fact-3" placeholder="Factura 3" class="col-span-3 bg-[#1E1E1E] border border-[#3A3D42] rounded p-1 text-[11px] text-white font-mono">
+                        <input type="number" step="0.01" id="er-resc-sub-3" placeholder="Subtotal 3" oninput="recalcularMultiProvRescate()" class="col-span-4 bg-[#1E1E1E] border border-[#3A3D42] rounded p-1 text-[11px] text-white font-mono">
+                    </div>
                 </div>
                 <div class="pt-2 border-t border-[#3A3D42] flex justify-between items-center mt-1">
                     <button type="button" onclick="eliminarRescateDirecto(document.getElementById('edit-rescate-id').value, true)" class="bg-red-950/60 hover:bg-red-900 text-red-300 border border-red-700/60 px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5 transition">
@@ -4643,6 +5026,17 @@
                                 const m = msg.nuevoMovimiento;
                                 mostrarToast(`[${m.hora}] ${m.descripcion}`);
                             }
+                        } else if (msg.type === 'preventivos_updated') {
+                            if (typeof cargarPreventivos === 'function') {
+                                cargarPreventivos(false).catch(() => {});
+                            }
+                            if (vistaActual === 'analitica' && typeof renderizarTorreControl === 'function') {
+                                renderizarTorreControl().catch(() => {});
+                            }
+                        } else if (msg.type === 'gastos_semanales_updated') {
+                            if (vistaActual === 'analitica' && typeof cargarReporteSemanalGastos === 'function') {
+                                cargarReporteSemanalGastos().catch(() => {});
+                            }
                         }
                     } catch (err) {
                         console.warn('[SSE Parse Error]:', err);
@@ -4764,7 +5158,12 @@
                         }
 
                         // C) REFACCIONES / PIEZAS (El servidor central es la fuente oficial)
-                        if (Array.isArray(su.piezas) && su.piezas.length > 0) {
+                        if (su.estado === 'considerar' && !su.folio_almacen) {
+                            su.piezas = [];
+                            su.costo_refacciones = 0;
+                            su.costo_preventivo = 0;
+                            su.costo_correctivo = 0;
+                        } else if (Array.isArray(su.piezas) && su.piezas.length > 0) {
                             // Si el servidor ya tiene piezas del folio, conservar sólo servicios externos únicos del cliente
                             const piezasLocalesExternas = (Array.isArray(lu.piezas) ? lu.piezas : []).filter(lp => {
                                 if (!lp) return false;
@@ -5521,9 +5920,6 @@
                             <span class="text-[10px] font-bold bg-[#141518] border border-[#3A3D42] px-2 py-0.5 rounded-full text-slate-300">
                                 ${unidad.sucursal || 'Patio'}
                             </span>
-                            <span class="text-[9px] font-bold bg-indigo-950/80 border border-indigo-700/60 px-2 py-0.5 rounded-full text-indigo-300 flex items-center gap-1">
-                                <i class="fa-solid fa-road text-[8px]"></i> En ruta / Tómame en cuenta
-                            </span>
                         </div>
                         <div class="flex items-center gap-1">
                             <span class="text-[10px] font-black px-2 py-0.5 rounded-full border ${prioridadColor}">
@@ -5538,7 +5934,6 @@
                     <div class="bg-[#141518] p-2.5 rounded-xl border border-purple-900/40 text-xs flex flex-col gap-1.5">
                         <span class="text-[10px] text-purple-300 font-bold uppercase tracking-wider block">Situación / Anomalía</span>
                         <p class="text-slate-200 line-clamp-3 leading-relaxed">${unidad.situacion_detectada || unidad.reporte || unidad.defecto || 'Sin detalle de anomalía'}</p>
-                        ${unidad.costo > 0 ? `<div class="pt-1 border-t border-[#3A3D42]/40 flex justify-between text-[10px] text-slate-400 font-mono"><span>Estimado:</span> <strong class="text-purple-300">${formatearMoneda(unidad.costo)}</strong></div>` : ''}
                     </div>
 
                     <div class="pt-1 flex flex-col gap-1">
@@ -5893,6 +6288,24 @@
             const inpCostExt = document.getElementById('edit-rapido-costo-externo');
             if (inpCostExt) inpCostExt.value = u.costo_externo || '';
 
+            const provsDet = Array.isArray(u.proveedores_detalle) ? u.proveedores_detalle : [];
+            for (let i = 1; i <= 4; i++) {
+                const pd = provsDet[i - 1] || (i === 1 && (u.proveedor_externo || u.factura_externa || u.costo_externo)
+                    ? { proveedor: u.proveedor_externo || '', factura: u.factura_externa || '', subtotal: u.costo_externo || '' }
+                    : {});
+                const eP = document.getElementById(`er-prov-${i}`);
+                const eF = document.getElementById(`er-fact-${i}`);
+                const eS = document.getElementById(`er-sub-${i}`);
+                if (eP) eP.value = pd.proveedor || '';
+                if (eF) eF.value = pd.factura || '';
+                if (eS) eS.value = pd.subtotal || '';
+            }
+            const contMulti = document.getElementById('contenedor-multiprov-rapido');
+            if (contMulti) {
+                if (provsDet.length > 0) contMulti.classList.remove('hidden');
+                else contMulti.classList.add('hidden');
+            }
+
             seleccionarEstadoRapido(u.estado || 'proceso');
             document.getElementById('modal-edicion-rapida').classList.remove('hidden');
 
@@ -6025,9 +6438,23 @@
             const fechaRefaccion = document.getElementById('edit-rapido-fecha').value || '';
 
             const tipoProcedimiento = document.getElementById('edit-rapido-procedimiento') ? document.getElementById('edit-rapido-procedimiento').value : 'correctivo';
-            const proveedorExterno = document.getElementById('edit-rapido-proveedor') ? document.getElementById('edit-rapido-proveedor').value.trim() : '';
-            const facturaExterna = document.getElementById('edit-rapido-factura') ? document.getElementById('edit-rapido-factura').value.trim() : '';
-            const costoExterno = parseFloat(document.getElementById('edit-rapido-costo-externo') ? document.getElementById('edit-rapido-costo-externo').value : 0) || 0;
+            let proveedorExterno = document.getElementById('edit-rapido-proveedor') ? document.getElementById('edit-rapido-proveedor').value.trim() : '';
+            let facturaExterna = document.getElementById('edit-rapido-factura') ? document.getElementById('edit-rapido-factura').value.trim() : '';
+            let costoExterno = parseFloat(document.getElementById('edit-rapido-costo-externo') ? document.getElementById('edit-rapido-costo-externo').value : 0) || 0;
+
+            const proveedoresDetalle = [];
+            for (let i = 1; i <= 4; i++) {
+                const p = (document.getElementById(`er-prov-${i}`)?.value || '').trim();
+                const f = (document.getElementById(`er-fact-${i}`)?.value || '').trim();
+                const s = parseFloat(document.getElementById(`er-sub-${i}`)?.value || 0) || 0;
+                if (p || f || s > 0) proveedoresDetalle.push({ proveedor: p || `Proveedor ${i}`, factura: f, subtotal: Number(s.toFixed(2)) });
+            }
+            if (proveedoresDetalle.length > 0) {
+                if (!proveedorExterno) proveedorExterno = proveedoresDetalle.map(x => x.proveedor).filter(Boolean).join(' / ');
+                if (!facturaExterna) facturaExterna = proveedoresDetalle.map(x => x.factura).filter(Boolean).join(' / ');
+                const sumMulti = proveedoresDetalle.reduce((acc, x) => acc + x.subtotal, 0);
+                if (sumMulti > 0) costoExterno = Number(sumMulti.toFixed(2));
+            }
 
             const u = baseDatos.find(x => String(x.id) === String(id));
             if (!u) return;
@@ -6042,6 +6469,7 @@
             u.proveedor_externo = proveedorExterno;
             u.factura_externa = facturaExterna;
             u.costo_externo = costoExterno;
+            u.proveedores_detalle = proveedoresDetalle;
             u.estadoModificadoManualmente = true;
 
             const desc = `Edición rápida: ${estadoAnterior !== u.estado ? `Estado -> ${u.estado.toUpperCase()}. ` : ''}${reporte} [Procedimiento: ${tipoProcedimiento.toUpperCase()}]`;
@@ -6064,7 +6492,8 @@
                         tipo_procedimiento: u.tipo_procedimiento,
                         proveedor_externo: u.proveedor_externo,
                         factura_externa: u.factura_externa,
-                        costo_externo: u.costo_externo
+                        costo_externo: u.costo_externo,
+                        proveedores_detalle: u.proveedores_detalle
                     })
                 });
             } catch (e) {}
@@ -7732,6 +8161,28 @@
         let chartProcedimientosDistribucion = null;
         let chartProcedimientosInversion = null;
         let chartTiemposSistema = null;
+        let chartGastosMensual = null;
+        let chartGastosSemanal = null;
+        let chartGastosProveedores = null;
+        let dataReporteSemanalActual = null;
+        let tabReporteSemanalActual = 'TODOS';
+
+        function toggleMultiProveedorEdicionRapida() {
+            const c = document.getElementById('contenedor-multiprov-rapido');
+            if (!c) return;
+            c.classList.toggle('hidden');
+        }
+
+        function recalcularMultiProvRapido() {
+            let sum = 0;
+            for (let i = 1; i <= 4; i++) {
+                sum += parseFloat(document.getElementById(`er-sub-${i}`)?.value || 0) || 0;
+            }
+            const ce = document.getElementById('edit-rapido-costo-externo');
+            if (ce && sum > 0) ce.value = sum.toFixed(2);
+            const c = document.getElementById('edit-rapido-costo');
+            if (c && sum > 0 && (!c.value || parseFloat(c.value) === 0)) c.value = sum.toFixed(2);
+        }
 
         function parseFechaTallerMsFront(val) {
             if (typeof val === 'number' && Number.isFinite(val) && val > 1577836800000 && val < 2524608000000) return val;
@@ -8440,6 +8891,475 @@
 
             // 4. Renderizar Gráficas con Chart.js
             renderizarGraficasAnalitica(conteoMayor, conteoProceso, conteoListo, sistemasFallaMap, gastoSucursales, conteosTipo, gastoPrev, gastoCorr, gastoResc, gastoExt, sistemasCostoMap, listaT);
+
+            // 5. Cargar Reporte Semanal & Mensual de Gastos (Gerencial)
+            cargarReporteSemanalGastos().catch(() => {});
+        }
+
+        async function onCambioFiltroMesSemanal() {
+            const selSem = document.getElementById('rep-sem-filtro-semana');
+            if (selSem) selSem.value = 'TODAS';
+            await cargarReporteSemanalGastos();
+        }
+
+        async function cargarReporteSemanalGastos() {
+            const mes = document.getElementById('rep-sem-filtro-mes')?.value || 'TODOS';
+            const semana = document.getElementById('rep-sem-filtro-semana')?.value || 'TODAS';
+            const categoria = document.getElementById('rep-sem-filtro-cat')?.value || 'TODAS';
+            const sucursal = typeof filtroSucursalAnalitica !== 'undefined' ? filtroSucursalAnalitica : 'TODAS';
+
+            try {
+                const params = new URLSearchParams({ mes, semana, categoria, sucursal });
+                const res = await fetch(`/api/reportes/semanal?${params.toString()}`, { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (!data || !data.success) return;
+                dataReporteSemanalActual = data;
+                renderizarReporteSemanalGastos(data);
+            } catch (err) {
+                console.warn('Error cargando reporte semanal de gastos:', err);
+            }
+        }
+
+        function cambiarTabReporteSemanal(tab) {
+            tabReporteSemanalActual = tab || 'TODOS';
+            ['TODOS', 'CORRECTIVO', 'PREVENTIVO', 'RESCATE', 'RESUMEN'].forEach(t => {
+                const btn = document.getElementById(`tab-rep-sem-${t}`);
+                if (!btn) return;
+                if (t === tabReporteSemanalActual) {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-black bg-[#C59B27] text-black transition';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#141518] text-slate-300 border border-[#3A3D42] hover:text-white transition';
+                }
+            });
+            const contTabla = document.getElementById('rep-sem-contenedor-tabla');
+            const contRes = document.getElementById('rep-sem-contenedor-resumen');
+            if (tabReporteSemanalActual === 'RESUMEN') {
+                if (contTabla) contTabla.classList.add('hidden');
+                if (contRes) contRes.classList.remove('hidden');
+            } else {
+                if (contTabla) contTabla.classList.remove('hidden');
+                if (contRes) contRes.classList.add('hidden');
+                filtrarTablaReporteSemanal();
+            }
+        }
+
+        function seleccionarSemanaFiltroRapido(semKey) {
+            const selSem = document.getElementById('rep-sem-filtro-semana');
+            if (!selSem) return;
+            selSem.value = (selSem.value === semKey) ? 'TODAS' : semKey;
+            cargarReporteSemanalGastos();
+        }
+
+        function renderizarReporteSemanalGastos(data) {
+            // Poblar select Meses preservando selección
+            const selMes = document.getElementById('rep-sem-filtro-mes');
+            if (selMes && Array.isArray(data.meses_disponibles)) {
+                const prevMes = selMes.value || 'TODOS';
+                const optsMes = ['<option value="TODOS">Todos (Jul – Dic 2026)</option>'].concat(
+                    data.meses_disponibles.map(m => `<option value="${m}">${m}</option>`)
+                );
+                selMes.innerHTML = optsMes.join('');
+                selMes.value = (prevMes === 'TODOS' || data.meses_disponibles.includes(prevMes)) ? prevMes : 'TODOS';
+            }
+
+            // Poblar select Semanas preservando selección
+            const selSem = document.getElementById('rep-sem-filtro-semana');
+            if (selSem && Array.isArray(data.semanas_disponibles)) {
+                const prevSem = selSem.value || 'TODAS';
+                const optsSem = ['<option value="TODAS">Todas las semanas (Lun a Sáb)</option>'].concat(
+                    data.semanas_disponibles.map(s => `<option value="${s.key}">${s.mes} • ${s.label}</option>`)
+                );
+                selSem.innerHTML = optsSem.join('');
+                selSem.value = (prevSem === 'TODAS' || data.semanas_disponibles.some(s => s.key === prevSem)) ? prevSem : 'TODAS';
+            }
+
+            // KPIs vs Targets
+            const rm = data.resumen_mes || {};
+            const tg = data.targets_periodo || data.targets_mensuales || {};
+            const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+            const pctBadge = (id, actual, target) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const pct = target > 0 ? Math.round((actual / target) * 100) : 0;
+                el.innerText = `${pct}% del target`;
+                el.className = pct > 100
+                    ? 'px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-700/60 font-mono'
+                    : 'px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/60 font-mono';
+            };
+
+            const cCorr = (rm.correctivos && rm.correctivos.costo) || 0;
+            const cPrev = (rm.preventivos && rm.preventivos.costo) || 0;
+            const cResc = (rm.rescates && rm.rescates.costo) || 0;
+            const cTot = (rm.total && rm.total.costo) || 0;
+
+            setTxt('rep-sem-cnt-corr', (rm.correctivos && rm.correctivos.cantidad) || 0);
+            setTxt('rep-sem-tot-corr', formatearMoneda(cCorr));
+            setTxt('rep-sem-tgt-corr', formatearMoneda(tg.CORRECTIVO || 514286.08));
+            pctBadge('rep-sem-badge-corr', cCorr, tg.CORRECTIVO || 514286.08);
+
+            setTxt('rep-sem-cnt-prev', (rm.preventivos && rm.preventivos.cantidad) || 0);
+            setTxt('rep-sem-tot-prev', formatearMoneda(cPrev));
+            setTxt('rep-sem-tgt-prev', formatearMoneda(tg.PREVENTIVO || 126936.51));
+            pctBadge('rep-sem-badge-prev', cPrev, tg.PREVENTIVO || 126936.51);
+
+            setTxt('rep-sem-cnt-resc', (rm.rescates && rm.rescates.cantidad) || 0);
+            setTxt('rep-sem-tot-resc', formatearMoneda(cResc));
+            setTxt('rep-sem-tgt-resc', formatearMoneda(tg.RESCATE || 126521.44));
+            pctBadge('rep-sem-badge-resc', cResc, tg.RESCATE || 126521.44);
+
+            setTxt('rep-sem-cnt-tot', (rm.total && rm.total.cantidad) || 0);
+            setTxt('rep-sem-tot-gen', formatearMoneda(cTot));
+            setTxt('rep-sem-tgt-tot', formatearMoneda(tg.TOTAL || 767744.03));
+            pctBadge('rep-sem-badge-tot', cTot, tg.TOTAL || 767744.03);
+
+            // Conteos en pestañas
+            setTxt('cnt-tab-todos', (data.registros || []).length);
+            setTxt('cnt-tab-corr', (data.correctivos || []).length);
+            setTxt('cnt-tab-prev', (data.preventivos || []).length);
+            setTxt('cnt-tab-resc', (data.rescates || []).length);
+
+            // Cards Cortes Semanales
+            const contSems = document.getElementById('rep-sem-cards-semanas');
+            if (contSems) {
+                const semFiltroActual = document.getElementById('rep-sem-filtro-semana')?.value || 'TODAS';
+                const sems = data.por_semana || [];
+                if (sems.length === 0) {
+                    contSems.innerHTML = '<span class="text-xs text-slate-500 italic">Sin cortes semanales para los filtros seleccionados.</span>';
+                } else {
+                    contSems.innerHTML = sems.map(s => {
+                        const activa = semFiltroActual === s.semana_key;
+                        return `
+                            <button type="button" onclick="seleccionarSemanaFiltroRapido('${s.semana_key}')" class="px-2.5 py-1.5 rounded-lg border text-left transition ${activa ? 'bg-[#C59B27]/20 border-[#C59B27] text-white' : 'bg-[#1E1E1E] border-[#3A3D42] text-slate-300 hover:border-[#C59B27]/60'}">
+                                <div class="text-[10px] font-bold text-slate-400">${s.mes} • ${s.semana_label}</div>
+                                <div class="text-xs font-black font-mono text-[#DFB743]">${formatearMoneda(s.total)} <span class="text-[10px] text-slate-400 font-normal">(${s.registros} reg.)</span></div>
+                            </button>
+                        `;
+                    }).join('');
+                }
+            }
+
+            // Tab Resumen Histórico y Top Unidades
+            const tbHist = document.getElementById('rep-sem-tbody-historico');
+            if (tbHist) {
+                tbHist.innerHTML = (data.resumen_historico || []).map(m => `
+                    <tr class="hover:bg-[#1E1E1E]/80 transition">
+                        <td class="py-1.5 px-2 font-bold text-white">${m.mes}</td>
+                        <td class="py-1.5 px-2 text-right font-mono text-emerald-300">${formatearMoneda(m.preventivo)}</td>
+                        <td class="py-1.5 px-2 text-right font-mono text-blue-300">${formatearMoneda(m.correctivo)}</td>
+                        <td class="py-1.5 px-2 text-right font-mono text-amber-300">${formatearMoneda(m.rescate)}</td>
+                        <td class="py-1.5 px-2 text-right font-mono font-black text-[#DFB743]">${formatearMoneda(m.total)}</td>
+                        <td class="py-1.5 px-2 text-center font-mono text-slate-300">${m.unidades_total}</td>
+                    </tr>
+                `).join('');
+            }
+            const tbTop = document.getElementById('rep-sem-tbody-top-unidades');
+            if (tbTop) {
+                tbTop.innerHTML = (data.top_unidades || []).map(u => `
+                    <tr class="hover:bg-[#1E1E1E]/80 transition">
+                        <td class="py-1.5 px-2 font-bold text-white font-mono">${u.economico}</td>
+                        <td class="py-1.5 px-2 text-center font-mono text-slate-400">${u.eventos}</td>
+                        <td class="py-1.5 px-2 text-right font-mono text-emerald-300">${formatearMoneda(u.preventivo)}</td>
+                        <td class="py-1.5 px-2 text-right font-mono text-blue-300">${formatearMoneda(u.correctivo)}</td>
+                        <td class="py-1.5 px-2 text-right font-mono text-amber-300">${formatearMoneda(u.rescate)}</td>
+                        <td class="py-1.5 px-2 text-right font-mono font-black text-[#DFB743]">${formatearMoneda(u.total)}</td>
+                    </tr>
+                `).join('');
+            }
+
+            filtrarTablaReporteSemanal();
+            renderizarGraficasGastoSemanal(data);
+        }
+
+        function filtrarTablaReporteSemanal() {
+            const tbody = document.getElementById('rep-sem-tbody');
+            const lblConteo = document.getElementById('rep-sem-resumen-conteo');
+            if (!tbody || !dataReporteSemanalActual) return;
+
+            let rows = tabReporteSemanalActual === 'CORRECTIVO'
+                ? (dataReporteSemanalActual.correctivos || [])
+                : (tabReporteSemanalActual === 'PREVENTIVO'
+                    ? (dataReporteSemanalActual.preventivos || [])
+                    : (tabReporteSemanalActual === 'RESCATE'
+                        ? (dataReporteSemanalActual.rescates || [])
+                        : (dataReporteSemanalActual.registros || [])));
+
+            const q = (document.getElementById('rep-sem-busqueda')?.value || '').trim().toLowerCase();
+            if (q) {
+                rows = rows.filter(r => {
+                    const provStr = (r.proveedores || []).map(p => `${p.proveedor} ${p.factura}`).join(' ');
+                    const blob = `${r.ref} ${r.mes} ${r.folio} ${r.economico} ${r.operador} ${r.tipo_servicio} ${r.ubicacion} ${r.diagnostico} ${r.comentarios} ${provStr}`.toLowerCase();
+                    return blob.includes(q);
+                });
+            }
+
+            if (lblConteo) lblConteo.innerText = `Mostrando ${rows.length} registro(s)`;
+            if (rows.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" class="p-6 text-center text-slate-500 italic">No hay registros que coincidan con los filtros actuales.</td></tr>';
+                return;
+            }
+
+            const sumSemanaMap = {};
+            const lastIdxSemana = {};
+            rows.forEach((r, idx) => {
+                const sk = `${r.mes}|${r.semana_key || r.semana_label || ''}`;
+                sumSemanaMap[sk] = (sumSemanaMap[sk] || 0) + (Number(r.total) || 0);
+                lastIdxSemana[sk] = idx;
+            });
+
+            tbody.innerHTML = rows.map((r, idx) => {
+                const badgeCat = r.categoria === 'PREVENTIVO'
+                    ? 'bg-emerald-950 text-emerald-300 border-emerald-700/60'
+                    : (r.categoria === 'RESCATE' ? 'bg-amber-950 text-amber-300 border-amber-700/60' : 'bg-blue-950 text-blue-300 border-blue-700/60');
+                const provHtml = (r.proveedores && r.proveedores.length > 0)
+                    ? r.proveedores.map(p => `<div class="text-[10px] leading-tight"><span class="text-slate-200 font-semibold">${p.proveedor || '--'}</span>${p.factura ? ` <span class="text-indigo-300 font-mono">[${p.factura}]</span>` : ''}: <span class="text-emerald-300 font-mono">${formatearMoneda(p.subtotal || 0)}</span></div>`).join('')
+                    : '<span class="text-slate-500 text-[10px]">--</span>';
+                const sk = `${r.mes}|${r.semana_key || r.semana_label || ''}`;
+                const esFinSemana = lastIdxSemana[sk] === idx;
+                const filaCorte = esFinSemana
+                    ? `<tr class="bg-[#C59B27]/10 border-y border-[#C59B27]/40"><td colspan="7" class="py-1.5 px-3 text-right text-[10px] font-black uppercase text-[#DFB743] tracking-wider">TOTAL X SEMANA (${r.mes} • ${r.semana_label || ('Sem ' + (r.semana_num || 1))})</td><td class="py-1.5 px-2 text-right font-mono font-black text-xs text-[#DFB743]">${formatearMoneda(sumSemanaMap[sk] || 0)}</td><td colspan="2" class="py-1.5 px-2 text-[10px] text-slate-400">Corte Lun-Sáb</td></tr>`
+                    : '';
+
+                return `
+                    <tr class="hover:bg-[#141518]/80 transition align-top">
+                        <td class="p-2">
+                            <span class="font-mono font-bold text-white block">${r.ref || '--'}</span>
+                            <span class="inline-block mt-0.5 text-[9px] px-1.5 py-0.5 rounded border font-bold ${badgeCat}">${r.categoria}</span>
+                        </td>
+                        <td class="p-2 text-[11px]">
+                            <span class="font-bold text-slate-200 block">${r.mes || '--'}</span>
+                            <span class="text-[10px] text-slate-400 font-mono">${r.semana_label || ('Sem ' + (r.semana_num || '--'))}</span>
+                        </td>
+                        <td class="p-2 font-mono text-indigo-300 font-bold">${r.folio ? '#' + r.folio : '--'}</td>
+                        <td class="p-2 font-mono text-slate-300 whitespace-nowrap">${r.fecha || '--'}</td>
+                        <td class="p-2 font-mono font-black text-white">${r.economico || '--'}</td>
+                        <td class="p-2 text-[11px]">
+                            <span class="text-slate-200 block">${r.operador || '--'}</span>
+                            <span class="text-[10px] text-slate-400">${r.ubicacion || ''} • ${r.status || 'listo'}</span>
+                        </td>
+                        <td class="p-2">${provHtml}</td>
+                        <td class="p-2 text-right font-mono font-black text-[#DFB743] whitespace-nowrap">${formatearMoneda(r.total || 0)}</td>
+                        <td class="p-2 text-[11px] text-slate-300 max-w-[260px]">
+                            <div class="line-clamp-2">${r.diagnostico || '--'}</div>
+                            ${r.comentarios ? `<div class="text-[10px] text-slate-500 mt-0.5 line-clamp-1">${r.comentarios}</div>` : ''}
+                        </td>
+                        <td class="p-2 text-center">
+                            <button type="button" onclick="editarRegistroGastoSemanal('${String(r.id).replace(/'/g, "\\'")}')" class="bg-[#282A2E] hover:bg-[#3A3D42] text-[#DFB743] border border-[#3A3D42] px-2 py-1 rounded-lg text-[10px] font-bold transition" title="Editar / Proveedores 1..4">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    ${filaCorte}
+                `;
+            }).join('');
+        }
+
+        function renderizarGraficasGastoSemanal(data) {
+            if (typeof Chart === 'undefined') return;
+            if (chartGastosMensual) { chartGastosMensual.destroy(); chartGastosMensual = null; }
+            if (chartGastosSemanal) { chartGastosSemanal.destroy(); chartGastosSemanal = null; }
+            if (chartGastosProveedores) { chartGastosProveedores.destroy(); chartGastosProveedores = null; }
+
+            // Gráfica 1: Tendencia Mensual Apilada vs Target Total ($767,744.03)
+            const ctxM = document.getElementById('chart-gastos-mensual');
+            if (ctxM) {
+                const hist = data.resumen_historico || [];
+                const targetVal = (data.targets_mensuales && data.targets_mensuales.TOTAL) || 767744.03;
+                chartGastosMensual = new Chart(ctxM.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: hist.map(h => h.mes),
+                        datasets: [
+                            { label: 'Preventivo', data: hist.map(h => h.preventivo), backgroundColor: '#10b981', stack: 'gasto' },
+                            { label: 'Correctivo', data: hist.map(h => h.correctivo), backgroundColor: '#3b82f6', stack: 'gasto' },
+                            { label: 'Rescates', data: hist.map(h => h.rescate), backgroundColor: '#f59e0b', stack: 'gasto' },
+                            { label: 'Target ($767.7k)', data: hist.map(() => targetVal), type: 'line', borderColor: '#ef4444', borderDash: [5, 5], borderWidth: 2, pointRadius: 0, fill: false }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 } } } },
+                        scales: {
+                            x: { stacked: true, ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { display: false } },
+                            y: { stacked: true, ticks: { color: '#94a3b8', font: { size: 9 }, callback: v => '$' + (v / 1000).toFixed(0) + 'k' }, grid: { color: '#282A2E' } }
+                        }
+                    }
+                });
+            }
+
+            // Gráfica 2: Desglose Semanal (TOTAL X SEMANA)
+            const ctxS = document.getElementById('chart-gastos-semanal');
+            if (ctxS) {
+                const sems = (data.por_semana || []).slice(-12);
+                chartGastosSemanal = new Chart(ctxS.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: sems.map(s => `${s.mes.slice(0, 3)} ${s.semana_label.replace('Sem ', 'S')}`),
+                        datasets: [
+                            { label: 'Preventivo', data: sems.map(s => s.preventivo), backgroundColor: '#10b981', stack: 'sem' },
+                            { label: 'Correctivo', data: sems.map(s => s.correctivo), backgroundColor: '#3b82f6', stack: 'sem' },
+                            { label: 'Rescates', data: sems.map(s => s.rescate), backgroundColor: '#f59e0b', stack: 'sem' }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 } } } },
+                        scales: {
+                            x: { stacked: true, ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { display: false } },
+                            y: { stacked: true, ticks: { color: '#94a3b8', font: { size: 9 }, callback: v => '$' + (v / 1000).toFixed(0) + 'k' }, grid: { color: '#282A2E' } }
+                        }
+                    }
+                });
+            }
+
+            // Gráfica 3: Top Proveedores e Inventario
+            const ctxP = document.getElementById('chart-gastos-proveedores');
+            if (ctxP) {
+                const provs = (data.por_proveedor || []).slice(0, 8);
+                chartGastosProveedores = new Chart(ctxP.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: provs.map(p => p.proveedor.slice(0, 18)),
+                        datasets: [{ label: 'Inversión ($)', data: provs.map(p => p.total), backgroundColor: '#C59B27', borderRadius: 4 }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8', font: { size: 9 }, callback: v => '$' + (v / 1000).toFixed(0) + 'k' }, grid: { color: '#282A2E' } },
+                            y: { ticks: { color: '#cbd5e1', font: { size: 9 } }, grid: { display: false } }
+                        }
+                    }
+                });
+            }
+        }
+
+        function descargarExcelReporteSemanal() {
+            const mes = document.getElementById('rep-sem-filtro-mes')?.value || 'TODOS';
+            const semana = document.getElementById('rep-sem-filtro-semana')?.value || 'TODAS';
+            const categoria = document.getElementById('rep-sem-filtro-cat')?.value || 'TODAS';
+            const sucursal = typeof filtroSucursalAnalitica !== 'undefined' ? filtroSucursalAnalitica : 'TODAS';
+            const params = new URLSearchParams({ mes, semana, categoria, sucursal });
+            window.location.href = `/api/reportes/semanal/excel?${params.toString()}`;
+            mostrarToast('Generando Bitácora Excel 5 Hojas (.xlsx)...');
+        }
+
+        function abrirModalGastoSemanal(reg = null) {
+            const modal = document.getElementById('modal-gasto-semanal');
+            if (!modal) return;
+            const hoyISO = new Date().toISOString().slice(0, 10);
+            document.getElementById('gs-id').value = reg ? (reg.id || '') : '';
+            document.getElementById('modal-gasto-sem-titulo').innerText = reg ? `Editar Gasto • ${reg.ref || reg.economico}` : 'Registrar Nuevo Gasto Semanal';
+            document.getElementById('gs-categoria').value = (reg && reg.categoria) || 'CORRECTIVO';
+            document.getElementById('gs-fecha').value = (reg && /^\d{4}-\d{2}-\d{2}$/.test(reg.fecha || '')) ? reg.fecha : hoyISO;
+            document.getElementById('gs-economico').value = (reg && reg.economico) || '';
+            document.getElementById('gs-folio').value = (reg && reg.folio) || '';
+            document.getElementById('gs-ref').value = (reg && reg.ref) || '';
+            document.getElementById('gs-operador').value = (reg && reg.operador) || '';
+            document.getElementById('gs-responsable').value = (reg && reg.responsable) || '';
+            document.getElementById('gs-ubicacion').value = (reg && reg.ubicacion) || 'Apodaca';
+            document.getElementById('gs-tipo').value = (reg && reg.tipo_servicio) || '';
+            document.getElementById('gs-status').value = (reg && reg.status) || 'listo';
+            document.getElementById('gs-diagnostico').value = (reg && reg.diagnostico) || '';
+            document.getElementById('gs-comentarios').value = (reg && reg.comentarios) || '';
+            document.getElementById('gs-total-manual').value = reg ? (reg.total || '') : '';
+
+            const provs = (reg && Array.isArray(reg.proveedores)) ? reg.proveedores : [];
+            for (let i = 1; i <= 4; i++) {
+                const p = provs[i - 1] || {};
+                document.getElementById(`gs-prov-${i}`).value = p.proveedor || '';
+                document.getElementById(`gs-fact-${i}`).value = p.factura || '';
+                document.getElementById(`gs-sub-${i}`).value = p.subtotal || '';
+            }
+            const btnDel = document.getElementById('btn-gs-eliminar');
+            if (btnDel) {
+                if (reg && reg.id && !String(reg.id).startsWith('LIVE-')) btnDel.classList.remove('hidden');
+                else btnDel.classList.add('hidden');
+            }
+            recalcularTotalModalGasto();
+            modal.classList.remove('hidden');
+        }
+
+        function editarRegistroGastoSemanal(id) {
+            if (!dataReporteSemanalActual || !Array.isArray(dataReporteSemanalActual.registros)) return;
+            const reg = dataReporteSemanalActual.registros.find(x => String(x.id) === String(id));
+            if (reg) abrirModalGastoSemanal(reg);
+        }
+
+        function cerrarModalGastoSemanal() {
+            const modal = document.getElementById('modal-gasto-semanal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function recalcularTotalModalGasto() {
+            let s = 0;
+            for (let i = 1; i <= 4; i++) {
+                s += parseFloat(document.getElementById(`gs-sub-${i}`)?.value || 0) || 0;
+            }
+            const manual = parseFloat(document.getElementById('gs-total-manual')?.value || 0) || 0;
+            const tot = s > 0 ? s : manual;
+            const prev = document.getElementById('gs-total-preview');
+            if (prev) prev.innerText = formatearMoneda(tot);
+        }
+
+        async function guardarModalGastoSemanal(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            const id = (document.getElementById('gs-id')?.value || '').trim();
+            const proveedores = [];
+            for (let i = 1; i <= 4; i++) {
+                const p = (document.getElementById(`gs-prov-${i}`)?.value || '').trim();
+                const f = (document.getElementById(`gs-fact-${i}`)?.value || '').trim();
+                const s = parseFloat(document.getElementById(`gs-sub-${i}`)?.value || 0) || 0;
+                if (p || f || s > 0) proveedores.push({ proveedor: p || 'Proveedor', factura: f, subtotal: Number(s.toFixed(2)) });
+            }
+            const sumProvs = proveedores.reduce((a, b) => a + b.subtotal, 0);
+            const totalManual = parseFloat(document.getElementById('gs-total-manual')?.value || 0) || 0;
+            const payload = {
+                categoria: document.getElementById('gs-categoria')?.value || 'CORRECTIVO',
+                fecha: document.getElementById('gs-fecha')?.value || '',
+                economico: (document.getElementById('gs-economico')?.value || '').trim(),
+                folio: (document.getElementById('gs-folio')?.value || '').trim(),
+                ref: (document.getElementById('gs-ref')?.value || '').trim(),
+                operador: (document.getElementById('gs-operador')?.value || '').trim(),
+                responsable: (document.getElementById('gs-responsable')?.value || '').trim(),
+                ubicacion: (document.getElementById('gs-ubicacion')?.value || 'Apodaca').trim(),
+                tipo_servicio: (document.getElementById('gs-tipo')?.value || '').trim(),
+                status: document.getElementById('gs-status')?.value || 'listo',
+                proveedores,
+                total: totalManual > 0 && sumProvs === 0 ? totalManual : (sumProvs > 0 ? sumProvs : totalManual),
+                diagnostico: (document.getElementById('gs-diagnostico')?.value || '').trim(),
+                comentarios: (document.getElementById('gs-comentarios')?.value || '').trim()
+            };
+            try {
+                const url = id ? `/api/reportes/semanal/registro/${encodeURIComponent(id)}` : '/api/reportes/semanal/registro';
+                const method = id ? 'PUT' : 'POST';
+                const res = await fetch(url, {
+                    method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error('Error guardando registro');
+                cerrarModalGastoSemanal();
+                mostrarToast('Registro guardado en Reporte Semanal');
+                await cargarReporteSemanalGastos();
+            } catch (err) {
+                mostrarToast('Error: ' + err.message);
+            }
+        }
+
+        async function eliminarGastoSemanalDesdeModal() {
+            const id = (document.getElementById('gs-id')?.value || '').trim();
+            if (!id || !confirm('¿Eliminar este registro del Reporte Semanal?')) return;
+            try {
+                const res = await fetch(`/api/reportes/semanal/registro/${encodeURIComponent(id)}`, { method: 'DELETE' });
+                if (!res.ok) throw new Error('Error eliminando registro');
+                cerrarModalGastoSemanal();
+                mostrarToast('Registro eliminado');
+                await cargarReporteSemanalGastos();
+            } catch (err) {
+                mostrarToast('Error: ' + err.message);
+            }
         }
 
         function renderizarGraficasAnalitica(conteoMayor, conteoProceso, conteoListo, sistemasFallaMap, gastoSucursales, conteosTipo = {}, gastoPrev = 0, gastoCorr = 0, gastoResc = 0, gastoExt = 0, sistemasCostoMap = {}, tiemposPorSistema = []) {
@@ -11770,8 +12690,8 @@
             }
 
             try {
-                // 1. Cargar estado de preventivos por unidad (con opción sync en vivo)
-                const url = forzar ? ('/api/preventivos?sync=true&t=' + Date.now()) : ('/api/preventivos?t=' + Date.now());
+                // 1. Cargar estado de preventivos por unidad (con sincronización inmediata automática)
+                const url = '/api/preventivos?sync=true&t=' + Date.now();
                 const res = await fetch(url, { cache: 'no-store' });
                 if (res.ok) {
                     const json = await res.json();
@@ -12646,6 +13566,14 @@
             safeSet('edit-rescate-tiempo', r.tiempo_resolucion || '');
             safeSet('edit-rescate-notas', r.notas || '');
 
+            const provsR = Array.isArray(r.proveedores_detalle) ? r.proveedores_detalle : [];
+            for (let i = 1; i <= 3; i++) {
+                const pr = provsR[i - 1] || (i === 1 && (r.proveedor_externo || r.costo_real) ? { proveedor: r.proveedor_externo || '', factura: r.folio || '', subtotal: r.costo_real || '' } : {});
+                safeSet(`er-resc-prov-${i}`, pr.proveedor || '');
+                safeSet(`er-resc-fact-${i}`, pr.factura || '');
+                safeSet(`er-resc-sub-${i}`, pr.subtotal || '');
+            }
+
             const modal = document.getElementById('modal-editar-rescate');
             if (modal) {
                 modal.classList.remove('hidden');
@@ -12661,6 +13589,15 @@
             }
         }
 
+        function recalcularMultiProvRescate() {
+            let sum = 0;
+            for (let i = 1; i <= 3; i++) {
+                sum += parseFloat(document.getElementById(`er-resc-sub-${i}`)?.value || 0) || 0;
+            }
+            const el = document.getElementById('edit-rescate-costo-real');
+            if (el && sum > 0) el.value = sum.toFixed(2);
+        }
+
         async function guardarEditarRescateForm(e) {
             if (e && e.preventDefault) e.preventDefault();
             const valOf = (elId) => {
@@ -12669,6 +13606,15 @@
             };
             const id = valOf('edit-rescate-id');
             if (!id) return;
+
+            const proveedoresDetalle = [];
+            for (let i = 1; i <= 3; i++) {
+                const p = valOf(`er-resc-prov-${i}`);
+                const f = valOf(`er-resc-fact-${i}`);
+                const s = parseFloat(valOf(`er-resc-sub-${i}`) || 0) || 0;
+                if (p || f || s > 0) proveedoresDetalle.push({ proveedor: p || `Proveedor ${i}`, factura: f, subtotal: Number(s.toFixed(2)) });
+            }
+            const sumMulti = proveedoresDetalle.reduce((acc, x) => acc + x.subtotal, 0);
 
             const payload = {
                 folio: valOf('edit-rescate-folio'),
@@ -12688,9 +13634,10 @@
                 tipo_falla: valOf('edit-rescate-tipo-falla') || 'Mecánica',
                 falla_reportada: valOf('edit-rescate-falla'),
                 mecanico_asignado: valOf('edit-rescate-mecanico'),
-                proveedor_externo: valOf('edit-rescate-proveedor'),
+                proveedor_externo: valOf('edit-rescate-proveedor') || (proveedoresDetalle.map(x => x.proveedor).filter(Boolean).join(' / ')),
+                proveedores_detalle: proveedoresDetalle,
                 costo_estimado: Number(valOf('edit-rescate-costo')) || 0,
-                costo_real: Number(valOf('edit-rescate-costo-real')) || 0,
+                costo_real: sumMulti > 0 ? Number(sumMulti.toFixed(2)) : (Number(valOf('edit-rescate-costo-real')) || 0),
                 tiempo_resolucion: valOf('edit-rescate-tiempo'),
                 notas: valOf('edit-rescate-notas')
             };
