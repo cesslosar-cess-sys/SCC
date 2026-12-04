@@ -1269,9 +1269,10 @@ function saveUnidades(incomingUnidades, autor = 'Sistema') {
     incomingUnidades.forEach(u => {
         if (!u || !u.id) return;
         const k = String(u.id).trim().toUpperCase();
+        if (u.estado === 'considerar' && !u.forzar_reincorporacion) return;
         const archIdx = archivadas.findIndex(a => String(a.id).trim().toUpperCase() === k);
         if (archIdx !== -1) {
-            if (u.reincorporada || (!u.archivada && ['proceso', 'mayor', 'listo', 'considerar'].includes(u.estado))) {
+            if (u.reincorporada || (!u.archivada && ['proceso', 'mayor', 'listo'].includes(u.estado))) {
                 archivadas.splice(archIdx, 1);
                 archivadasModificadas = true;
                 console.log(`[CESS Taller] Unidad ${k} reincorporada de archivadas.`);
@@ -1290,7 +1291,8 @@ function saveUnidades(incomingUnidades, autor = 'Sistema') {
     actualesEnDisco.forEach(oldU => {
         if (!oldU || !oldU.id) return;
         const k = String(oldU.id).trim().toUpperCase();
-        if (!archivadasSet.has(k)) {
+        if (k === 'DETECCION') return;
+        if (!archivadasSet.has(k) || oldU.estado === 'considerar') {
             mapa.set(k, { ...oldU, archivada: false });
         }
     });
@@ -1299,7 +1301,8 @@ function saveUnidades(incomingUnidades, autor = 'Sistema') {
     incomingUnidades.forEach(inU => {
         if (!inU || !inU.id) return;
         const k = String(inU.id).trim().toUpperCase();
-        if (archivadasSet.has(k) && !inU.reincorporada) return;
+        if (k === 'DETECCION') return;
+        if (archivadasSet.has(k) && !inU.reincorporada && inU.estado !== 'considerar') return;
 
         if (!mapa.has(k)) {
             // Unidad nueva: agregar al mapa asegurando marcas de tiempo de ingreso/listo
@@ -1680,9 +1683,105 @@ app.post('/api/unidades', (req, res) => {
     res.json({ success: true, count: guardadas.length, data: guardadas, dataTimestamp: ultimaMarcaTiempoDatos });
 });
 
+// --- REGISTRO DE NUEVA DETECCIÓN / UNIDAD A CONSIDERAR (DEBE IR ANTES DE /api/unidad/:id) ---
+app.post('/api/unidad/deteccion', async (req, res) => {
+    try {
+        const { unidad, sucursal, situacion, refacciones, trabajos, prioridad, reportado_por, costo_estimado } = req.body || {};
+        const unitId = String(unidad || '').trim();
+        if (!unitId) {
+            return res.status(400).json({ success: false, error: 'Número de unidad requerido' });
+        }
+
+        const hora = getMxTimeStr(new Date(), false);
+        const fecha = getMxDateSlash();
+        const ahoraIso = new Date().toISOString();
+        const descDeteccion = `[DETECCIÓN ${prioridad || 'MEDIA'}] ${situacion || ''}\nRefacciones: ${refacciones || 'Por evaluar'}\nTrabajos: ${trabajos || 'Revisión en patio'}\nReportó: ${reportado_por || 'Supervisor'}`;
+
+        let unidades = getUnidades().filter(x => x && x.id && String(x.id).trim().toLowerCase() !== 'deteccion');
+        let archivadas = getUnidadesArchivadas();
+        const matchId = (x) => String(x.id || '').trim().toUpperCase() === unitId.toUpperCase();
+
+        let u = unidades.find(matchId);
+        const unidadEnRuta = Boolean(archivadas.find(matchId));
+
+        if (u) {
+            u.estado = 'considerar';
+            u.archivada = false;
+            u.en_carretera = unidadEnRuta || Boolean(u.en_carretera);
+            u.sucursal = sucursal || u.sucursal || 'Apodaca';
+            u.reporte = descDeteccion;
+            u.defecto = situacion || u.defecto;
+            u.situacion_detectada = situacion || '';
+            u.refacciones_requeridas = refacciones || '';
+            u.trabajos_requeridos = trabajos || '';
+            u.prioridad = prioridad || 'MEDIA';
+            u.reportado_por = reportado_por || 'Supervisor';
+            if (costo_estimado) u.costo = Number(costo_estimado);
+            if (!Array.isArray(u.historial)) u.historial = [];
+            u.historial.unshift({
+                fecha: `${fecha}, ${hora}`,
+                timestamp_iso: ahoraIso,
+                evento: `Tómame en cuenta (En carretera): ${situacion || ''}`,
+                accion: `Tómame en cuenta (En carretera): ${situacion || ''}`,
+                tipo: 'deteccion',
+                autor: reportado_por || 'Supervisor'
+            });
+        } else {
+            u = {
+                id: unitId,
+                sucursal: sucursal || 'Apodaca',
+                estado: 'considerar',
+                archivada: false,
+                en_carretera: true,
+                defecto: situacion || 'Aviso futuro para contemplar en taller',
+                reporte: descDeteccion,
+                situacion_detectada: situacion || '',
+                refacciones_requeridas: refacciones || '',
+                trabajos_requeridos: trabajos || '',
+                prioridad: prioridad || 'MEDIA',
+                reportado_por: reportado_por || 'Supervisor',
+                costo: Number(costo_estimado) || 0,
+                costo_refacciones: 0,
+                costo_preventivo: 0,
+                costo_correctivo: 0,
+                folio_almacen: '',
+                piezas: [],
+                avances: [],
+                fecha_ingreso: null,
+                fecha_listo: null,
+                historial: [{
+                    fecha: `${fecha}, ${hora}`,
+                    timestamp_iso: ahoraIso,
+                    evento: `Tómame en cuenta (Trabajando en carretera): ${situacion || ''}`,
+                    accion: `Tómame en cuenta (Trabajando en carretera): ${situacion || ''}`,
+                    tipo: 'deteccion',
+                    autor: reportado_por || 'Supervisor'
+                }]
+            };
+            unidades.unshift(u);
+        }
+
+        // Respaldar en tabla dedicada taller_unidades_archivadas si ya estaba liberada para no perder su historial anterior
+        if (unidadEnRuta && dbERP && typeof dbERP.guardarUnidadesArchivadasTaller === 'function') {
+            await dbERP.guardarUnidadesArchivadasTaller(archivadas).catch(() => {});
+        }
+        const guardadas = saveUnidades(unidades, reportado_por || 'Detección');
+        if (dbERP && typeof dbERP.guardarUnidadesTaller === 'function') {
+            await dbERP.guardarUnidadesTaller(guardadas);
+        }
+        registrarMovimientoJornada(unitId, 'deteccion', `Detección en carretera (${prioridad || 'MEDIA'}): ${situacion || ''}`, reportado_por || 'Supervisor');
+        broadcastSSE('units_updated', { units: guardadas, autor: reportado_por || 'Supervisor' });
+        return res.json({ success: true, unidad: guardadas.find(matchId) || u, en_carretera: true });
+    } catch (err) {
+        console.error('[Detección Error]:', err);
+        return res.status(500).json({ success: false, error: err.message });
+    }
+});
+
 // 5. Actualizar una unidad específica
-app.post('/api/unidad/:id', (req, res) => {
+app.post('/api/unidad/:id', (req, res, next) => {
     const unitId = String(req.params.id).trim();
+    if (unitId.toLowerCase() === 'deteccion') return next();
     const updates = req.body;
     let unidades = getUnidades();
     let index = unidades.findIndex(u => String(u.id) === unitId);
@@ -3659,7 +3758,7 @@ app.get('/api/torre-control', async (req, res) => {
             costoCorrectivo += Number(u.costo_correctivo) || 0;
 
             const estado = (u.estado || '').toLowerCase();
-            if (estado === 'listo') {
+            if (estado === 'listo' || estado === 'considerar') {
                 rodando++;
             } else {
                 detenidas++;
@@ -5967,66 +6066,6 @@ app.post('/api/columnas/titulos', (req, res) => {
     saveTitulosColumnas(updated);
     broadcastSSE('columnas_updated', { titulos: updated });
     res.json({ success: true, titulos: updated });
-});
-
-// --- REGISTRO DE NUEVA DETECCIÓN / UNIDAD A CONSIDERAR ---
-app.post('/api/unidad/deteccion', (req, res) => {
-    const { unidad, sucursal, situacion, refacciones, trabajos, prioridad, reportado_por, costo_estimado } = req.body;
-    if (!unidad) {
-        return res.status(400).json({ success: false, error: 'Número de unidad requerido' });
-    }
-
-    const unidades = getUnidades();
-    let u = unidades.find(x => String(x.id).trim() === String(unidad).trim());
-    const hora = getMxTimeStr(new Date(), false);
-    const fecha = getMxDateSlash();
-
-    const descDeteccion = `[DETECCIÓN ${prioridad || 'MEDIA'}] ${situacion || ''}\nRefacciones: ${refacciones || 'Por evaluar'}\nTrabajos: ${trabajos || 'Revisión en patio'}\nReportó: ${reportado_por || 'Supervisor'}`;
-
-    if (u) {
-        u.estado = 'considerar';
-        u.sucursal = sucursal || u.sucursal || 'Apodaca';
-        u.reporte = descDeteccion;
-        u.defecto = situacion || u.defecto;
-        u.situacion_detectada = situacion;
-        u.refacciones_requeridas = refacciones;
-        u.trabajos_requeridos = trabajos;
-        u.prioridad = prioridad || 'MEDIA';
-        u.reportado_por = reportado_por || 'Supervisor';
-        if (costo_estimado) u.costo = Number(costo_estimado);
-        if (!Array.isArray(u.historial)) u.historial = [];
-        u.historial.push({
-            fecha: `${fecha} ${hora}`,
-            accion: `Nueva Detección registrada para evaluación: ${situacion}`,
-            usuario: reportado_por || 'Supervisor'
-        });
-    } else {
-        u = {
-            id: String(unidad).trim(),
-            sucursal: sucursal || 'Apodaca',
-            estado: 'considerar',
-            defecto: situacion || 'Situación detectada para evaluación',
-            reporte: descDeteccion,
-            situacion_detectada: situacion,
-            refacciones_requeridas: refacciones,
-            trabajos_requeridos: trabajos,
-            prioridad: prioridad || 'MEDIA',
-            reportado_por: reportado_por || 'Supervisor',
-            costo: Number(costo_estimado) || 0,
-            piezas: [],
-            avances: [],
-            historial: [{
-                fecha: `${fecha} ${hora}`,
-                accion: `Ingreso a Considerar / Detecciones: ${situacion}`,
-                usuario: reportado_por || 'Supervisor'
-            }]
-        };
-        unidades.push(u);
-    }
-
-    saveUnidades(unidades);
-    broadcastSSE('units_updated', { units: unidades, autor: reportado_por || 'Supervisor' });
-    res.json({ success: true, unidad: u });
 });
 
 // --- CONSULTA DETALLADA DE FOLIO DE ALMACÉN ---

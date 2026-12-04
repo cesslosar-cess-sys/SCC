@@ -3061,7 +3061,7 @@
                     </div>
                     <div>
                         <h3 class="text-sm font-bold text-white">Agregar Detección / A Considerar</h3>
-                        <p class="text-[11px] text-slate-400">Evaluación técnica previa a ingreso formal a reparación</p>
+                        <p class="text-[11px] text-slate-400">Tómame en cuenta: unidad operando en carretera para programar en taller próximos días</p>
                     </div>
                 </div>
                 <button onclick="cerrarModalNuevaDeteccion()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
@@ -5514,12 +5514,15 @@
                 card.innerHTML = `
                     ${alertaPreventivo}
                     <div class="flex items-center justify-between gap-1">
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
                             <span class="text-base font-black text-white font-mono flex items-center gap-1">
                                 <i class="fa-solid fa-grip-vertical text-purple-400 text-xs"></i> Unidad ${unidad.id}
                             </span>
                             <span class="text-[10px] font-bold bg-[#141518] border border-[#3A3D42] px-2 py-0.5 rounded-full text-slate-300">
                                 ${unidad.sucursal || 'Patio'}
+                            </span>
+                            <span class="text-[9px] font-bold bg-indigo-950/80 border border-indigo-700/60 px-2 py-0.5 rounded-full text-indigo-300 flex items-center gap-1">
+                                <i class="fa-solid fa-road text-[8px]"></i> En ruta / Tómame en cuenta
                             </span>
                         </div>
                         <div class="flex items-center gap-1">
@@ -8022,7 +8025,7 @@
             unidades.forEach(u => {
                 if (u.estado === 'mayor') conteoMayor++;
                 else if (u.estado === 'listo') conteoListo++;
-                else conteoProceso++;
+                else if (u.estado !== 'considerar') conteoProceso++;
 
                 const c = Math.max(Number(u.costo) || 0, Number(u.costo_refacciones) || 0);
                 costoTotal += c;
@@ -11232,13 +11235,38 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
-                if (res.ok) {
-                    mostrarToast(`Unidad ${unidad} registrada en evaluación técnica.`);
+                const jsonRes = await res.json().catch(() => ({}));
+                if (res.ok && jsonRes.success !== false) {
+                    const nuevaDet = jsonRes.unidad ? { ...jsonRes.unidad, _nuevaLocal: true, timestampCreacion: Date.now() } : {
+                        id: unidad,
+                        sucursal,
+                        estado: 'considerar',
+                        defecto: situacion || 'Situación detectada para evaluación',
+                        situacion_detectada: situacion,
+                        refacciones_requeridas: refacciones,
+                        trabajos_requeridos: trabajos,
+                        prioridad: prioridad || 'MEDIA',
+                        reportado_por: reportado_por || 'Supervisor',
+                        costo: costo_estimado || 0,
+                        _nuevaLocal: true,
+                        timestampCreacion: Date.now()
+                    };
+                    if (Array.isArray(cacheUnidadesLiberadas)) {
+                        cacheUnidadesLiberadas = cacheUnidadesLiberadas.filter(u => String(u.id).trim().toUpperCase() !== unidad.toUpperCase());
+                    }
+                    baseDatos = baseDatos.filter(u => String(u.id).trim().toUpperCase() !== unidad.toUpperCase() && String(u.id).trim().toLowerCase() !== 'deteccion');
+                    baseDatos.unshift(nuevaDet);
+                    sanitizarBaseDatos();
+                    guardarDatosLocales(false);
+                    renderizarTablero();
+                    actualizarSelectoresUnidades();
+                    if (e.target && typeof e.target.reset === 'function') e.target.reset();
                     cerrarModalNuevaDeteccion();
+                    mostrarToast(`Unidad ${unidad} registrada en Detecciones / A Considerar.`);
                     await descargarDatosDelServidor();
                     renderizarTablero();
                 } else {
-                    mostrarToast('Error al registrar detección');
+                    mostrarToast(jsonRes.error || 'Error al registrar detección');
                 }
             } catch(err) {
                 mostrarToast('Error de conexión al guardar detección');
