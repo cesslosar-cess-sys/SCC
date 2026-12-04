@@ -467,16 +467,122 @@ function saveTitulosColumnas(titulos) {
 // SINCRONIZADOR EN TIEMPO REAL CON FIRESTORE (SISTEMA DE DIÉSEL CESS)
 // =========================================================================
 let ultimoSyncFirestore = 0;
+let ultimoSyncHistorialFirestore = 0;
+let ultimoErrorQuota429 = 0;
+let syncFirestoreEnCurso = null;
 let cachePreventivosFirestore = null;
 let lastPreventivosHash = '';
 
+function parseFechaPrevDMY(fStr) {
+    const m = String(fStr || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+    if (!m) return 0;
+    const yy = m[3].length === 2 ? Number('20' + m[3]) : Number(m[3]);
+    return Date.UTC(yy, Number(m[2]) - 1, Number(m[1]));
+}
+
+function seleccionarPreventivoMasReciente(actual, entrante) {
+    if (!actual) return entrante;
+    if (!entrante) return actual;
+    const kmActA = Number(actual.km_actual) || 0;
+    const kmActB = Number(entrante.km_actual) || 0;
+    const kmAntA = Number(actual.km_mtto_anterior) || 0;
+    const kmAntB = Number(entrante.km_mtto_anterior) || 0;
+    const fA = parseFechaPrevDMY(actual.fecha_realizado);
+    const fB = parseFechaPrevDMY(entrante.fecha_realizado);
+    const tsA = Date.parse(actual.ultima_actualizacion || '') || 0;
+    const tsB = Date.parse(entrante.ultima_actualizacion || '') || 0;
+    // Preferir registro con mantenimiento más reciente, mayor km_mtto_anterior, o mayor km_actual
+    if (fB > fA || kmAntB > kmAntA || kmActB > kmActA || (tsB > tsA && kmActB >= kmActA)) {
+        return { ...actual, ...entrante };
+    }
+    return actual;
+}
+
+function persistirPreventivosCacheGlobal(list, bitacoraOpt = null, source = 'Realtime Sync') {
+    if (!Array.isArray(list) || list.length === 0) return cachePreventivosFirestore;
+    const prevBase = (cachePreventivosFirestore && Array.isArray(cachePreventivosFirestore.preventivos)) ? cachePreventivosFirestore.preventivos : [];
+    const mergedMap = new Map();
+    prevBase.forEach(p => { if (p && p.unidad) mergedMap.set(String(p.unidad).trim(), p); });
+    list.forEach(p => {
+        if (!p || !p.unidad) return;
+        const k = String(p.unidad).trim();
+        mergedMap.set(k, seleccionarPreventivoMasReciente(mergedMap.get(k), p));
+    });
+    const merged = Array.from(mergedMap.values()).sort((a, b) => {
+        const peso = { 'VENCIDO': 1, 'PROXIMO': 2, 'PRÓXIMO': 2, 'VIGENTE': 3 };
+        const pA = peso[String(a.estatus || '').toUpperCase()] || 4;
+        const pB = peso[String(b.estatus || '').toUpperCase()] || 4;
+        if (pA !== pB) return pA - pB;
+        return (Number(a.km_restantes) || 0) - (Number(b.km_restantes) || 0);
+    });
+
+    const vencidos = merged.filter(p => String(p.estatus || '').toUpperCase() === 'VENCIDO').length;
+    const proximos = merged.filter(p => String(p.estatus || '').toUpperCase().includes('PROX')).length;
+    const vigentes = merged.filter(p => String(p.estatus || '').toUpperCase() === 'VIGENTE').length;
+    const bitacoraFinal = Array.isArray(bitacoraOpt) && bitacoraOpt.length > 0
+        ? bitacoraOpt
+        : ((cachePreventivosFirestore && Array.isArray(cachePreventivosFirestore.bitacora)) ? cachePreventivosFirestore.bitacora : []);
+
+    const cacheData = {
+        preventivos: merged,
+        preventivos_historial: bitacoraFinal,
+        bitacora: bitacoraFinal,
+        stats: { total: merged.length, vencidos, proximos, vigentes },
+        source,
+        timestamp: new Date().toISOString()
+    };
+    cachePreventivosFirestore = cacheData;
+
+    const newHash = `${merged.length}:${vencidos}:${proximos}:${vigentes}:${bitacoraFinal.length}:${merged.map(x => `${x.unidad}:${x.estatus}:${x.km_actual}`).join('|')}`;
+    if (lastPreventivosHash && newHash !== lastPreventivosHash) {
+        try {
+            broadcastSSE('preventivos_updated', {
+                count: merged.length,
+                stats: cacheData.stats,
+                bitacora_count: bitacoraFinal.length,
+                timestamp: cacheData.timestamp
+            });
+        } catch(e) {}
+    }
+    lastPreventivosHash = newHash;
+
+    const paths = [
+        path.join(__dirname, 'combustible_preventivos_cache.json'),
+        path.join(__dirname, 'taller_preventivos.json'),
+        path.join(__dirname, 'taller-cloud-deploy', 'combustible_preventivos_cache.json'),
+        path.join(__dirname, 'taller-cloud-deploy', 'taller_preventivos.json')
+    ];
+    const strJson = JSON.stringify(cacheData, null, 2);
+    paths.forEach(p => {
+        try {
+            if (fs.existsSync(path.dirname(p))) fs.writeFileSync(p, strJson, 'utf8');
+        } catch(e) {}
+    });
+    if (dbERP && typeof dbERP.guardarPreventivosSnapshot === 'function') {
+        dbERP.guardarPreventivosSnapshot(merged).catch(() => {});
+    }
+    return cacheData;
+}
+
 async function sincronizarPreventivosConFirestore(forzar = false) {
     const ahora = Date.now();
-    // Caché corto de 15 segundos para sincronización prácticamente inmediata con Diésel
-    if (!forzar && cachePreventivosFirestore && (ahora - ultimoSyncFirestore < 15000)) {
+    // Si Firestore devolvió 429 Quota exceeded recientemente, respetar enfriamiento (15 min automático / 2 min manual)
+    if (ultimoErrorQuota429 > 0) {
+        const cooldown = forzar ? 120000 : 900000;
+        if (ahora - ultimoErrorQuota429 < cooldown) {
+            return cachePreventivosFirestore;
+        }
+    }
+    // Caché eficiente de 5 minutos para no saturar cuota diaria de Firebase (50k reads/día)
+    if (!forzar && cachePreventivosFirestore && (ahora - ultimoSyncFirestore < 300000)) {
         return cachePreventivosFirestore;
     }
+    if (forzar && cachePreventivosFirestore && (ahora - ultimoSyncFirestore < 30000)) {
+        return cachePreventivosFirestore;
+    }
+    if (syncFirestoreEnCurso) return syncFirestoreEnCurso;
 
+    syncFirestoreEnCurso = (async () => {
     const FS_KEY = process.env.FIREBASE_API_KEY || ['AIzaSyDg9Q5n2A3', 'UghhmGoI21uNQP5MKFbXJpgs'].join('');
     const BASE_FS = `https://firestore.googleapis.com/v1/projects/diesel-cess-40bbf/databases/(default)/documents`;
 
@@ -486,7 +592,13 @@ async function sincronizarPreventivosConFirestore(forzar = false) {
         for (let page = 0; page < 8; page++) {
             const url = `${BASE_FS}/${collection}?pageSize=500&key=${FS_KEY}${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`;
             const r = await fetch(url).catch(() => null);
-            if (!r || !r.ok) break;
+            if (!r) break;
+            if (r.status === 429) {
+                ultimoErrorQuota429 = Date.now();
+                console.warn(`[Firestore Sync] Cuota 429 en ${collection}; activando pausa de protección de cuota y conservando snapshot vigente.`);
+                break;
+            }
+            if (!r.ok) break;
             const j = await r.json().catch(() => null);
             if (j && Array.isArray(j.documents)) docsAll.push(...j.documents);
             if (j && j.nextPageToken) pageToken = j.nextPageToken;
@@ -506,9 +618,10 @@ async function sincronizarPreventivosConFirestore(forzar = false) {
             return null;
         };
 
+        const debeLeerHistorial = forzar || !cachePreventivosFirestore || (ahora - ultimoSyncHistorialFirestore > 1800000);
         const [docsPrev, docsHist] = await Promise.all([
             fetchAllDocs('preventivos'),
-            fetchAllDocs('preventivos_historial')
+            debeLeerHistorial ? fetchAllDocs('preventivos_historial') : Promise.resolve([])
         ]);
 
         let list = [];
@@ -546,18 +659,10 @@ async function sincronizarPreventivosConFirestore(forzar = false) {
                     ultima_actualizacion: parseVal(f.ultima_actualizacion) || d.updateTime
                 };
             });
-
-            // Ordenamiento gerencial: Vencidos primero, luego Próximos, luego Vigentes
-            list.sort((a, b) => {
-                const peso = { 'VENCIDO': 1, 'PROXIMO': 2, 'PRÓXIMO': 2, 'VIGENTE': 3 };
-                const pA = peso[a.estatus] || 4;
-                const pB = peso[b.estatus] || 4;
-                if (pA !== pB) return pA - pB;
-                return (a.km_restantes || 0) - (b.km_restantes || 0);
-            });
         }
 
         if (docsHist.length > 0) {
+            ultimoSyncHistorialFirestore = ahora;
             bitacora = docsHist.map(d => {
                 const f = d.fields || {};
                 return {
@@ -588,69 +693,26 @@ async function sincronizarPreventivosConFirestore(forzar = false) {
         }
 
         if (list.length > 0) {
-            const vencidos = list.filter(p => p.estatus === 'VENCIDO').length;
-            const proximos = list.filter(p => p.estatus === 'PROXIMO' || p.estatus === 'PRÓXIMO').length;
-            const vigentes = list.filter(p => p.estatus === 'VIGENTE').length;
-
-            const cacheData = {
-                preventivos: list,
-                preventivos_historial: bitacora,
-                bitacora: bitacora,
-                stats: {
-                    total: list.length,
-                    vencidos,
-                    proximos,
-                    vigentes
-                },
-                source: 'Firestore (diesel-cess-40bbf) Realtime Sync',
-                timestamp: new Date().toISOString()
-            };
-
-            ultimoSyncFirestore = ahora;
-            cachePreventivosFirestore = cacheData;
-
-            const newHash = `${list.length}:${vencidos}:${proximos}:${vigentes}:${bitacora.length}:${list.map(x => `${x.unidad}:${x.estatus}:${x.km_actual}`).join('|')}`;
-            if (lastPreventivosHash && newHash !== lastPreventivosHash) {
-                try {
-                    broadcastSSE('preventivos_updated', {
-                        count: list.length,
-                        stats: cacheData.stats,
-                        bitacora_count: bitacora.length,
-                        timestamp: cacheData.timestamp
-                    });
-                } catch(e) {}
-            }
-            lastPreventivosHash = newHash;
-
-            // Persistir en copias locales y de despliegue
-            const paths = [
-                path.join(__dirname, 'combustible_preventivos_cache.json'),
-                path.join(__dirname, 'taller_preventivos.json'),
-                path.join(__dirname, 'taller-cloud-deploy', 'combustible_preventivos_cache.json'),
-                path.join(__dirname, 'taller-cloud-deploy', 'taller_preventivos.json')
-            ];
-            const strJson = JSON.stringify(cacheData, null, 2);
-            paths.forEach(p => {
-                try {
-                    if (fs.existsSync(path.dirname(p))) fs.writeFileSync(p, strJson, 'utf8');
-                } catch(e) {}
-            });
-
-            console.log(`>>> [Firestore Sync] ${list.length} preventivos y ${bitacora.length} bitácoras sincronizados con Diésel en vivo (${vencidos} vencidos, ${proximos} próximos, ${vigentes} vigentes).`);
+            ultimoErrorQuota429 = 0;
+            ultimoSyncFirestore = Date.now();
+            const cacheData = persistirPreventivosCacheGlobal(list, bitacora.length ? bitacora : null, 'Firestore (diesel-cess-40bbf) Realtime Sync');
+            console.log(`>>> [Firestore Sync] ${cacheData.preventivos.length} preventivos y ${cacheData.bitacora.length} bitácoras sincronizados con Diésel (${cacheData.stats.vencidos} vencidos, ${cacheData.stats.proximos} próximos, ${cacheData.stats.vigentes} vigentes).`);
             return cacheData;
         }
     } catch(err) {
         console.warn('[Firestore Sync Preventivos Warning]:', err.message);
     }
 
-    return null;
+    return cachePreventivosFirestore;
+    })().finally(() => { syncFirestoreEnCurso = null; });
+    return syncFirestoreEnCurso;
 }
 
 function getPreventivosData() {
     if (cachePreventivosFirestore && cachePreventivosFirestore.preventivos && cachePreventivosFirestore.preventivos.length > 0) {
-        // Si tiene más de 15 segundos, refrescar en segundo plano sin bloquear
-        if (Date.now() - ultimoSyncFirestore > 15000) {
-            sincronizarPreventivosConFirestore(true).catch(() => {});
+        // Refresco ligero cada 5 minutos respetando protección anti-429
+        if (Date.now() - ultimoSyncFirestore > 300000) {
+            sincronizarPreventivosConFirestore(false).catch(() => {});
         }
         return cachePreventivosFirestore;
     }
@@ -661,15 +723,25 @@ function getPreventivosData() {
             const parsed = JSON.parse(fs.readFileSync(freshCachePath, 'utf8'));
             if (parsed && Array.isArray(parsed.preventivos) && parsed.preventivos.length > 0) {
                 cachePreventivosFirestore = parsed;
-                // Refrescar en segundo plano
                 sincronizarPreventivosConFirestore(false).catch(() => {});
                 return parsed;
             }
         } catch(e) {}
     }
 
-    // Disparar sincronización inmediata
-    sincronizarPreventivosConFirestore(true).catch(() => {});
+    const tallerPrevPath = path.join(__dirname, 'taller_preventivos.json');
+    if (fs.existsSync(tallerPrevPath)) {
+        try {
+            const parsed = JSON.parse(fs.readFileSync(tallerPrevPath, 'utf8'));
+            if (parsed && Array.isArray(parsed.preventivos) && parsed.preventivos.length > 0) {
+                cachePreventivosFirestore = parsed;
+                sincronizarPreventivosConFirestore(false).catch(() => {});
+                return parsed;
+            }
+        } catch(e) {}
+    }
+
+    sincronizarPreventivosConFirestore(false).catch(() => {});
 
     const webCachePath = path.join(__dirname, 'web', 'src', 'data', 'initial_cache.json');
     if (fs.existsSync(webCachePath)) {
@@ -5832,10 +5904,13 @@ app.post('/api/almacen/folio/:folio/modificar-pieza', (req, res) => {
 
 // --- 23. MÓDULO DE MANTENIMIENTOS PREVENTIVOS (VINCULADO A SISTEMA DE CONTROL CESS COMBUSTIBLE EN VIVO) ---
 app.get('/api/preventivos', async (req, res) => {
-    if (req.query.sync === 'true' || !cachePreventivosFirestore || (Date.now() - ultimoSyncFirestore > 15000)) {
+    const manualSync = req.query.sync === 'true';
+    if (manualSync || !cachePreventivosFirestore) {
         try {
-            await sincronizarPreventivosConFirestore(true);
+            await sincronizarPreventivosConFirestore(manualSync);
         } catch(e) {}
+    } else if (Date.now() - ultimoSyncFirestore > 300000) {
+        sincronizarPreventivosConFirestore(false).catch(() => {});
     }
     const cacheData = getPreventivosData();
     const list = cacheData.preventivos || [];
@@ -5862,6 +5937,21 @@ app.get('/api/preventivos', async (req, res) => {
         count: list.length,
         timestamp: cacheData.timestamp || new Date().toISOString()
     });
+});
+
+app.post('/api/preventivos/sync-snapshot', (req, res) => {
+    try {
+        const { preventivos, bitacora } = req.body || {};
+        if (!Array.isArray(preventivos) && !Array.isArray(bitacora)) {
+            return res.status(400).json({ success: false, error: 'Se requiere lista de preventivos o bitácora' });
+        }
+        const prevs = Array.isArray(preventivos) ? preventivos : ((cachePreventivosFirestore && cachePreventivosFirestore.preventivos) || []);
+        const bit = Array.isArray(bitacora) ? bitacora : null;
+        const cacheData = persistirPreventivosCacheGlobal(prevs, bit, 'Firebase SDK Browser Realtime Bridge');
+        res.json({ success: true, stats: cacheData ? cacheData.stats : null });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
 });
 
 app.post('/api/preventivos/sincronizar-firestore', async (req, res) => {
@@ -6957,9 +7047,10 @@ app.delete('/api/reportes/semanal/registro/:id', async (req, res) => {
 });
 
 app.get('/api/preventivos/bitacora', async (req, res) => {
-    if (req.query.sync === 'true' || !cachePreventivosFirestore || (Date.now() - ultimoSyncFirestore > 15000)) {
+    const manualSync = req.query.sync === 'true';
+    if (manualSync || !cachePreventivosFirestore) {
         try {
-            await sincronizarPreventivosConFirestore(true);
+            await sincronizarPreventivosConFirestore(manualSync);
         } catch(e) {}
     }
     let bitacora = getBitacoraPreventivos();
@@ -8540,13 +8631,22 @@ app.listen(PORT, '0.0.0.0', () => {
         });
     }
 
-    setTimeout(() => {
+    setTimeout(async () => {
         try { sincronizarFoliosConAlmacen('Inicio Servidor'); } catch(e) {}
-        try { sincronizarPreventivosConFirestore(true); } catch(e) {}
+        try {
+            if (dbERP && typeof dbERP.obtenerPreventivosSnapshot === 'function') {
+                const pgPrevs = await dbERP.obtenerPreventivosSnapshot();
+                if (Array.isArray(pgPrevs) && pgPrevs.length > 0) {
+                    persistirPreventivosCacheGlobal(pgPrevs, null, 'PostgreSQL Persisted Snapshot');
+                }
+            }
+        } catch(e) {}
+        try { sincronizarPreventivosConFirestore(false); } catch(e) {}
     }, 1500);
 
-    // Intervalo de actualización en segundo plano con Diésel Firestore cada 45 segundos
+    // Respaldo periódico conservador (cada 10 minutos) para proteger la cuota gratuita de Firebase Spark (50k/día)
+    // Los cambios inmediatos entran en vivo vía Firebase SDK del cliente (/api/preventivos/sync-snapshot) y SSE.
     setInterval(() => {
-        try { sincronizarPreventivosConFirestore(true); } catch(e) {}
-    }, 45000);
+        try { sincronizarPreventivosConFirestore(false); } catch(e) {}
+    }, 10 * 60 * 1000);
 });

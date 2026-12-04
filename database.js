@@ -2107,6 +2107,86 @@ async function eliminarGastoSemanal(id) {
     return true;
 }
 
+async function obtenerPreventivosSnapshot() {
+    if (isPostgresAvailable && pool) {
+        try {
+            const res = await pool.query('SELECT * FROM taller_preventivos ORDER BY unidad ASC;');
+            if (res.rows && res.rows.length > 0) {
+                return res.rows.map(r => ({
+                    unidad: String(r.unidad).trim(),
+                    division: r.division || 'RL',
+                    marca: r.marca || 'Freightliner',
+                    tipo_tracto: r.tracto || 'Cascadia',
+                    km_actual: Number(r.km_actual) || 0,
+                    km_mtto_anterior: Number(r.km_ant) || 0,
+                    fecha_realizado: r.fecha_realizado || '',
+                    proximo_mtto_km: Number(r.proximo_mtto) || 0,
+                    km_restantes: Number(r.km_restantes) || 0,
+                    estatus: r.estatus || 'VIGENTE',
+                    estatusLabel: r.estatus === 'VENCIDO' ? 'Vencido' : (String(r.estatus || '').includes('PROX') ? 'Próximo' : 'Vigente'),
+                    ubicacion: r.ubicacion || 'PATIO APODACA',
+                    ultima_actualizacion: r.updated_at ? new Date(r.updated_at).toISOString() : new Date().toISOString()
+                }));
+            }
+        } catch (e) {
+            console.warn('[PostgreSQL Read Preventivos Error]:', e.message);
+        }
+    }
+    return null;
+}
+
+async function guardarPreventivosSnapshot(lista) {
+    if (!Array.isArray(lista) || lista.length === 0) return false;
+    if (isPostgresAvailable && pool) {
+        try {
+            const client = await pool.connect();
+            try {
+                await client.query('BEGIN');
+                for (const p of lista) {
+                    if (!p || !p.unidad) continue;
+                    await client.query(`
+                        INSERT INTO taller_preventivos
+                        (unidad, division, marca, tracto, km_actual, km_ant, fecha_realizado, proximo_mtto, km_restantes, estatus, ubicacion, updated_at)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, CURRENT_TIMESTAMP)
+                        ON CONFLICT (unidad) DO UPDATE SET
+                            division = EXCLUDED.division,
+                            marca = EXCLUDED.marca,
+                            tracto = EXCLUDED.tracto,
+                            km_actual = EXCLUDED.km_actual,
+                            km_ant = EXCLUDED.km_ant,
+                            fecha_realizado = EXCLUDED.fecha_realizado,
+                            proximo_mtto = EXCLUDED.proximo_mtto,
+                            km_restantes = EXCLUDED.km_restantes,
+                            estatus = EXCLUDED.estatus,
+                            ubicacion = EXCLUDED.ubicacion,
+                            updated_at = CURRENT_TIMESTAMP;
+                    `, [
+                        String(p.unidad).trim(),
+                        p.division || 'RL',
+                        p.marca || 'Freightliner',
+                        p.tipo_tracto || p.tracto || 'Cascadia',
+                        Number(p.km_actual) || 0,
+                        Number(p.km_mtto_anterior || p.km_ant) || 0,
+                        String(p.fecha_realizado || ''),
+                        Number(p.proximo_mtto_km || p.proximo_mtto) || 0,
+                        Number(p.km_restantes) || 0,
+                        String(p.estatus || 'VIGENTE').toUpperCase(),
+                        String(p.ubicacion || 'PATIO APODACA')
+                    ]);
+                }
+                await client.query('COMMIT');
+                return true;
+            } catch (err) {
+                await client.query('ROLLBACK');
+                console.error('[PostgreSQL Save Preventivos Error]:', err.message);
+            } finally {
+                client.release();
+            }
+        } catch (e) {}
+    }
+    return false;
+}
+
 module.exports = {
     pool,
     isPostgresAvailable: () => isPostgresAvailable,
@@ -2127,6 +2207,8 @@ module.exports = {
     obtenerGastosSemanales,
     guardarGastoSemanal,
     eliminarGastoSemanal,
+    obtenerPreventivosSnapshot,
+    guardarPreventivosSnapshot,
     // Almacén
     obtenerAlmacenData,
     guardarAlmacenData,

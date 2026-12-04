@@ -12690,8 +12690,8 @@
             }
 
             try {
-                // 1. Cargar estado de preventivos por unidad (con sincronización inmediata automática)
-                const url = '/api/preventivos?sync=true&t=' + Date.now();
+                // 1. Cargar estado de preventivos por unidad (en vivo desde servidor y caché/puente Firebase)
+                const url = forzar ? ('/api/preventivos?sync=true&t=' + Date.now()) : ('/api/preventivos?t=' + Date.now());
                 const res = await fetch(url, { cache: 'no-store' });
                 if (res.ok) {
                     const json = await res.json();
@@ -13009,20 +13009,45 @@
         }
 
         // Callbacks para actualización directa en tiempo real desde Firebase (Sistema Control CESS Combustible)
+        let ultimoHashBridgePreventivos = '';
+        function parseFechaPrevDMYFront(fStr) {
+            const m = String(fStr || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+            if (!m) return 0;
+            const yy = m[3].length === 2 ? Number('20' + m[3]) : Number(m[3]);
+            return Date.UTC(yy, Number(m[2]) - 1, Number(m[1]));
+        }
+
         window.actualizarPreventivosDesdeFirebase = function(list) {
             if (Array.isArray(list) && list.length > 0) {
-                // Fusión inteligente: Si ya tenemos el catálogo oficial calibrado, actualizamos cada unidad sin perder el resto
+                // Fusión inteligente: siempre conservar el registro más reciente por unidad
                 if (cachePreventivos.length > 0) {
                     list.forEach(item => {
                         const idx = cachePreventivos.findIndex(p => String(p.unidad).trim() === String(item.unidad).trim());
                         if (idx >= 0) {
-                            cachePreventivos[idx] = { ...cachePreventivos[idx], ...item };
+                            const cur = cachePreventivos[idx];
+                            const esMasReciente =
+                                parseFechaPrevDMYFront(item.fecha_realizado) > parseFechaPrevDMYFront(cur.fecha_realizado) ||
+                                (Number(item.km_mtto_anterior) || 0) > (Number(cur.km_mtto_anterior) || 0) ||
+                                (Number(item.km_actual) || 0) > (Number(cur.km_actual) || 0) ||
+                                ((Number(item.km_actual) || 0) === (Number(cur.km_actual) || 0) && String(item.estatus || '').toUpperCase() === 'VIGENTE' && String(cur.estatus || '').toUpperCase() !== 'VIGENTE');
+                            if (esMasReciente) cachePreventivos[idx] = { ...cur, ...item };
                         } else {
                             cachePreventivos.push(item);
                         }
                     });
                 } else {
                     cachePreventivos = list;
+                }
+
+                // Sincronizar snapshot vivo hacia el backend para respaldar PostgreSQL y demás pantallas sin gastar cuota REST
+                const bridgeHash = cachePreventivos.map(x => `${x.unidad}:${x.estatus}:${x.km_actual}:${x.fecha_realizado}`).join('|');
+                if (bridgeHash && bridgeHash !== ultimoHashBridgePreventivos) {
+                    ultimoHashBridgePreventivos = bridgeHash;
+                    fetch('/api/preventivos/sync-snapshot', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ preventivos: cachePreventivos })
+                    }).catch(() => {});
                 }
 
                 const stats = {
@@ -13042,13 +13067,18 @@
         };
 
         window.actualizarBitacoraDesdeFirebase = function(list) {
-            if (Array.isArray(list) && list.length > 0) {
+            if (Array.isArray(list) && list.length > 0 && list.length >= cacheBitacora.length) {
                 cacheBitacora = list;
                 const tabBitSpan = document.getElementById('tab-cnt-bitacora');
                 if (tabBitSpan) tabBitSpan.innerText = cacheBitacora.length;
                 if (subTabPreventivosActiva === 'bitacora') {
                     renderizarTablaBitacora();
                 }
+                fetch('/api/preventivos/sync-snapshot', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ bitacora: cacheBitacora })
+                }).catch(() => {});
             }
         };
 
@@ -15286,7 +15316,7 @@ window.addEventListener('DOMContentLoaded', inicializarAplicacion);
     <!-- Sincronización en Tiempo Real con Firebase Firestore (Sistema Control CESS Combustible) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getFirestore, collection, onSnapshot, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, onSnapshot, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         const firebaseConfig = {
             projectId: "diesel-cess-40bbf",
@@ -15299,7 +15329,16 @@ window.addEventListener('DOMContentLoaded', inicializarAplicacion);
 
         try {
             const app = initializeApp(firebaseConfig);
-            const db = getFirestore(app);
+            let db;
+            try {
+                db = initializeFirestore(app, {
+                    localCache: persistentLocalCache({
+                        tabManager: persistentMultipleTabManager()
+                    })
+                });
+            } catch (_) {
+                db = getFirestore(app);
+            }
 
             // Sincronización en vivo del Tablero de Taller (Persistencia a prueba de reinicios/deploys)
             window.guardarTableroEnFirebase = async function(unidades) {
