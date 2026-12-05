@@ -4913,6 +4913,7 @@ app.get('/api/reportes', (req, res) => {
 
     const gastoPorUnidad = {};
     const topPiezasSalidas = {};
+    const serviciosExternosSalidas = {};
     const porSolicitante = {};
     const porProveedor = {};
     const tendenciaDiaria = {};
@@ -5012,22 +5013,57 @@ app.get('/api/reportes', (req, res) => {
         gastoPorUnidad[un].ordenes[folKey].total_con_iva += Number((monto * 1.16).toFixed(2));
         gastoPorUnidad[un].ordenes[folKey].items.push(itemDetalle);
 
-        const pKey = m.id_pieza || m.numero_parte || m.descripcion;
-        if (!topPiezasSalidas[pKey]) {
-          topPiezasSalidas[pKey] = {
-            id_pieza: m.id_pieza,
-            numero_parte: m.numero_parte || itemCat.numero_parte || '',
-            descripcion: m.descripcion || itemCat.descripcion || '',
-            marca: m.marca || itemCat.marca || '',
-            rack: rack,
-            nivel: itemCat.nivel || '',
-            cantidad: 0,
-            monto: 0,
-            precio_unitario: precioUnit
-          };
+        const isServicioExterno =
+          String(m.id_pieza || '').trim().toUpperCase() === 'SERVICIO_EXTERNO' ||
+          String(m.id_pieza || '').trim().toLowerCase().startsWith('servicios_externos') ||
+          String(m.numero_parte || '').trim().toUpperCase() === 'SERVICIO' ||
+          String(itemCat.almacen_id || '').trim().toLowerCase() === 'servicios_externos';
+
+        if (isServicioExterno) {
+          const descSrv = String(m.descripcion || itemCat.descripcion || 'Servicio Externo').trim();
+          const provSrv = String(m.marca || m.proveedor || itemCat.marca || 'PROVEEDOR EXTERNO').trim();
+          const srvKey = `${descSrv.toUpperCase()}|${provSrv.toUpperCase()}`;
+          if (!serviciosExternosSalidas[srvKey]) {
+            serviciosExternosSalidas[srvKey] = {
+              id_pieza: m.id_pieza || 'SERVICIO_EXTERNO',
+              numero_parte: m.numero_parte || 'SERVICIO',
+              descripcion: descSrv,
+              marca: provSrv,
+              unidad_camion: m.unidad_camion || '',
+              unidades: [],
+              folio: m.folio || '',
+              fecha: m.fecha || '',
+              cantidad: 0,
+              monto: 0,
+              precio_unitario: precioUnit
+            };
+          }
+          serviciosExternosSalidas[srvKey].cantidad += cant;
+          serviciosExternosSalidas[srvKey].monto += monto;
+          if (m.unidad_camion && !serviciosExternosSalidas[srvKey].unidades.includes(m.unidad_camion)) {
+            serviciosExternosSalidas[srvKey].unidades.push(m.unidad_camion);
+          }
+          if (serviciosExternosSalidas[srvKey].cantidad > 0) {
+            serviciosExternosSalidas[srvKey].precio_unitario = Number((serviciosExternosSalidas[srvKey].monto / serviciosExternosSalidas[srvKey].cantidad).toFixed(2));
+          }
+        } else {
+          const pKey = m.id_pieza || m.numero_parte || m.descripcion;
+          if (!topPiezasSalidas[pKey]) {
+            topPiezasSalidas[pKey] = {
+              id_pieza: m.id_pieza,
+              numero_parte: m.numero_parte || itemCat.numero_parte || '',
+              descripcion: m.descripcion || itemCat.descripcion || '',
+              marca: m.marca || itemCat.marca || '',
+              rack: rack,
+              nivel: itemCat.nivel || '',
+              cantidad: 0,
+              monto: 0,
+              precio_unitario: precioUnit
+            };
+          }
+          topPiezasSalidas[pKey].cantidad += cant;
+          topPiezasSalidas[pKey].monto += monto;
         }
-        topPiezasSalidas[pKey].cantidad += cant;
-        topPiezasSalidas[pKey].monto += monto;
 
         const sol = (m.solicitante || 'Taller General').trim();
         if (!porSolicitante[sol]) {
@@ -5102,6 +5138,11 @@ app.get('/api/reportes', (req, res) => {
 
     const rankingPiezas = Object.values(topPiezasSalidas)
       .sort((a, b) => b.monto - a.monto);
+
+    const rankingServicios = Object.values(serviciosExternosSalidas)
+      .sort((a, b) => b.monto - a.monto);
+    const totalServiciosExternosMonto = rankingServicios.reduce((s, x) => s + (Number(x.monto) || 0), 0);
+    const totalServiciosExternosPzs = rankingServicios.reduce((s, x) => s + (Number(x.cantidad) || 0), 0);
 
     const rankingProveedores = Object.values(porProveedor)
       .sort((a, b) => b.monto - a.monto);
@@ -5312,6 +5353,12 @@ app.get('/api/reportes', (req, res) => {
       ranking_unidades: rankingUnidades,
       ranking_unidades_reales: rankingUnidadesReales,
       ranking_piezas: rankingPiezas.slice(0, 25),
+      ranking_servicios: rankingServicios,
+      resumen_servicios_externos: {
+        total_monto: Number(totalServiciosExternosMonto.toFixed(2)),
+        total_eventos: totalServiciosExternosPzs,
+        total_tipos: rankingServicios.length
+      },
       ranking_proveedores: rankingProveedores,
       ranking_solicitantes: rankingSolicitantes,
       tendencia_diaria: listaTendencia,
