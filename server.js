@@ -6343,21 +6343,40 @@ async function construirReporteSemanalConsolidado(query = {}) {
     const prevBitacora = getBitacoraPreventivos() || [];
 
     const todasTaller = [...unidadesActivas, ...unidadesArch, ...remolques];
+    const almMovsSem = (getAlmacenData() || {}).movimientos || [];
     const foliosVivosDic = new Set(foliosManualDic);
     const unidadFechaPrevVivos = new Set(unidadFechaPrevManual);
+    const unidadPrevFechasList = [];
+    const normUniKey = (idRaw) => {
+        const s = String(idRaw || '').trim().toUpperCase();
+        return /^\d+$/.test(s) ? String(parseInt(s, 10)) : s;
+    };
+    const isDentro4DiasPrev = (uniRaw, fechaISO) => {
+        const nk = normUniKey(uniRaw);
+        const ms = Date.parse(`${fechaISO}T12:00:00`);
+        if (!Number.isFinite(ms)) return false;
+        return unidadPrevFechasList.some(x => x.u === nk && Math.abs(x.ms - ms) <= 4 * 86400000);
+    };
     let seqCorr = 1, seqPrev = 1, seqResc = 1;
 
     todasTaller.forEach(u => {
         if (!u || !u.id) return;
+        if (u.estado === 'considerar') return;
         const costoTotal = Math.max(Number(u.costo) || 0, Number(u.costo_refacciones) || 0, (Number(u.costo_preventivo) || 0) + (Number(u.costo_correctivo) || 0) + (Number(u.costo_externo) || 0));
-        if (u.estado === 'considerar' && costoTotal <= 0 && !u.folio_almacen) return;
-        const fechaRaw = u.fecha_listo || u.fecha_salida || u.fecha_ingreso || u.estadoTimestamp || '';
+        const folioClean = String(u.folio_almacen || '').trim();
+        let fechaRaw = u.fecha_listo || u.fecha_salida || u.fecha_ingreso || u.estadoTimestamp || '';
+        if (!fechaRaw && folioClean) {
+            const movF = almMovsSem.find(m => !m.anulado && String(m.folio || '').trim() === folioClean && m.fecha);
+            if (movF) fechaRaw = movF.fecha;
+        }
+        if (!fechaRaw && Array.isArray(u.historial) && u.historial.length > 0) {
+            fechaRaw = u.historial[0].timestamp_iso || u.historial[0].fecha || '';
+        }
         const fechaISO = normalizarFechaISO_Gasto(fechaRaw);
         if (!fechaISO || fechaISO < '2026-12-01') return;
 
         const liveId = `LIVE-TALLER-${String(u.id).trim()}-${u.folio_almacen || fechaISO}`;
         if (idsOverride.has(liveId)) return;
-        const folioClean = String(u.folio_almacen || '').trim();
         if (folioClean && foliosManualDic.has(folioClean.toUpperCase())) return;
         if (folioClean) foliosVivosDic.add(folioClean.toUpperCase());
 
@@ -6393,8 +6412,11 @@ async function construirReporteSemanalConsolidado(query = {}) {
         const totalFinal = Math.max(costoTotal, totalProvs);
         const statusStr = u.archivada ? 'listo' : (u.estado === 'listo' ? 'listo' : (u.estado === 'mayor' ? 'mayor' : 'proceso'));
 
-        if (catPrincipal === 'PREVENTIVO') {
-            unidadFechaPrevVivos.add(`${String(u.id).trim().toUpperCase()}|${fechaISO}`);
+        const txtTaller = `${u.defecto || ''} ${u.reporte || ''} ${u.notas || ''}`.toLowerCase();
+        if (catPrincipal === 'PREVENTIVO' || /preventiv|cambio de aceite y filtro|mtto cambio/.test(txtTaller)) {
+            unidadFechaPrevVivos.add(`${normUniKey(u.id)}|${fechaISO}`);
+            const msT = Date.parse(`${fechaISO}T12:00:00`);
+            if (Number.isFinite(msT)) unidadPrevFechasList.push({ u: normUniKey(u.id), ms: msT });
         }
 
         const refCode = catPrincipal === 'PREVENTIVO'
@@ -6490,15 +6512,17 @@ async function construirReporteSemanalConsolidado(query = {}) {
         if (idsOverride.has(liveId)) return;
         if (folioExt) foliosVivosDic.add(folioExt.toUpperCase());
 
-        const totalExt = Number(s.costo) || 0;
+        const totalExt = Number(s.subtotal || s.costo || s.costo_unitario || 0);
+        const esRescExt = /rescate/i.test(`${s.descripcion || ''} ${s.notas || ''}`);
+        const catExt = esRescExt ? 'RESCATE' : 'CORRECTIVO';
         const mes = NUM_TO_MES_NOMBRE[fechaISO.slice(5, 7)] || 'DICIEMBRE';
         const anio = fechaISO.slice(0, 4);
         const semOp = getSemanaOperativaLunSab(fechaISO);
 
         todosRegistros.push({
             id: liveId,
-            categoria: 'CORRECTIVO',
-            ref: `CA26-E${String(seqCorr++).padStart(2, '0')}`,
+            categoria: catExt,
+            ref: esRescExt ? `RC26-E${String(seqResc++).padStart(2, '0')}` : `CA26-E${String(seqCorr++).padStart(2, '0')}`,
             mes,
             mes_key: `${anio}-${fechaISO.slice(5, 7)}`,
             anio,
@@ -6532,13 +6556,16 @@ async function construirReporteSemanalConsolidado(query = {}) {
         if (!fechaISO || fechaISO < '2026-12-01') return;
         const uniStr = String(b.unidad || '').trim();
         if (!uniStr) return;
-        const keyPrev = `${uniStr.toUpperCase()}|${fechaISO}`;
-        if (unidadFechaPrevVivos.has(keyPrev)) return;
+        const nk = normUniKey(uniStr);
+        const keyPrev = `${nk}|${fechaISO}`;
+        if (unidadFechaPrevVivos.has(keyPrev) || isDentro4DiasPrev(uniStr, fechaISO)) return;
         const liveId = `LIVE-PREV-${uniStr}-${fechaISO}-${idx}`;
         if (idsOverride.has(liveId)) return;
         unidadFechaPrevVivos.add(keyPrev);
+        const msP = Date.parse(`${fechaISO}T12:00:00`);
+        if (Number.isFinite(msP)) unidadPrevFechasList.push({ u: nk, ms: msP });
 
-        const costoP = Number(b.costo || b.total || 0);
+        const costoP = Number(b.costo_sin_iva || b.costo_total || b.costo || b.total || 0);
         const mes = NUM_TO_MES_NOMBRE[fechaISO.slice(5, 7)] || 'DICIEMBRE';
         const anio = fechaISO.slice(0, 4);
         const semOp = getSemanaOperativaLunSab(fechaISO);
@@ -6564,10 +6591,10 @@ async function construirReporteSemanalConsolidado(query = {}) {
             responsable: String(b.responsable || b.registrado_por || 'Taller'),
             ubicacion: String(b.ubicacion || b.sucursal || 'Apodaca'),
             proveedores: costoP > 0 ? [{ proveedor: 'inventario / servicio', factura: '', subtotal: costoP }] : [],
-            piezas: b.km_realizado ? `KM ${Number(b.km_realizado).toLocaleString('es-MX')}` : '',
+            piezas: (b.km_actual || b.km_realizado) ? `KM ${Number(b.km_actual || b.km_realizado).toLocaleString('es-MX')}` : '',
             cantidad: 1,
             total: Number(costoP.toFixed(2)),
-            diagnostico: String(b.comentarios || b.servicio || 'Mantenimiento Preventivo'),
+            diagnostico: String(b.observaciones || b.comentarios || b.servicio || 'Mantenimiento Preventivo'),
             comentarios: String(b.marca ? `${b.marca} ${b.tracto || ''}`.trim() : ''),
             origen: 'live_diesel_prev',
             editable: true
