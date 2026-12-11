@@ -3960,13 +3960,104 @@ function construirResumenTiemposReparacion(items = [], almMovs = []) {
 // =========================================================================
 // TORRE DE CONTROL EJECUTIVA - ENFOCADA EN TALLER Y SERVICIOS EXTERNOS
 // =========================================================================
+function calcularGastosUnidadPeriodo(u, almMovs, desde, hasta, seenServExtIds = new Set(), seenMovIdsOut = new Set()) {
+    const tieneFiltro = Boolean(desde || hasta);
+    const enRango = (fRaw) => {
+        if (!tieneFiltro) return true;
+        const iso = normalizarFechaISO_Gasto(fRaw);
+        if (!iso) return false;
+        if (desde && iso < desde) return false;
+        if (hasta && iso > hasta) return false;
+        return true;
+    };
+
+    const pzs = Array.isArray(u.piezas) ? u.piezas : [];
+    pzs.forEach(pz => {
+        if (pz && pz.id) seenMovIdsOut.add(String(pz.id).trim());
+    });
+
+    if (!u || u.estado === 'considerar') {
+        return { total: 0, prev: 0, corr: 0, ext: 0, pzsCnt: 0, tieneActividad: false, fechaRef: '' };
+    }
+
+    const almList = Array.isArray(almMovs) ? almMovs : [];
+    let fCardRaw = u.fecha_refaccion || u.fechaRefaccion || u.fecha_listo || u.fecha_salida || u.fecha_liberacion || u.fecha_archivo || u.fecha_ingreso || u.estadoTimestamp || '';
+    if (!fCardRaw && u.folio_almacen) {
+        const mv = almList.find(m => !m.anulado && String(m.folio || '').trim() === String(u.folio_almacen).trim() && m.fecha);
+        if (mv) fCardRaw = mv.fecha;
+    }
+    if (!fCardRaw && Array.isArray(u.historial) && u.historial.length > 0) {
+        fCardRaw = u.historial[0].timestamp_iso || u.historial[0].fecha || '';
+    }
+
+    let prev = 0, corr = 0, ext = 0, pzsCnt = 0;
+    let ultimaFechaEnRango = '';
+    const cardEnRango = enRango(fCardRaw);
+
+    if (pzs.length > 0) {
+        pzs.forEach(pz => {
+            if (!pz) return;
+            if (pz.id && seenServExtIds.has(String(pz.id).trim())) return;
+            const fPzRaw = pz.fecha_recepcion || pz.fecha_instalacion || pz.fecha_solicitud || fCardRaw;
+            if (!enRango(fPzRaw)) return;
+            const fIso = normalizarFechaISO_Gasto(fPzRaw);
+            if (fIso && (!ultimaFechaEnRango || fIso > ultimaFechaEnRango)) ultimaFechaEnRango = fIso;
+            const monto = Number(pz.costo_total) || (Number(pz.precio_unitario || 0) * Number(pz.cantidad || 1)) || 0;
+            if (monto <= 0) return;
+            pzsCnt++;
+            const esPrev = pz.tipo_trabajo === 'preventivo' || String(u.tipo_procedimiento || '').toLowerCase() === 'preventivo';
+            if (esPrev) prev += monto;
+            else corr += monto;
+        });
+        const cExt = Number(u.costo_externo) || 0;
+        if (cExt > 0 && cardEnRango) ext += cExt;
+        const cMo = Number(u.costo_mano_obra) || 0;
+        if (cMo > 0 && cardEnRango) {
+            if (String(u.tipo_procedimiento || '').toLowerCase() === 'preventivo') prev += cMo;
+            else corr += cMo;
+        }
+    } else if (cardEnRango) {
+        const cPrev = Number(u.costo_preventivo) || 0;
+        const cCorr = Number(u.costo_correctivo) || 0;
+        const cExt = Number(u.costo_externo) || 0;
+        const cBase = Math.max(Number(u.costo) || 0, Number(u.costo_refacciones) || 0, cPrev + cCorr + cExt);
+        const proc = String(u.tipo_procedimiento || '').toLowerCase();
+        if (cPrev > 0 || cCorr > 0 || cExt > 0) {
+            prev = cPrev;
+            corr = cCorr;
+            ext = cExt;
+            const diff = cBase - (cPrev + cCorr + cExt);
+            if (diff > 0.01) {
+                if (proc === 'preventivo') prev += diff;
+                else corr += diff;
+            }
+        } else if (cBase > 0) {
+            if (proc === 'preventivo') prev = cBase;
+            else if (proc === 'externo') ext = cBase;
+            else corr = cBase;
+        }
+        if (fCardRaw) ultimaFechaEnRango = normalizarFechaISO_Gasto(fCardRaw);
+    }
+
+    const total = Number((prev + corr + ext).toFixed(2));
+    return {
+        total,
+        prev: Number(prev.toFixed(2)),
+        corr: Number(corr.toFixed(2)),
+        ext: Number(ext.toFixed(2)),
+        pzsCnt,
+        tieneActividad: cardEnRango || pzsCnt > 0,
+        fechaRef: ultimaFechaEnRango || normalizarFechaISO_Gasto(fCardRaw)
+    };
+}
+
 app.get('/api/torre-control', async (req, res) => {
     try {
         const filtroDesde = req.query.desde ? normalizarFechaISO_Gasto(req.query.desde) : '';
         const filtroHasta = req.query.hasta ? normalizarFechaISO_Gasto(req.query.hasta) : '';
         const filtroSuc = req.query.sucursal ? String(req.query.sucursal).trim() : 'TODAS';
         const tieneFiltroFecha = Boolean(filtroDesde || filtroHasta);
-        const matchSucursal = (s) => (!filtroSuc || filtroSuc === 'TODAS') ? true : String(s || '').toLowerCase().includes(filtroSuc.toLowerCase());
+        const matchSucursal = (s) => (!filtroSuc || filtroSuc.toUpperCase() === 'TODAS') ? true : String(s || 'Apodaca').toLowerCase().includes(filtroSuc.toLowerCase());
         const enRangoFecha = (fIso) => {
             if (!tieneFiltroFecha) return true;
             if (!fIso) return false;
@@ -3980,110 +4071,204 @@ app.get('/api/torre-control', async (req, res) => {
         const unidadesRaw = getUnidades();
         const remolquesRaw = getRemolques();
         const archivadasRaw = getUnidadesArchivadas();
+        const remolqueIdsGlobal = new Set(remolquesRaw.map(r => String(r.id).trim().toUpperCase()));
+        const esCajaORemolque = (u) => {
+            if (!u) return false;
+            if (u.es_remolque || u.tipo_vehiculo === 'remolque' || u.tipo_vehiculo === 'caja') return true;
+            if (/caja|remolque|plataforma/i.test(String(u.tipo || ''))) return true;
+            return remolqueIdsGlobal.has(String(u.id || '').trim().toUpperCase());
+        };
+
         const unidades = unidadesRaw.filter(u => matchSucursal(u.sucursal));
         const remolques = remolquesRaw.filter(r => matchSucursal(r.sucursal));
         const archivadas = archivadasRaw.filter(a => matchSucursal(a.sucursal));
 
         const serviciosExternosTodos = obtenerServiciosExternosAlmacen();
+        const seenServExtIds = new Set(serviciosExternosTodos.map(s => String(s.id || '').trim()).filter(Boolean));
         const serviciosExternos = serviciosExternosTodos.filter(s => {
             if (!matchSucursal(s.sucursal || 'Apodaca')) return false;
             const fIso = normalizarFechaISO_Gasto(s.fecha);
             return enRangoFecha(fIso);
         });
-        const totalUnidades = unidades.length;
 
-        let rodando = 0;
-        let detenidas = 0;
-        let mayor = 0;
-        let proceso = 0;
-        let costoTotalUnidades = 0;
-        let costoPreventivo = 0;
-        let costoCorrectivo = 0;
+        let tractoTotal = 0, tractoListas = 0, tractoTaller = 0, tractoMayor = 0, tractoProceso = 0;
+        let cajaTotal = 0, cajaListas = 0, cajaTaller = 0, cajaMayor = 0, cajaProceso = 0;
         const unidadesEstancadas = [];
         const now = new Date();
 
-        const getFechaUnitISO = (u) => {
-            let fRaw = u.fecha_listo || u.fecha_salida || u.fecha_ingreso || u.estadoTimestamp || '';
-            if (!fRaw && u.folio_almacen) {
-                const mv = almMovsTC.find(m => !m.anulado && String(m.folio || '').trim() === String(u.folio_almacen).trim() && m.fecha);
-                if (mv) fRaw = mv.fecha;
-            }
-            if (!fRaw && Array.isArray(u.historial) && u.historial.length > 0) {
-                fRaw = u.historial[0].timestamp_iso || u.historial[0].fecha || '';
-            }
-            return normalizarFechaISO_Gasto(fRaw);
-        };
-
+        // 1. Foto en vivo del tablero hoy (Tractocamiones y Cajas separados y juntos)
         unidades.forEach(u => {
-            const costoUnit = Math.max(Number(u.costo) || 0, Number(u.costo_refacciones) || 0);
-            if (!tieneFiltroFecha && u.estado !== 'considerar') {
-                costoTotalUnidades += costoUnit;
-                costoPreventivo += Number(u.costo_preventivo) || 0;
-                costoCorrectivo += Number(u.costo_correctivo) || 0;
-            }
-
-            const estado = (u.estado || '').toLowerCase();
-            if (estado === 'listo' || estado === 'considerar') {
-                rodando++;
+            tractoTotal++;
+            const est = (u.estado || '').toLowerCase();
+            if (est === 'listo' || est === 'considerar') {
+                tractoListas++;
             } else {
-                detenidas++;
-                if (estado === 'mayor') mayor++;
-                else proceso++;
+                tractoTaller++;
+                if (est === 'mayor') tractoMayor++;
+                else tractoProceso++;
                 let diasEnTaller = 0;
                 if (u.fecha_ingreso) {
-                    const fIngreso = new Date(u.fecha_ingreso);
-                    if (!isNaN(fIngreso.getTime())) {
-                        diasEnTaller = Math.max(0, Math.floor((now - fIngreso) / (1000 * 60 * 60 * 24)));
-                    }
+                    const fIng = new Date(u.fecha_ingreso);
+                    if (!isNaN(fIng.getTime())) diasEnTaller = Math.max(0, Math.floor((now - fIng) / 86400000));
                 }
-                if (diasEnTaller >= 3 || estado === 'mayor') {
+                if (diasEnTaller >= 3 || est === 'mayor') {
                     unidadesEstancadas.push({
-                        id: u.id,
-                        sucursal: u.sucursal || 'Apodaca',
-                        estado: u.estado,
-                        defecto: u.defecto || u.reporte || 'En reparación',
-                        dias: diasEnTaller,
-                        costo: costoUnit,
+                        id: u.id, sucursal: u.sucursal || 'Apodaca', estado: u.estado,
+                        defecto: u.defecto || u.reporte || 'En reparación', dias: diasEnTaller,
+                        costo: Math.max(Number(u.costo) || 0, Number(u.costo_refacciones) || 0),
                         folio_almacen: u.folio_almacen || ''
                     });
                 }
             }
         });
 
-        // Cuando hay filtro de fechas, sumar el gasto real de patio (activas + liberadas + remolques) que corresponde a esas fechas
-        if (tieneFiltroFecha) {
-            [...unidades, ...archivadas, ...remolques].forEach(u => {
-                if (!u || u.estado === 'considerar') return;
-                const fIso = getFechaUnitISO(u);
-                if (!enRangoFecha(fIso)) return;
-                const costoUnit = Math.max(Number(u.costo) || 0, Number(u.costo_refacciones) || 0, (Number(u.costo_preventivo) || 0) + (Number(u.costo_correctivo) || 0) + (Number(u.costo_externo) || 0));
-                costoTotalUnidades += costoUnit;
-                costoPreventivo += Number(u.costo_preventivo) || 0;
-                costoCorrectivo += Number(u.costo_correctivo) || 0;
-            });
-        }
-        costoTotalUnidades = Number(costoTotalUnidades.toFixed(2));
+        remolques.forEach(r => {
+            cajaTotal++;
+            const est = (r.estado || '').toLowerCase();
+            if (est === 'listo' || est === 'considerar') cajaListas++;
+            else {
+                cajaTaller++;
+                if (est === 'mayor') cajaMayor++;
+                else cajaProceso++;
+            }
+        });
 
+        const totalTableroJuntos = tractoTotal + cajaTotal;
+        const listasJuntos = tractoListas + cajaListas;
+        const tallerJuntos = tractoTaller + cajaTaller;
+        const disponibilidadPorcentaje = totalTableroJuntos > 0 ? Number(((listasJuntos / totalTableroJuntos) * 100).toFixed(1)) : 100;
         unidadesEstancadas.sort((a, b) => b.dias - a.dias);
-        const disponibilidadPorcentaje = totalUnidades > 0 ? Number(((rodando / totalUnidades) * 100).toFixed(1)) : 100;
+
+        // 2. Gasto real e intervenciones del periodo elegido (por fecha real de refacción / salida / servicio)
+        let costoTotalUnidades = 0;
+        let costoTractos = 0;
+        let costoCajas = 0;
+        let costoPreventivo = 0;
+        let costoCorrectivo = 0;
+        let costoExternoTarjetas = 0;
+        let cntServiciosCorr = 0;
+        let cntServiciosPrev = 0;
+        const seenMovIdsTC = new Set();
+        const actividadPorUnidadMap = new Map();
+
+        const registrarActividadPeriodo = (uIdRaw, esCajaFlag, monto, falloTxt, fechaIso, folioTxt, tipoServ) => {
+            const key = String(uIdRaw || '').trim();
+            if (!key) return;
+            if (!actividadPorUnidadMap.has(key)) {
+                actividadPorUnidadMap.set(key, {
+                    id: key,
+                    es_caja: esCajaFlag,
+                    tipo_vehiculo: esCajaFlag ? 'Caja / Remolque' : 'Tractocamión',
+                    costo: 0,
+                    eventosKeys: new Set(),
+                    fechas: new Set(),
+                    fallas: [],
+                    folios: new Set(),
+                    tipos: new Set()
+                });
+            }
+            const rec = actividadPorUnidadMap.get(key);
+            rec.costo += monto;
+            if (fechaIso) rec.fechas.add(fechaIso);
+            if (folioTxt && folioTxt !== '-') rec.folios.add(String(folioTxt));
+            const evKey = `${fechaIso || 'sin-fecha'}|${folioTxt || falloTxt || tipoServ}`;
+            rec.eventosKeys.add(evKey);
+            if (falloTxt && rec.fallas.length < 4 && !rec.fallas.includes(falloTxt)) rec.fallas.push(falloTxt);
+            if (tipoServ) rec.tipos.add(tipoServ);
+        };
+
+        [...unidades, ...archivadas, ...remolques].forEach(u => {
+            if (!u || u.estado === 'considerar') return;
+            const g = calcularGastosUnidadPeriodo(u, almMovsTC, filtroDesde, filtroHasta, seenServExtIds, seenMovIdsTC);
+            if (!g.tieneActividad && g.total <= 0) return;
+
+            const esCaja = esCajaORemolque(u);
+            costoTotalUnidades += g.total;
+            if (esCaja) costoCajas += g.total;
+            else costoTractos += g.total;
+            costoPreventivo += g.prev;
+            costoCorrectivo += g.corr;
+            costoExternoTarjetas += g.ext;
+
+            if (g.prev > 0 || String(u.tipo_procedimiento || '').toLowerCase() === 'preventivo') cntServiciosPrev++;
+            if (g.corr > 0 || (g.prev <= 0 && String(u.tipo_procedimiento || '').toLowerCase() !== 'preventivo')) cntServiciosCorr++;
+
+            registrarActividadPeriodo(
+                u.id, esCaja, g.total,
+                String(u.defecto || u.reporte || 'Mantenimiento').slice(0, 80),
+                g.fechaRef, u.folio_almacen || '',
+                u.archivada ? 'Liberada' : (u.estado === 'listo' ? 'Lista' : 'En Taller')
+            );
+        });
+
+        // Incluir salidas directas de Almacén del periodo no ligadas a u.piezas (ej. cajas o compras directas en mostrador)
+        almMovsTC.forEach(m => {
+            if (!m || m.anulado || m.es_servicio) return;
+            const tm = String(m.tipo_movimiento || m.tipo || '').toUpperCase();
+            if (tm !== 'SALIDA' && tm !== 'S') return;
+            const mId = String(m.id || '').trim();
+            if (mId && seenMovIdsTC.has(mId)) return;
+            if (!matchSucursal(m.sucursal || m.almacen || 'Apodaca')) return;
+            const fIsoM = normalizarFechaISO_Gasto(m.fecha || m.timestamp);
+            if (!enRangoFecha(fIsoM)) return;
+            const monto = Number(m.costo_total) || (Number(m.costo_unitario || 0) * Number(m.cantidad || 1)) || 0;
+            if (monto <= 0) return;
+
+            const uCam = String(m.unidad_camion || m.unidad || '').trim();
+            const esCaja = esCajaORemolque({ id: uCam, tipo: m.almacen || '' });
+            const esPrevM = String(m.tipo_trabajo || '').toLowerCase() === 'preventivo';
+
+            costoTotalUnidades += monto;
+            if (esCaja) costoCajas += monto;
+            else costoTractos += monto;
+            if (esPrevM) { costoPreventivo += monto; cntServiciosPrev++; }
+            else { costoCorrectivo += monto; cntServiciosCorr++; }
+
+            if (uCam) {
+                registrarActividadPeriodo(uCam, esCaja, monto, String(m.descripcion || 'Salida Almacén').slice(0, 80), fIsoM, m.folio || '', 'Almacén Directo');
+            }
+        });
+
+        // Preventivos realizados registrados directo en Bitácora Diésel dentro del periodo (con costo si aplica y conteo)
+        const prevBitacoraTC = getBitacoraPreventivos() || [];
+        let cntPrevBitacoraPeriodo = 0;
+        prevBitacoraTC.forEach(b => {
+            if (!matchSucursal(b.ubicacion || b.sucursal || 'Apodaca')) return;
+            const fIsoB = normalizarFechaISO_Gasto(b.fecha || '');
+            if (!enRangoFecha(fIsoB)) return;
+            cntPrevBitacoraPeriodo++;
+            const uKey = String(b.unidad || '').trim();
+            const yaEnTaller = uKey && actividadPorUnidadMap.has(uKey) && Array.from(actividadPorUnidadMap.get(uKey).fechas).some(f => f === fIsoB);
+            const cPrevB = Number(b.costo_sin_iva || b.costo_total || b.costo || 0) || 0;
+            if (!yaEnTaller) {
+                if (cPrevB > 0) {
+                    costoTotalUnidades += cPrevB;
+                    costoTractos += cPrevB;
+                    costoPreventivo += cPrevB;
+                }
+                cntServiciosPrev++;
+                if (uKey) {
+                    registrarActividadPeriodo(uKey, false, cPrevB, String(b.servicio || b.observaciones || 'Servicio Preventivo').slice(0, 80), fIsoB, '', 'Preventivo');
+                }
+            }
+        });
+
+        costoTotalUnidades = Number(costoTotalUnidades.toFixed(2));
+        costoTractos = Number(costoTractos.toFixed(2));
+        costoCajas = Number(costoCajas.toFixed(2));
+        costoPreventivo = Number(costoPreventivo.toFixed(2));
+        costoCorrectivo = Number(costoCorrectivo.toFixed(2));
 
         // Servicios Externos desde Almacén
-        const totalExternoAlmacen = Number(serviciosExternos.reduce((s, x) => s + x.subtotal, 0).toFixed(2));
+        const totalExternoAlmacen = Number((serviciosExternos.reduce((s, x) => s + x.subtotal, 0) + costoExternoTarjetas).toFixed(2));
         const totalExternoIva = Number((totalExternoAlmacen * 1.16).toFixed(2));
+        serviciosExternos.forEach(ext => {
+            if (ext.unidad) {
+                registrarActividadPeriodo(ext.unidad, esCajaORemolque({ id: ext.unidad }), Number(ext.subtotal) || 0, String(ext.descripcion || 'Servicio Externo').slice(0, 80), normalizarFechaISO_Gasto(ext.fecha), ext.folio || '', 'Externo');
+            }
+        });
 
-        // Top 5 unidades activas + remolques más costosas
-        const top5Costosas = [...unidades, ...remolques]
-            .map(u => ({
-                id: u.id,
-                costo: Math.max(Number(u.costo) || 0, Number(u.costo_refacciones) || 0),
-                defecto: u.defecto || u.reporte || '',
-                estado: u.estado || 'proceso',
-                sistema: clasificarSistemaMecanicoItem(u)
-            }))
-            .sort((a, b) => b.costo - a.costo)
-            .slice(0, 5);
-
-        // Rescates (filtrados por fecha y sucursal si aplica)
+        // Rescates (activos hoy vs realizados en periodo)
         let rescates = [];
         if (dbERP && typeof dbERP.obtenerRescatesTaller === 'function') {
             try { rescates = await dbERP.obtenerRescatesTaller(); } catch (e) { rescates = []; }
@@ -4093,16 +4278,80 @@ app.get('/api/torre-control', async (req, res) => {
         const rescatesActivos = rescates.filter(r => (r.estado || r.estatus || '').toUpperCase() !== 'CONCLUIDO');
         const rescatesPeriodo = rescates.filter(r => enRangoFecha(normalizarFechaISO_Gasto(r.fecha || r.created_at || '')));
         let costoRescatesTotal = 0;
-        rescatesPeriodo.forEach(r => { costoRescatesTotal += Number(r.costo_real || r.costo || r.costo_estimado) || 0; });
+        rescatesPeriodo.forEach(r => {
+            const mR = Number(r.costo_real || r.costo || r.costo_estimado) || 0;
+            costoRescatesTotal += mR;
+            if (r.unidad) {
+                registrarActividadPeriodo(r.unidad, esCajaORemolque({ id: r.unidad }), mR, String(r.falla_reportada || 'Rescate Carretero').slice(0, 80), normalizarFechaISO_Gasto(r.fecha || r.created_at || ''), r.folio || '', 'Rescate');
+            }
+        });
         costoRescatesTotal = Number(costoRescatesTotal.toFixed(2));
 
-        // Preventivos (respetando caché de 5 min para proteger cuota Firestore)
+        // Top 5 unidades del periodo elegido (por gasto real del periodo)
+        const actividadLista = Array.from(actividadPorUnidadMap.values());
+        const top5Costosas = actividadLista
+            .filter(a => a.costo > 0)
+            .map(a => ({
+                id: a.id,
+                tipo_vehiculo: a.tipo_vehiculo,
+                costo: Number(a.costo.toFixed(2)),
+                defecto: a.fallas[0] || 'Mantenimiento',
+                eventos: a.eventosKeys.size
+            }))
+            .sort((a, b) => b.costo - a.costo)
+            .slice(0, 5);
+
+        // Unidades con Reincidencia (2+ eventos / entradas distintas o múltiples fechas en periodo, enriquecido con salidas de almacén por unidad)
+        const histEventosUni = new Map();
+        const addEventoHist = (uid, fIso, refKey, falla, costoVal) => {
+            const k = String(uid || '').trim();
+            if (!k || !enRangoFecha(fIso)) return;
+            if (!histEventosUni.has(k)) {
+                histEventosUni.set(k, { id: k, tipo_vehiculo: esCajaORemolque({ id: k }) ? 'Caja / Remolque' : 'Tractocamión', foliosSet: new Set(), fechasSet: new Set(), fallas: [], costo: 0 });
+            }
+            const h = histEventosUni.get(k);
+            if (fIso) h.fechasSet.add(fIso);
+            if (refKey) h.foliosSet.add(`${fIso}|${refKey}`);
+            if (falla && h.fallas.length < 4 && !h.fallas.includes(falla)) h.fallas.push(falla);
+            h.costo += Number(costoVal) || 0;
+        };
+        [...unidades, ...archivadas, ...remolques].forEach(u => {
+            if (!u || u.estado === 'considerar') return;
+            const pzs = Array.isArray(u.piezas) ? u.piezas : [];
+            if (pzs.length > 0) {
+                pzs.forEach(pz => {
+                    const fPz = normalizarFechaISO_Gasto(pz.fecha_recepcion || pz.fecha_solicitud || u.fecha_ingreso || u.fecha_listo || '');
+                    addEventoHist(u.id, fPz, pz.folio || u.folio_almacen || fPz, u.defecto || pz.descripcion, pz.costo_total || 0);
+                });
+            } else {
+                const fU = normalizarFechaISO_Gasto(u.fecha_listo || u.fecha_salida || u.fecha_ingreso || '');
+                addEventoHist(u.id, fU, u.folio_almacen || u.defecto || fU, u.defecto || u.reporte, u.costo || 0);
+            }
+        });
+        serviciosExternos.forEach(ex => addEventoHist(ex.unidad, normalizarFechaISO_Gasto(ex.fecha), ex.folio || ex.id, ex.descripcion, ex.subtotal));
+        rescatesPeriodo.forEach(r => addEventoHist(r.unidad, normalizarFechaISO_Gasto(r.fecha), r.folio || r.id, r.falla_reportada, r.costo_real || r.costo_estimado));
+
+        const unidadesReincidentes = Array.from(histEventosUni.values())
+            .filter(h => h.foliosSet.size >= 2 || h.fechasSet.size >= 2)
+            .map(h => ({
+                id: h.id,
+                tipo_vehiculo: h.tipo_vehiculo,
+                entradas_cnt: Math.max(h.foliosSet.size, h.fechasSet.size),
+                fechas: Array.from(h.fechasSet).sort(),
+                fallas: h.fallas,
+                costo_total: Number(h.costo.toFixed(2))
+            }))
+            .sort((a, b) => b.entradas_cnt - a.entradas_cnt || b.costo_total - a.costo_total)
+            .slice(0, 12);
+
+        // Preventivos (salud actual del parque vehicular)
         if (Date.now() - ultimoSyncFirestore > 300000) {
             sincronizarPreventivosConFirestore(false).catch(() => {});
         }
-        let preventivosData = { vencidos: 0, vigentes: 0, proximos: 0, unidadesVencidas: [] };
+        let preventivosData = { vencidos: 0, vigentes: 0, proximos: 0, total_flota: 0, realizados_periodo: cntServiciosPrev, monto_periodo: costoPreventivo, unidadesVencidas: [] };
         const prevCache = getPreventivosData();
         const pList = prevCache.preventivos || [];
+        preventivosData.total_flota = pList.length;
         const vencidas = [];
         pList.forEach(p => {
             const est = (p.estatus || '').toUpperCase();
@@ -4128,6 +4377,10 @@ app.get('/api/torre-control', async (req, res) => {
             almMovsTC
         );
 
+        const tractosEnPeriodo = actividadLista.filter(a => !a.es_caja).length;
+        const cajasEnPeriodo = actividadLista.filter(a => a.es_caja).length;
+        const totalServiciosPeriodo = cntServiciosCorr + cntServiciosPrev + serviciosExternos.length + rescatesPeriodo.length;
+
         res.json({
             success: true,
             timestamp: new Date().toISOString(),
@@ -4138,25 +4391,48 @@ app.get('/api/torre-control', async (req, res) => {
                 filtrado_por_fecha: tieneFiltroFecha
             },
             flota: {
-                total: totalUnidades,
+                total: totalTableroJuntos,
+                tractos_total: tractoTotal,
+                tractos_listas: tractoListas,
+                tractos_taller: tractoTaller,
+                tractos_mayor: tractoMayor,
+                tractos_proceso: tractoProceso,
+                cajas_total: cajaTotal,
+                cajas_listas: cajaListas,
+                cajas_taller: cajaTaller,
                 remolques_activos: remolques.length,
                 archivadas: archivadas.length,
-                rodando,
-                detenidas,
-                mayor,
-                proceso,
+                rodando: listasJuntos,
+                detenidas: tallerJuntos,
+                mayor: tractoMayor + cajaMayor,
+                proceso: tractoProceso + cajaProceso,
                 disponibilidad_porcentaje: disponibilidadPorcentaje,
-                unidades_estancadas: unidadesEstancadas
+                unidades_estancadas: unidadesEstancadas,
+                en_periodo: {
+                    total_atendidas: actividadLista.length,
+                    tractos: tractosEnPeriodo,
+                    cajas: cajasEnPeriodo
+                }
+            },
+            servicios_periodo: {
+                total: totalServiciosPeriodo,
+                correctivos: cntServiciosCorr,
+                preventivos: cntServiciosPrev,
+                externos: serviciosExternos.length,
+                rescates: rescatesPeriodo.length
             },
             financiero: {
                 inversion_total: Number((costoTotalUnidades + totalExternoAlmacen + costoRescatesTotal).toFixed(2)),
                 inversion_patio: costoTotalUnidades,
+                inversion_tractos: costoTractos,
+                inversion_cajas: costoCajas,
                 costo_preventivo: costoPreventivo,
                 costo_correctivo: costoCorrectivo,
                 costo_externo_almacen: totalExternoAlmacen,
                 costo_externo_iva: totalExternoIva,
                 top_unidades: top5Costosas
             },
+            reincidencia: unidadesReincidentes,
             tiempos_reparacion: tiemposReparacionTC,
             servicios_externos: {
                 conteo: serviciosExternos.length,
@@ -4167,8 +4443,20 @@ app.get('/api/torre-control', async (req, res) => {
             preventivos: preventivosData,
             rescates: {
                 total: rescates.length,
+                en_periodo_cnt: rescatesPeriodo.length,
                 activos: rescatesActivos.length,
+                concluidos_periodo: rescatesPeriodo.filter(r => (r.estado || r.estatus || '').toUpperCase() === 'CONCLUIDO').length,
                 costo_total: costoRescatesTotal,
+                lista_periodo: rescatesPeriodo.slice(0, 15).map(r => ({
+                    folio: r.folio || r.id || '--',
+                    unidad: r.unidad || '--',
+                    fecha: normalizarFechaISO_Gasto(r.fecha || r.created_at || ''),
+                    carretera: r.carretera || r.tramo || 'Ruta',
+                    falla: r.falla_reportada || r.tipo_falla || 'Auxilio vial',
+                    proveedor: r.mecanico_asignado || r.proveedor_externo || 'Auxilio CESS',
+                    costo: Number(r.costo_real || r.costo || r.costo_estimado) || 0,
+                    estatus: (r.estado || r.estatus || 'EN RUTA').toUpperCase()
+                })),
                 ultimos: rescates.slice(0, 5)
             }
         });
@@ -6250,7 +6538,9 @@ app.get('/api/reportes/gerencial', (req, res) => {
         if (!matchSuc(r.sucursal)) return false;
         return matchFecha(r.fecha || r.timestamp);
     });
-    const serviciosExternos = obtenerServiciosExternosAlmacen().filter(ext => {
+    const serviciosExternosTodos = obtenerServiciosExternosAlmacen();
+    const seenServExtIdsGer = new Set(serviciosExternosTodos.map(s => String(s.id || '').trim()).filter(Boolean));
+    const serviciosExternos = serviciosExternosTodos.filter(ext => {
         if (!matchSuc(ext.sucursal || 'Apodaca')) return false;
         return matchFecha(ext.fecha);
     });
@@ -6262,12 +6552,15 @@ app.get('/api/reportes/gerencial', (req, res) => {
 
     const todas = [];
     const tiemposCache = new Map();
+    const seenMovIdsGer = new Set();
     todasRaw.forEach(u => {
         const calcTiempo = calcularTiemposReparacionItem(u, almMovsGer);
         const fUnitRaw = getFechaGerencialUnidad(u, calcTiempo);
-        if (!matchFecha(fUnitRaw)) return;
+        const gPer = calcularGastosUnidadPeriodo(u, almMovsGer, filtroDesde, filtroHasta, seenServExtIdsGer, seenMovIdsGer);
+        const enRangoActividad = tieneFiltroFecha ? (gPer.tieneActividad || gPer.total > 0) : true;
+        if (!enRangoActividad) return;
         todas.push(u);
-        tiemposCache.set(u, { calcTiempo, fUnitRaw });
+        tiemposCache.set(u, { calcTiempo, fUnitRaw, gPer });
     });
 
     let gastoPreventivoTotal = 0;
@@ -6286,21 +6579,20 @@ app.get('/api/reportes/gerencial', (req, res) => {
 
     const sistemasMap = {};
     const unidadesReporte = todas.map(u => {
-        const cPrev = Number(u.costo_preventivo) || 0;
-        const cCorr = Number(u.costo_correctivo) || 0;
-        const cExt = Number(u.costo_externo) || 0;
-        const cRef = Number(u.costo_refacciones) || 0;
-        const cTotal = Math.max(Number(u.costo) || 0, cRef, cPrev + cCorr + cExt);
+        const cached = tiemposCache.get(u) || {};
+        const gPer = cached.gPer || calcularGastosUnidadPeriodo(u, almMovsGer, filtroDesde, filtroHasta, seenServExtIdsGer, seenMovIdsGer);
+        const cPrev = gPer.prev;
+        const cCorr = gPer.corr;
+        const cExt = gPer.ext;
+        const cTotal = gPer.total;
 
-        const proc = u.tipo_procedimiento || (cPrev > 0 && cCorr > 0 ? 'mixto' : (cPrev > 0 ? 'preventivo' : 'correctivo'));
+        const proc = (cPrev > 0 && (cCorr + cExt) > 0)
+            ? 'mixto'
+            : (cPrev > 0 ? 'preventivo' : (u.tipo_procedimiento || 'correctivo'));
         if (conteo[proc] !== undefined) conteo[proc]++;
 
         gastoPreventivoTotal += cPrev;
-        if (cCorr > 0) {
-            gastoCorrectivoTotal += cCorr;
-        } else if (proc !== 'preventivo' && proc !== 'rescate' && proc !== 'externo') {
-            gastoCorrectivoTotal += cTotal;
-        }
+        gastoCorrectivoTotal += cCorr;
         gastoExternoTotal += cExt;
         if (proc === 'rescate') gastoRescateTotal += cTotal;
         gastoTotal += cTotal;
@@ -6310,8 +6602,12 @@ app.get('/api/reportes/gerencial', (req, res) => {
         sistemasMap[sistema].conteo++;
         sistemasMap[sistema].costo += cTotal;
 
-        const cached = tiemposCache.get(u) || {};
         const calcTiempo = cached.calcTiempo || calcularTiemposReparacionItem(u, almMovsGer);
+        const pzsFiltradas = (u.piezas || []).filter(p => {
+            if (!tieneFiltroFecha) return true;
+            const fPz = p.fecha_recepcion || p.fecha_instalacion || p.fecha_solicitud || cached.fUnitRaw || '';
+            return matchFecha(fPz);
+        });
 
         return {
             id: u.id,
@@ -6331,8 +6627,8 @@ app.get('/api/reportes/gerencial', (req, res) => {
             costo_correctivo: cCorr,
             costo_externo: cExt,
             costo_total: cTotal,
-            total_piezas: Array.isArray(u.piezas) ? u.piezas.length : 0,
-            piezas: (u.piezas || []).map(p => ({
+            total_piezas: pzsFiltradas.length,
+            piezas: pzsFiltradas.map(p => ({
                 numero_parte: p.numero_parte || '--',
                 descripcion: p.descripcion || 'Refacción',
                 cantidad: p.cantidad || 1,
@@ -6342,7 +6638,7 @@ app.get('/api/reportes/gerencial', (req, res) => {
                 estado: p.estado || '',
                 solicitar_oc: Boolean(p.solicitar_oc)
             })),
-            fecha_filtro_iso: normalizarFechaISO_Gasto(cached.fUnitRaw || ''),
+            fecha_filtro_iso: normalizarFechaISO_Gasto(gPer.fechaRef || cached.fUnitRaw || ''),
             fecha_ingreso: u.fechaRefaccion || u.fecha_ingreso || (u.historial && u.historial.length ? u.historial[u.historial.length - 1].fecha : '--'),
             fecha_liberacion: u.fecha_liberacion || (u.archivada ? u.fecha_archivo : '--'),
             fecha_ingreso_iso: calcTiempo ? calcTiempo.fecha_ingreso_iso : null,
@@ -6351,6 +6647,23 @@ app.get('/api/reportes/gerencial', (req, res) => {
             duracion_texto: calcTiempo ? calcTiempo.duracion_texto : 'Sin registro',
             en_curso: calcTiempo ? calcTiempo.en_curso : true
         };
+    });
+
+    // Incluir salidas directas de Almacén del periodo no ligadas a u.piezas
+    almMovsGer.forEach(m => {
+        if (!m || m.anulado || m.es_servicio) return;
+        const tm = String(m.tipo_movimiento || m.tipo || '').toUpperCase();
+        if (tm !== 'SALIDA' && tm !== 'S') return;
+        const mId = String(m.id || '').trim();
+        if (mId && seenMovIdsGer.has(mId)) return;
+        if (!matchSuc(m.sucursal || m.almacen || 'Apodaca')) return;
+        if (!matchFecha(m.fecha || m.timestamp)) return;
+        const monto = Number(m.costo_total) || (Number(m.costo_unitario || 0) * Number(m.cantidad || 1)) || 0;
+        if (monto <= 0) return;
+        const esPrevM = String(m.tipo_trabajo || '').toLowerCase() === 'preventivo';
+        if (esPrevM) gastoPreventivoTotal += monto;
+        else gastoCorrectivoTotal += monto;
+        gastoTotal += monto;
     });
 
     const tiemposReparacion = construirResumenTiemposReparacion(todas, almMovsGer);
@@ -6419,28 +6732,38 @@ const METAS_GASTOS_FILE = path.join(__dirname, 'taller_gastos_metas.json');
 let cacheMetasGastos = null;
 
 function normalizarMetasGastosObj(raw = {}) {
+    const modo = raw.modo === 'global' ? 'global' : 'categoria';
     const mIn = raw.mensual || raw;
     const prevM = Math.max(0, Number(mIn.PREVENTIVO ?? TARGETS_MENSUALES_GASTOS.PREVENTIVO) || 0);
     const corrM = Math.max(0, Number(mIn.CORRECTIVO ?? TARGETS_MENSUALES_GASTOS.CORRECTIVO) || 0);
     const rescM = Math.max(0, Number(mIn.RESCATE ?? TARGETS_MENSUALES_GASTOS.RESCATE) || 0);
+    const totalMInput = Number(mIn.TOTAL);
+    const totalM = (modo === 'global' && Number.isFinite(totalMInput) && totalMInput >= 0)
+        ? totalMInput
+        : (prevM + corrM + rescM);
 
     const sIn = raw.semanal || {};
     const prevS = Math.max(0, Number(sIn.PREVENTIVO ?? (prevM / 4.3333)) || 0);
     const corrS = Math.max(0, Number(sIn.CORRECTIVO ?? (corrM / 4.3333)) || 0);
     const rescS = Math.max(0, Number(sIn.RESCATE ?? (rescM / 4.3333)) || 0);
+    const totalSInput = Number(sIn.TOTAL);
+    const totalS = (modo === 'global' && Number.isFinite(totalSInput) && totalSInput >= 0)
+        ? totalSInput
+        : (modo === 'global' ? Number((totalM / 4.3333).toFixed(2)) : (prevS + corrS + rescS));
 
     return {
+        modo,
         mensual: {
             PREVENTIVO: Number(prevM.toFixed(2)),
             CORRECTIVO: Number(corrM.toFixed(2)),
             RESCATE: Number(rescM.toFixed(2)),
-            TOTAL: Number((prevM + corrM + rescM).toFixed(2))
+            TOTAL: Number(totalM.toFixed(2))
         },
         semanal: {
             PREVENTIVO: Number(prevS.toFixed(2)),
             CORRECTIVO: Number(corrS.toFixed(2)),
             RESCATE: Number(rescS.toFixed(2)),
-            TOTAL: Number((prevS + corrS + rescS).toFixed(2))
+            TOTAL: Number(totalS.toFixed(2))
         },
         updated_at: raw.updated_at || null,
         updated_by: raw.updated_by || 'Sistema'
@@ -6741,52 +7064,151 @@ async function construirReporteSemanalConsolidado(query = {}) {
         return unidadPrevFechasList.some(x => x.u === nk && Math.abs(x.ms - ms) <= 4 * 86400000);
     };
     let seqCorr = 1, seqPrev = 1, seqResc = 1;
+    const seenServExtIdsSem = new Set((serviciosExt || []).map(s => String(s.id || '').trim()).filter(Boolean));
+    const seenMovIdsSem = new Set();
 
     todasTaller.forEach(u => {
         if (!u || !u.id) return;
         if (u.estado === 'considerar') return;
-        const costoTotal = Math.max(Number(u.costo) || 0, Number(u.costo_refacciones) || 0, (Number(u.costo_preventivo) || 0) + (Number(u.costo_correctivo) || 0) + (Number(u.costo_externo) || 0));
+        const pzsRaw = Array.isArray(u.piezas) ? u.piezas : [];
+        pzsRaw.forEach(pz => { if (pz && pz.id) seenMovIdsSem.add(String(pz.id).trim()); });
+
         const folioClean = String(u.folio_almacen || '').trim();
-        let fechaRaw = u.fecha_listo || u.fecha_salida || u.fecha_ingreso || u.estadoTimestamp || '';
-        if (!fechaRaw && folioClean) {
-            const movF = almMovsSem.find(m => !m.anulado && String(m.folio || '').trim() === folioClean && m.fecha);
-            if (movF) fechaRaw = movF.fecha;
-        }
-        if (!fechaRaw && Array.isArray(u.historial) && u.historial.length > 0) {
-            fechaRaw = u.historial[0].timestamp_iso || u.historial[0].fecha || '';
-        }
-        const fechaISO = normalizarFechaISO_Gasto(fechaRaw);
-        if (!fechaISO || fechaISO < '2026-12-01') return;
-
-        const liveId = `LIVE-TALLER-${String(u.id).trim()}-${u.folio_almacen || fechaISO}`;
-        if (idsOverride.has(liveId)) return;
         if (folioClean && foliosManualDic.has(folioClean.toUpperCase())) return;
-        if (folioClean) foliosVivosDic.add(folioClean.toUpperCase());
 
-        const mes = NUM_TO_MES_NOMBRE[fechaISO.slice(5, 7)] || 'DICIEMBRE';
-        const anio = fechaISO.slice(0, 4);
-        const mesKey = `${anio}-${fechaISO.slice(5, 7)}`;
-        const semOp = getSemanaOperativaLunSab(fechaISO);
+        let fechaCardRaw = u.fecha_listo || u.fecha_salida || u.fecha_ingreso || u.estadoTimestamp || '';
+        if (!fechaCardRaw && folioClean) {
+            const movF = almMovsSem.find(m => !m.anulado && String(m.folio || '').trim() === folioClean && m.fecha);
+            if (movF) fechaCardRaw = movF.fecha;
+        }
+        if (!fechaCardRaw && Array.isArray(u.historial) && u.historial.length > 0) {
+            fechaCardRaw = u.historial[0].timestamp_iso || u.historial[0].fecha || '';
+        }
+        const fechaCardISO = normalizarFechaISO_Gasto(fechaCardRaw);
+        const statusStr = u.archivada ? 'listo' : (u.estado === 'listo' ? 'listo' : (u.estado === 'mayor' ? 'mayor' : 'proceso'));
 
-        // Construir proveedores desde proveedores_detalle + Almacén + Externo
-        let provsBase = normalizarListaProveedores(u.proveedores_detalle, '', '', 0);
-        if (provsBase.length === 0) {
-            const cRef = Number(u.costo_refacciones) || 0;
-            const cExt = Number(u.costo_externo) || 0;
-            if (cRef > 0) provsBase.push({ proveedor: 'inventario', factura: folioClean || '', subtotal: Number(cRef.toFixed(2)) });
-            if (u.proveedor_externo || cExt > 0) {
-                provsBase.push({
-                    proveedor: String(u.proveedor_externo || 'Proveedor Externo').trim(),
-                    factura: String(u.factura_externa || '').trim(),
-                    subtotal: Number(cExt.toFixed(2))
+        if (pzsRaw.length > 0) {
+            // Agrupar por fecha real de cada refacción (>= 2026-12-01) para no traer piezas de noviembre
+            const porFechaMap = new Map();
+            pzsRaw.forEach(pz => {
+                if (!pz) return;
+                if (pz.id && seenServExtIdsSem.has(String(pz.id).trim())) return;
+                const fPzISO = normalizarFechaISO_Gasto(pz.fecha_recepcion || pz.fecha_instalacion || pz.fecha_solicitud || fechaCardRaw);
+                if (!fPzISO || fPzISO < '2026-12-01') return;
+                const montoPz = Number(pz.costo_total) || (Number(pz.precio_unitario || 0) * Number(pz.cantidad || 1)) || 0;
+                if (montoPz <= 0) return;
+
+                if (!porFechaMap.has(fPzISO)) porFechaMap.set(fPzISO, { prev: 0, corr: 0, pzs: [] });
+                const grp = porFechaMap.get(fPzISO);
+                const esPrevPz = pz.tipo_trabajo === 'preventivo' || String(u.tipo_procedimiento || '').toLowerCase() === 'preventivo';
+                if (esPrevPz) grp.prev += montoPz;
+                else grp.corr += montoPz;
+                grp.pzs.push({
+                    descripcion: pz.descripcion || pz.numero_parte || 'Refacción',
+                    numero_parte: pz.numero_parte || '',
+                    cantidad: Number(pz.cantidad) || 1,
+                    precio_unitario: Number(pz.precio_unitario) || 0,
+                    costo_total: Number(montoPz.toFixed(2)),
+                    tipo_trabajo: esPrevPz ? 'preventivo' : 'correctivo',
+                    fecha_recepcion: fPzISO
+                });
+            });
+
+            // Si además tiene costo_externo en tarjeta con fecha >= Dic
+            const cExtCard = Number(u.costo_externo) || 0;
+            if (cExtCard > 0 && fechaCardISO && fechaCardISO >= '2026-12-01') {
+                if (!porFechaMap.has(fechaCardISO)) porFechaMap.set(fechaCardISO, { prev: 0, corr: 0, pzs: [] });
+                porFechaMap.get(fechaCardISO).corr += cExtCard;
+            }
+
+            if (porFechaMap.size === 0) return;
+            if (folioClean) foliosVivosDic.add(folioClean.toUpperCase());
+
+            for (const [fDiaISO, grp] of porFechaMap.entries()) {
+                const liveId = `LIVE-TALLER-${String(u.id).trim()}-${fDiaISO}`;
+                if (idsOverride.has(liveId)) continue;
+                const mPrevU = Number(grp.prev.toFixed(2));
+                const mCorrU = Number(grp.corr.toFixed(2));
+                const totalDia = Number((mPrevU + mCorrU).toFixed(2));
+                const proc = (mPrevU > 0 && mCorrU > 0) ? 'mixto' : (mPrevU > 0 ? 'preventivo' : (String(u.tipo_procedimiento || 'correctivo').toLowerCase()));
+                const catPrincipal = proc === 'mixto' ? 'MIXTO' : (proc === 'preventivo' ? 'PREVENTIVO' : (proc === 'rescate' ? 'RESCATE' : 'CORRECTIVO'));
+                const mRescU = catPrincipal === 'RESCATE' ? totalDia : 0;
+
+                const mes = NUM_TO_MES_NOMBRE[fDiaISO.slice(5, 7)] || 'DICIEMBRE';
+                const anio = fDiaISO.slice(0, 4);
+                const mesKey = `${anio}-${fDiaISO.slice(5, 7)}`;
+                const semOp = getSemanaOperativaLunSab(fDiaISO);
+                const txtTaller = `${u.defecto || ''} ${u.reporte || ''} ${u.notas || ''}`.toLowerCase();
+                if (catPrincipal === 'PREVENTIVO' || catPrincipal === 'MIXTO' || /preventiv|cambio de aceite y filtro|mtto cambio/.test(txtTaller)) {
+                    unidadFechaPrevVivos.add(`${normUniKey(u.id)}|${fDiaISO}`);
+                    const msT = Date.parse(`${fDiaISO}T12:00:00`);
+                    if (Number.isFinite(msT)) unidadPrevFechasList.push({ u: normUniKey(u.id), ms: msT });
+                }
+
+                const provsDia = normalizarListaProveedores(u.proveedores_detalle, '', '', 0);
+                if (provsDia.length === 0) {
+                    provsDia.push({ proveedor: 'inventario', factura: folioClean || '', subtotal: totalDia });
+                }
+
+                const refCode = catPrincipal === 'MIXTO'
+                    ? `PC26-V${String(seqCorr++).padStart(2, '0')}`
+                    : (catPrincipal === 'PREVENTIVO'
+                        ? `PA26-V${String(seqPrev++).padStart(2, '0')}`
+                        : (catPrincipal === 'RESCATE' ? `RC26-V${String(seqResc++).padStart(2, '0')}` : `CA26-V${String(seqCorr++).padStart(2, '0')}`));
+
+                todosRegistros.push({
+                    id: liveId,
+                    categoria: catPrincipal,
+                    ref: refCode,
+                    mes,
+                    mes_key: mesKey,
+                    anio,
+                    semana_num: semOp.num,
+                    semana_rango: semOp.rango,
+                    semana_key: semOp.key,
+                    semana_label: semOp.label,
+                    folio: folioClean,
+                    fecha: fDiaISO,
+                    economico: String(u.id),
+                    operador: String(u.operador || u.reportado_por || ''),
+                    tipo_servicio: proc === 'mixto' ? 'preventivo + correctivo' : (proc === 'preventivo' ? 'preventivo' : (proc === 'rescate' ? 'rescate larmont' : (u.proveedor_externo ? 'correctivo externo' : 'correctivo larmont'))),
+                    status: statusStr,
+                    fecha_compromiso: fDiaISO,
+                    responsable: String(u.responsable || 'Taller'),
+                    ubicacion: String(u.sucursal || 'Apodaca'),
+                    proveedores: provsDia,
+                    piezas: grp.pzs.map(p => p.descripcion).slice(0, 5).join(', '),
+                    piezas_detalle: grp.pzs,
+                    cantidad: grp.pzs.length || 1,
+                    total: totalDia,
+                    monto_preventivo: mPrevU,
+                    monto_correctivo: mCorrU,
+                    monto_rescate: mRescU,
+                    diagnostico: String(u.defecto || u.reporte || ''),
+                    comentarios: String(u.notas || ''),
+                    origen: 'live_taller',
+                    editable: true
                 });
             }
-            const sumActual = provsBase.reduce((s, p) => s + p.subtotal, 0);
-            if (provsBase.length === 0 && costoTotal > 0) {
-                provsBase.push({ proveedor: 'inventario', factura: folioClean || '', subtotal: Number(costoTotal.toFixed(2)) });
-            } else if (costoTotal > sumActual + 0.01) {
-                provsBase.push({ proveedor: 'taller', factura: folioClean || '', subtotal: Number((costoTotal - sumActual).toFixed(2)) });
-            }
+            return;
+        }
+
+        // Tarjeta sin array de piezas pero con costo directo
+        const costoTotal = Math.max(Number(u.costo) || 0, Number(u.costo_refacciones) || 0, (Number(u.costo_preventivo) || 0) + (Number(u.costo_correctivo) || 0) + (Number(u.costo_externo) || 0));
+        if (!fechaCardISO || fechaCardISO < '2026-12-01' || costoTotal <= 0) return;
+
+        const liveId = `LIVE-TALLER-${String(u.id).trim()}-${u.folio_almacen || fechaCardISO}`;
+        if (idsOverride.has(liveId)) return;
+        if (folioClean) foliosVivosDic.add(folioClean.toUpperCase());
+
+        const mes = NUM_TO_MES_NOMBRE[fechaCardISO.slice(5, 7)] || 'DICIEMBRE';
+        const anio = fechaCardISO.slice(0, 4);
+        const mesKey = `${anio}-${fechaCardISO.slice(5, 7)}`;
+        const semOp = getSemanaOperativaLunSab(fechaCardISO);
+
+        let provsBase = normalizarListaProveedores(u.proveedores_detalle, '', '', 0);
+        if (provsBase.length === 0) {
+            provsBase.push({ proveedor: u.proveedor_externo || 'inventario', factura: folioClean || u.factura_externa || '', subtotal: Number(costoTotal.toFixed(2)) });
         }
 
         const cPrev = Number(u.costo_preventivo) || 0;
@@ -6794,70 +7216,84 @@ async function construirReporteSemanalConsolidado(query = {}) {
         const cExt = Number(u.costo_externo) || 0;
         const procRaw = String(u.tipo_procedimiento || ((cPrev > 0 && cCorr > 0) ? 'mixto' : (cPrev > 0 ? 'preventivo' : 'correctivo'))).toLowerCase();
         const proc = (cPrev > 0 && (cCorr + cExt) > 0) ? 'mixto' : procRaw;
-        const catPrincipal = proc === 'mixto'
-            ? 'MIXTO'
-            : (proc === 'preventivo' ? 'PREVENTIVO' : (proc === 'rescate' ? 'RESCATE' : 'CORRECTIVO'));
-        const totalProvs = Number(provsBase.reduce((s, p) => s + (Number(p.subtotal) || 0), 0).toFixed(2));
-        const totalFinal = Number(Math.max(costoTotal, totalProvs).toFixed(2));
+        const catPrincipal = proc === 'mixto' ? 'MIXTO' : (proc === 'preventivo' ? 'PREVENTIVO' : (proc === 'rescate' ? 'RESCATE' : 'CORRECTIVO'));
+        const totalFinal = Number(costoTotal.toFixed(2));
         let mPrevU = 0, mCorrU = 0, mRescU = 0;
-        if (catPrincipal === 'MIXTO') {
-            mPrevU = Number(cPrev.toFixed(2));
-            mCorrU = Number(Math.max(0, totalFinal - mPrevU).toFixed(2));
-        } else if (catPrincipal === 'PREVENTIVO') {
-            mPrevU = totalFinal;
-        } else if (catPrincipal === 'RESCATE') {
-            mRescU = totalFinal;
-        } else {
-            mCorrU = totalFinal;
-        }
-        const statusStr = u.archivada ? 'listo' : (u.estado === 'listo' ? 'listo' : (u.estado === 'mayor' ? 'mayor' : 'proceso'));
+        if (catPrincipal === 'MIXTO') { mPrevU = Number(cPrev.toFixed(2)); mCorrU = Number(Math.max(0, totalFinal - mPrevU).toFixed(2)); }
+        else if (catPrincipal === 'PREVENTIVO') mPrevU = totalFinal;
+        else if (catPrincipal === 'RESCATE') mRescU = totalFinal;
+        else mCorrU = totalFinal;
 
-        const txtTaller = `${u.defecto || ''} ${u.reporte || ''} ${u.notas || ''}`.toLowerCase();
-        if (catPrincipal === 'PREVENTIVO' || catPrincipal === 'MIXTO' || /preventiv|cambio de aceite y filtro|mtto cambio/.test(txtTaller)) {
-            unidadFechaPrevVivos.add(`${normUniKey(u.id)}|${fechaISO}`);
-            const msT = Date.parse(`${fechaISO}T12:00:00`);
-            if (Number.isFinite(msT)) unidadPrevFechasList.push({ u: normUniKey(u.id), ms: msT });
-        }
-
-        const refCode = catPrincipal === 'MIXTO'
-            ? `PC26-V${String(seqCorr++).padStart(2, '0')}`
-            : (catPrincipal === 'PREVENTIVO'
-                ? `PA26-V${String(seqPrev++).padStart(2, '0')}`
-                : (catPrincipal === 'RESCATE' ? `RC26-V${String(seqResc++).padStart(2, '0')}` : `CA26-V${String(seqCorr++).padStart(2, '0')}`));
+        const refCode = catPrincipal === 'MIXTO' ? `PC26-V${String(seqCorr++).padStart(2, '0')}` : (catPrincipal === 'PREVENTIVO' ? `PA26-V${String(seqPrev++).padStart(2, '0')}` : (catPrincipal === 'RESCATE' ? `RC26-V${String(seqResc++).padStart(2, '0')}` : `CA26-V${String(seqCorr++).padStart(2, '0')}`));
 
         todosRegistros.push({
-            id: liveId,
-            categoria: catPrincipal,
-            ref: refCode,
-            mes,
-            mes_key: mesKey,
-            anio,
-            semana_num: semOp.num,
-            semana_rango: semOp.rango,
-            semana_key: semOp.key,
-            semana_label: semOp.label,
-            folio: folioClean,
-            fecha: fechaISO,
-            economico: String(u.id),
-            operador: String(u.operador || u.reportado_por || ''),
-            tipo_servicio: proc === 'mixto' ? 'preventivo + correctivo' : (proc === 'preventivo' ? 'preventivo' : (proc === 'rescate' ? 'rescate larmont' : (u.proveedor_externo ? 'correctivo externo' : 'correctivo larmont'))),
-            status: statusStr,
-            fecha_compromiso: u.fechaRefaccion || (u.fecha_listo ? normalizarFechaISO_Gasto(u.fecha_listo) : ''),
-            responsable: String(u.responsable || 'Taller'),
-            ubicacion: String(u.sucursal || 'Apodaca'),
-            proveedores: provsBase,
-            piezas: Array.isArray(u.piezas) ? u.piezas.map(p => p.descripcion || p.numero_parte).slice(0, 5).join(', ') : '',
-            cantidad: Array.isArray(u.piezas) && u.piezas.length > 0 ? u.piezas.length : 1,
-            total: totalFinal,
-            monto_preventivo: mPrevU,
-            monto_correctivo: mCorrU,
-            monto_rescate: mRescU,
-            diagnostico: String(u.defecto || u.reporte || ''),
-            comentarios: String(u.notas || ''),
-            origen: 'live_taller',
-            editable: true
+            id: liveId, categoria: catPrincipal, ref: refCode, mes, mes_key: mesKey, anio,
+            semana_num: semOp.num, semana_rango: semOp.rango, semana_key: semOp.key, semana_label: semOp.label,
+            folio: folioClean, fecha: fechaCardISO, economico: String(u.id), operador: String(u.operador || u.reportado_por || ''),
+            tipo_servicio: proc === 'mixto' ? 'preventivo + correctivo' : proc, status: statusStr, fecha_compromiso: fechaCardISO,
+            responsable: String(u.responsable || 'Taller'), ubicacion: String(u.sucursal || 'Apodaca'),
+            proveedores: provsBase, piezas: '', piezas_detalle: [], cantidad: 1, total: totalFinal,
+            monto_preventivo: mPrevU, monto_correctivo: mCorrU, monto_rescate: mRescU,
+            diagnostico: String(u.defecto || u.reporte || ''), comentarios: String(u.notas || ''),
+            origen: 'live_taller', editable: true
         });
     });
+
+    // Salidas directas de Almacén (>= 2026-12-01) no ligadas a u.piezas
+    const salidasDirectasMap = new Map();
+    almMovsSem.forEach(m => {
+        if (!m || m.anulado || m.es_servicio) return;
+        const tm = String(m.tipo_movimiento || m.tipo || '').toUpperCase();
+        if (tm !== 'SALIDA' && tm !== 'S') return;
+        const mId = String(m.id || '').trim();
+        if (mId && seenMovIdsSem.has(mId)) return;
+        const fIsoM = normalizarFechaISO_Gasto(m.fecha || m.timestamp);
+        if (!fIsoM || fIsoM < '2026-12-01') return;
+        const monto = Number(m.costo_total) || (Number(m.costo_unitario || 0) * Number(m.cantidad || 1)) || 0;
+        if (monto <= 0) return;
+        const uKey = String(m.unidad_camion || m.unidad || 'PATIO').trim();
+        const folioM = String(m.folio || '').trim();
+        if (folioM && foliosManualDic.has(folioM.toUpperCase())) return;
+        const gKey = `${uKey}|${fIsoM}`;
+        if (!salidasDirectasMap.has(gKey)) {
+            salidasDirectasMap.set(gKey, { unidad: uKey, fecha: fIsoM, sucursal: m.sucursal || 'Apodaca', folio: folioM, solicitante: m.solicitante || 'Almacén', prev: 0, corr: 0, pzs: [] });
+        }
+        const grp = salidasDirectasMap.get(gKey);
+        const esPrevM = String(m.tipo_trabajo || '').toLowerCase() === 'preventivo';
+        if (esPrevM) grp.prev += monto; else grp.corr += monto;
+        grp.pzs.push({
+            descripcion: m.descripcion || m.numero_parte || 'Salida Almacén',
+            numero_parte: m.numero_parte || '',
+            cantidad: Number(m.cantidad) || 1,
+            precio_unitario: Number(m.costo_unitario) || 0,
+            costo_total: Number(monto.toFixed(2)),
+            tipo_trabajo: esPrevM ? 'preventivo' : 'correctivo',
+            fecha_recepcion: fIsoM
+        });
+    });
+    for (const grp of salidasDirectasMap.values()) {
+        const liveId = `LIVE-ALM-${grp.unidad}-${grp.fecha}`;
+        if (idsOverride.has(liveId)) continue;
+        const mPrevU = Number(grp.prev.toFixed(2));
+        const mCorrU = Number(grp.corr.toFixed(2));
+        const totU = Number((mPrevU + mCorrU).toFixed(2));
+        const catP = (mPrevU > 0 && mCorrU > 0) ? 'MIXTO' : (mPrevU > 0 ? 'PREVENTIVO' : 'CORRECTIVO');
+        const mes = NUM_TO_MES_NOMBRE[grp.fecha.slice(5, 7)] || 'DICIEMBRE';
+        const anio = grp.fecha.slice(0, 4);
+        const semOp = getSemanaOperativaLunSab(grp.fecha);
+        todosRegistros.push({
+            id: liveId, categoria: catP, ref: `ALM-${String(seqCorr++).padStart(2, '0')}`,
+            mes, mes_key: `${anio}-${grp.fecha.slice(5, 7)}`, anio,
+            semana_num: semOp.num, semana_rango: semOp.rango, semana_key: semOp.key, semana_label: semOp.label,
+            folio: grp.folio, fecha: grp.fecha, economico: grp.unidad, operador: grp.solicitante,
+            tipo_servicio: catP === 'PREVENTIVO' ? 'preventivo' : 'correctivo almacén', status: 'listo', fecha_compromiso: grp.fecha,
+            responsable: grp.solicitante, ubicacion: grp.sucursal,
+            proveedores: [{ proveedor: 'inventario', factura: grp.folio, subtotal: totU }],
+            piezas: grp.pzs.map(p => p.descripcion).slice(0, 5).join(', '), piezas_detalle: grp.pzs, cantidad: grp.pzs.length,
+            total: totU, monto_preventivo: mPrevU, monto_correctivo: mCorrU, monto_rescate: 0,
+            diagnostico: grp.pzs[0]?.descripcion || 'Despacho Almacén', comentarios: '', origen: 'live_taller', editable: true
+        });
+    }
 
     // Live Rescates Carreteros (>= 2026-12-01)
     rescates.forEach(r => {
@@ -7006,10 +7442,24 @@ async function construirReporteSemanalConsolidado(query = {}) {
         });
     });
 
+    const mapOrigenLabel = {
+        excel_historico: 'Histórico Jul–Nov',
+        live_taller: 'Tarjeta Taller',
+        live_rescates: 'Rescate Carretero',
+        live_almacen_ext: 'Almacén Externo',
+        live_diesel_prev: 'Bitácora Diésel',
+        manual_ui: 'Registro Manual'
+    };
+
     // Normalizar campos de IVA y desglose por categoría en todos los registros
     const todosEnriquecidos = todosRegistros.map(r => {
         const d = calcularDesgloseMontosGasto(r);
-        return { ...r, ...d, total: d.total_sin_iva };
+        return {
+            ...r,
+            ...d,
+            total: d.total_sin_iva,
+            origen_label: mapOrigenLabel[r.origen] || 'Registro Taller'
+        };
     });
 
     // Construir Resumen Histórico Mensual y Anual completo (manteniendo filtro sucursal si aplica)
@@ -7303,13 +7753,16 @@ async function construirReporteSemanalConsolidado(query = {}) {
     }
 
     const baseMeta = factorTipo === 'semanal' ? metaSemanalRef : metaMensualRef;
+    const baseTotalMeta = Number(baseMeta.TOTAL ?? (baseMeta.PREVENTIVO + baseMeta.CORRECTIVO + baseMeta.RESCATE)) || 0;
+    const esModoGlobal = (metas.modo === 'global');
     const targetsPeriodo = {
-        PREVENTIVO: Number((baseMeta.PREVENTIVO * factorMult).toFixed(2)),
-        CORRECTIVO: Number((baseMeta.CORRECTIVO * factorMult).toFixed(2)),
-        RESCATE: Number((baseMeta.RESCATE * factorMult).toFixed(2)),
-        TOTAL: Number(((baseMeta.PREVENTIVO + baseMeta.CORRECTIVO + baseMeta.RESCATE) * factorMult).toFixed(2)),
+        PREVENTIVO: esModoGlobal ? 0 : Number((baseMeta.PREVENTIVO * factorMult).toFixed(2)),
+        CORRECTIVO: esModoGlobal ? 0 : Number((baseMeta.CORRECTIVO * factorMult).toFixed(2)),
+        RESCATE: esModoGlobal ? 0 : Number((baseMeta.RESCATE * factorMult).toFixed(2)),
+        TOTAL: Number((baseTotalMeta * factorMult).toFixed(2)),
         modo_label: modoMetaLabel,
-        tipo_base: factorTipo
+        tipo_base: factorTipo,
+        modo_distribucion: esModoGlobal ? 'global' : 'categoria'
     };
 
     // Opciones de semana disponibles para el mes/rango seleccionado
@@ -7383,6 +7836,7 @@ app.post('/api/reportes/semanal/metas', async (req, res) => {
     try {
         const body = req.body || {};
         const metas = await guardarMetasGastos({
+            modo: body.modo === 'global' ? 'global' : 'categoria',
             mensual: body.mensual,
             semanal: body.semanal,
             updated_by: body.updated_by || 'Gerencia'
