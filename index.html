@@ -1258,8 +1258,8 @@
                 <button type="button" onclick="cambiarTabAnalitica('gastos')" id="btn-ana-tab-gastos" class="text-left p-2.5 rounded-xl border border-[#3A3D42] bg-[#141518] hover:border-[#C59B27]/50 transition flex items-start gap-2.5">
                     <i class="fa-solid fa-file-invoice-dollar text-emerald-400 text-sm mt-0.5 shrink-0"></i>
                     <div>
-                        <span class="block text-xs font-black text-slate-200">2. Gastos Semanales &amp; Excel</span>
-                        <span class="block text-[10px] text-slate-400 leading-tight">Corte Lun-Sáb, targets y Excel 5 hojas</span>
+                        <span class="block text-xs font-black text-slate-200">2. Reporte de Gastos</span>
+                        <span class="block text-[10px] text-slate-400 leading-tight">Diario, semanal, mensual y metas</span>
                     </div>
                 </button>
                 <button type="button" onclick="cambiarTabAnalitica('costos')" id="btn-ana-tab-costos" class="text-left p-2.5 rounded-xl border border-[#3A3D42] bg-[#141518] hover:border-[#C59B27]/50 transition flex items-start gap-2.5">
@@ -1283,6 +1283,32 @@
         <!-- PESTAÑA 1: RESUMEN EN VIVO (PATIO HOY Y ALERTAS CRITICAS)      -->
         <!-- ============================================================== -->
         <div id="ana-panel-resumen" class="flex flex-col gap-4">
+            <!-- SELECTOR DE PERIODO / FECHAS PARA RESUMEN EN VIVO -->
+            <div class="bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl p-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] font-black text-slate-300 uppercase tracking-wider mr-1.5 flex items-center gap-1.5">
+                        <i class="fa-solid fa-calendar-days text-[#C59B27]"></i> Periodo financiero:
+                    </span>
+                    <button type="button" onclick="seleccionarPresetTorre('hoy')" id="btn-tc-preset-hoy" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#141518] text-slate-300 border border-[#3A3D42] hover:text-white transition">Hoy</button>
+                    <button type="button" onclick="seleccionarPresetTorre('semana')" id="btn-tc-preset-semana" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#141518] text-slate-300 border border-[#3A3D42] hover:text-white transition">Esta Semana</button>
+                    <button type="button" onclick="seleccionarPresetTorre('mes')" id="btn-tc-preset-mes" class="px-2.5 py-1.5 rounded-lg text-[11px] font-black bg-[#C59B27] text-black border border-[#C59B27] transition">Este Mes</button>
+                    <button type="button" onclick="seleccionarPresetTorre('mes_anterior')" id="btn-tc-preset-mes_anterior" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#141518] text-slate-300 border border-[#3A3D42] hover:text-white transition">Mes Anterior</button>
+                    <button type="button" onclick="seleccionarPresetTorre('todo')" id="btn-tc-preset-todo" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#141518] text-slate-300 border border-[#3A3D42] hover:text-white transition">Todo Acumulado</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <div class="flex items-center gap-1.5">
+                        <label for="tc-filtro-desde" class="text-[11px] text-slate-400 font-bold">Desde:</label>
+                        <input type="date" id="tc-filtro-desde" onchange="aplicarRangoFechasTorreCustom()" class="bg-[#141518] border border-[#3A3D42] rounded-lg px-2 py-1 text-xs text-white focus:outline-none focus:border-[#C59B27]">
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <label for="tc-filtro-hasta" class="text-[11px] text-slate-400 font-bold">Hasta:</label>
+                        <input type="date" id="tc-filtro-hasta" onchange="aplicarRangoFechasTorreCustom()" class="bg-[#141518] border border-[#3A3D42] rounded-lg px-2 py-1 text-xs text-white focus:outline-none focus:border-[#C59B27]">
+                    </div>
+                    <button type="button" onclick="aplicarRangoFechasTorreCustom()" class="px-3 py-1.5 rounded-lg bg-[#C59B27]/20 hover:bg-[#C59B27]/30 text-[#C59B27] border border-[#C59B27]/40 font-black text-[11px] transition">Filtrar</button>
+                    <span id="tc-periodo-badge" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-[11px] font-bold">Este Mes</span>
+                </div>
+            </div>
+
             <!-- 4 TARJETAS MAESTRAS DE TALLER -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <!-- 1. Patio de Taller y Remolques -->
@@ -1294,7 +1320,7 @@
                         </div>
                         <div class="mt-2 flex items-baseline gap-2">
                             <span id="tc-txt-disponibilidad" class="text-2xl sm:text-3xl font-black text-white font-mono">0%</span>
-                            <span class="text-xs text-slate-400">listas en patio</span>
+                            <span class="text-xs text-slate-400">en tablero hoy</span>
                         </div>
                     </div>
                     <div class="mt-3 pt-2.5 border-t border-[#3A3D42] flex justify-between text-xs text-slate-300">
@@ -1315,6 +1341,7 @@
                             <span id="tc-txt-externo-total" class="text-2xl sm:text-3xl font-black text-white font-mono">$0</span>
                             <span class="text-[10px] text-slate-400 font-bold">S/IVA</span>
                         </div>
+                        <span id="tc-sub-externo-periodo" class="block text-[10px] text-purple-300/80 mt-0.5">Del periodo elegido</span>
                     </div>
                     <div class="mt-3 pt-2.5 border-t border-[#3A3D42] flex justify-between text-xs text-slate-300">
                         <span>Con +16% IVA:</span>
@@ -1322,16 +1349,17 @@
                     </div>
                 </div>
 
-                <!-- 3. Inversión Acumulada en Taller -->
+                <!-- 3. Inversión en Taller (Periodo) -->
                 <div class="bg-[#1E1E1E] p-4 rounded-2xl border border-amber-500/40 flex flex-col justify-between shadow relative overflow-hidden">
                     <div>
                         <div class="flex justify-between items-center">
                             <span class="text-[11px] font-black text-[#C59B27] uppercase tracking-wider">Inversión Total Taller</span>
-                            <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/40">Patio + Ext</span>
+                            <span id="tc-badge-inversion" class="px-2 py-0.5 rounded-md text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/40">Patio + Ext</span>
                         </div>
                         <div class="mt-2 flex items-baseline gap-2">
                             <span id="tc-txt-inversion-taller" class="text-2xl sm:text-3xl font-black text-white font-mono">$0</span>
                         </div>
+                        <span id="tc-sub-inversion-periodo" class="block text-[10px] text-amber-300/80 mt-0.5">Del periodo elegido</span>
                     </div>
                     <div class="mt-3 pt-2.5 border-t border-[#3A3D42] flex justify-between text-xs text-slate-300">
                         <span>Patio: <b id="tc-inversion-patio" class="text-amber-400 font-mono">$0</b></span>
@@ -1344,7 +1372,7 @@
                     <div>
                         <div class="flex justify-between items-center">
                             <span class="text-[11px] font-black text-rose-400 uppercase tracking-wider">Salud Preventiva (PM)</span>
-                            <i class="fa-solid fa-screwdriver-wrench text-rose-400 text-xs"></i>
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-rose-500/15 text-rose-300 border border-rose-500/30">Hoy</span>
                         </div>
                         <div class="mt-2 flex items-baseline gap-2">
                             <span id="tc-txt-preventivos-vencidos" class="text-2xl sm:text-3xl font-black text-amber-400 font-mono">0</span>
@@ -1442,206 +1470,300 @@
         <!-- ============================================================== -->
         <div id="ana-panel-gastos" class="hidden flex-col gap-4">
             <div id="seccion-reporte-semanal-gastos" class="bg-[#1E1E1E] border border-[#C59B27]/50 rounded-2xl p-4 sm:p-5 shadow-2xl flex flex-col gap-4">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-[#3A3D42]">
+                <!-- Encabezado y Acciones Principales -->
+                <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-3 border-b border-[#3A3D42]">
                     <div>
-                        <h3 class="text-sm sm:text-base font-black text-white flex items-center gap-2">
+                        <h3 class="text-sm sm:text-base font-black text-white flex flex-wrap items-center gap-2">
                             <i class="fa-solid fa-file-invoice-dollar text-[#C59B27]"></i>
-                            Reporte Semanal &amp; Mensual de Gastos (Gerencial)
-                            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#C59B27]/20 text-[#DFB743] border border-[#C59B27]/40">Corte Lunes a Sábado</span>
+                            Control y Análisis de Gastos de Taller
+                            <span id="rep-sem-periodo-badge" class="text-[10px] font-mono px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Este Mes</span>
                         </h3>
                         <p class="text-[11px] text-slate-400 mt-0.5">
-                            Histórico Jul–Nov 2026 integrado + alimentación automática en vivo desde Diciembre 2026 (Taller, Almacén, Preventivos y Rescates).
+                            Seguimiento diario, semanal (Lun–Sáb), mensual y anual por unidad, folio, categoría y cumplimiento de metas.
                         </p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="abrirModalGastoSemanal()" class="bg-[#282A2E] hover:bg-[#3A3D42] text-[#DFB743] border border-[#C59B27]/50 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
-                            <i class="fa-solid fa-plus"></i> Registrar Gasto / Factura
+                        <!-- Selector Sin IVA / Con IVA -->
+                        <div class="flex items-center bg-[#141518] p-0.5 rounded-xl border border-[#3A3D42]">
+                            <button type="button" onclick="cambiarModoIvaGastos(false)" id="btn-gasto-iva-sin" class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-[#C59B27] text-black transition">Sin IVA</button>
+                            <button type="button" onclick="cambiarModoIvaGastos(true)" id="btn-gasto-iva-con" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition">+16% IVA</button>
+                        </div>
+                        <button type="button" onclick="abrirModalMetasGastos()" class="bg-[#282A2E] hover:bg-[#3A3D42] text-cyan-300 border border-cyan-500/40 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-bullseye"></i> Configurar Metas
                         </button>
-                        <button type="button" onclick="descargarExcelReporteSemanal()" class="bg-[#107c41] hover:bg-[#0f6b38] text-white px-3.5 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 shadow-lg transition">
-                            <i class="fa-solid fa-file-excel"></i> Descargar Excel 5 Hojas (.xlsx)
+                        <button type="button" onclick="abrirModalGastoSemanal()" class="bg-[#282A2E] hover:bg-[#3A3D42] text-[#DFB743] border border-[#C59B27]/50 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-plus"></i> Registrar Gasto
+                        </button>
+                        <button type="button" onclick="descargarExcelReporteSemanal()" class="bg-[#107c41] hover:bg-[#0f6b38] text-white px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 shadow-lg transition">
+                            <i class="fa-solid fa-download"></i> Exportar (.xlsx)
                         </button>
                     </div>
                 </div>
 
-                <!-- Filtros -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 bg-[#141518] p-3 rounded-xl border border-[#3A3D42]">
-                    <div>
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Mes de Reporte</label>
-                        <select id="rep-sem-filtro-mes" onchange="onCambioFiltroMesSemanal()" class="w-full bg-[#1E1E1E] border border-[#3A3D42] rounded-lg px-2.5 py-1.5 text-xs text-white font-bold focus:outline-none focus:border-[#C59B27]">
-                            <option value="TODOS">Todos (Jul – Dic 2026)</option>
-                        </select>
+                <!-- Barra de Periodo Flexible: Presets + Rango Exacto + Semana + Buscador -->
+                <div class="bg-[#141518] p-3 rounded-xl border border-[#3A3D42] flex flex-col gap-2.5">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider mr-1">Ver periodo:</span>
+                            <button type="button" onclick="seleccionarPresetGastos('hoy')" id="btn-gasto-preset-hoy" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#1E1E1E] text-slate-300 border border-[#3A3D42] hover:text-white transition">Hoy</button>
+                            <button type="button" onclick="seleccionarPresetGastos('semana')" id="btn-gasto-preset-semana" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#1E1E1E] text-slate-300 border border-[#3A3D42] hover:text-white transition">Esta Semana</button>
+                            <button type="button" onclick="seleccionarPresetGastos('semana_anterior')" id="btn-gasto-preset-semana_anterior" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#1E1E1E] text-slate-300 border border-[#3A3D42] hover:text-white transition">Sem. Anterior</button>
+                            <button type="button" onclick="seleccionarPresetGastos('mes')" id="btn-gasto-preset-mes" class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-[#C59B27] text-black border border-[#C59B27] transition">Este Mes</button>
+                            <button type="button" onclick="seleccionarPresetGastos('mes_anterior')" id="btn-gasto-preset-mes_anterior" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#1E1E1E] text-slate-300 border border-[#3A3D42] hover:text-white transition">Mes Anterior</button>
+                            <button type="button" onclick="seleccionarPresetGastos('todo')" id="btn-gasto-preset-todo" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#1E1E1E] text-slate-300 border border-[#3A3D42] hover:text-white transition">Todo el Histórico</button>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 text-xs">
+                            <div class="flex items-center gap-1">
+                                <label for="rep-sem-desde" class="text-[11px] text-slate-400 font-bold">Desde:</label>
+                                <input type="date" id="rep-sem-desde" onchange="aplicarRangoFechasGastosCustom()" class="bg-[#1E1E1E] border border-[#3A3D42] rounded-lg px-2 py-1 text-xs text-white focus:outline-none focus:border-[#C59B27]">
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <label for="rep-sem-hasta" class="text-[11px] text-slate-400 font-bold">Hasta:</label>
+                                <input type="date" id="rep-sem-hasta" onchange="aplicarRangoFechasGastosCustom()" class="bg-[#1E1E1E] border border-[#3A3D42] rounded-lg px-2 py-1 text-xs text-white focus:outline-none focus:border-[#C59B27]">
+                            </div>
+                            <button type="button" onclick="aplicarRangoFechasGastosCustom()" class="px-3 py-1 rounded-lg bg-[#C59B27]/20 hover:bg-[#C59B27]/30 text-[#C59B27] border border-[#C59B27]/40 font-black text-[11px] transition">Filtrar</button>
+                        </div>
                     </div>
-                    <div>
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Semana (Lun a Sáb)</label>
-                        <select id="rep-sem-filtro-semana" onchange="cargarReporteSemanalGastos()" class="w-full bg-[#1E1E1E] border border-[#3A3D42] rounded-lg px-2.5 py-1.5 text-xs text-white font-bold focus:outline-none focus:border-[#C59B27]">
-                            <option value="TODAS">Todas las semanas</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Tipo de Mantenimiento</label>
-                        <select id="rep-sem-filtro-cat" onchange="cargarReporteSemanalGastos()" class="w-full bg-[#1E1E1E] border border-[#3A3D42] rounded-lg px-2.5 py-1.5 text-xs text-white font-bold focus:outline-none focus:border-[#C59B27]">
-                            <option value="TODAS">Todos los tipos</option>
-                            <option value="CORRECTIVO">Correctivos</option>
-                            <option value="PREVENTIVO">Preventivos</option>
-                            <option value="RESCATE">Rescates Carreteros</option>
-                        </select>
-                    </div>
-                    <div class="sm:col-span-2">
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Buscar Económico, Folio, Proveedor, Factura o Falla</label>
-                        <div class="relative">
-                            <i class="fa-solid fa-magnifying-glass text-slate-500 text-xs absolute left-3 top-2.5"></i>
-                            <input type="text" id="rep-sem-busqueda" oninput="filtrarTablaReporteSemanal()" placeholder="Ej: 4125, Difrenosa, 85, F-2993..." class="w-full bg-[#1E1E1E] border border-[#3A3D42] rounded-lg pl-8 pr-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#C59B27]">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-2 border-t border-[#282A2E]">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Mes Específico</label>
+                            <select id="rep-sem-filtro-mes" onchange="onCambioFiltroMesSemanal()" class="w-full bg-[#1E1E1E] border border-[#3A3D42] rounded-lg px-2.5 py-1.5 text-xs text-white font-bold focus:outline-none focus:border-[#C59B27]">
+                                <option value="TODOS">Según rango de fechas</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Semana (Lun a Sáb)</label>
+                            <select id="rep-sem-filtro-semana" onchange="cargarReporteSemanalGastos()" class="w-full bg-[#1E1E1E] border border-[#3A3D42] rounded-lg px-2.5 py-1.5 text-xs text-white font-bold focus:outline-none focus:border-[#C59B27]">
+                                <option value="TODAS">Todas las semanas del rango</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Buscar Unidad, Folio, Proveedor, Factura o Falla</label>
+                            <div class="relative">
+                                <i class="fa-solid fa-magnifying-glass text-slate-500 text-xs absolute left-3 top-2.5"></i>
+                                <input type="text" id="rep-sem-busqueda" oninput="filtrarTablaReporteSemanal()" placeholder="Ej: 4125, Unidad 30, Difrenosa, F-2993..." class="w-full bg-[#1E1E1E] border border-[#3A3D42] rounded-lg pl-8 pr-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#C59B27]">
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 4 Tarjetas KPI vs Target Gerencial Mensual -->
+                <!-- 4 Tarjetas KPI de Gastos vs Meta + Cumplimiento -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <div class="bg-[#141518] border border-blue-800/50 rounded-xl p-3 flex flex-col gap-1">
+                    <!-- Correctivos -->
+                    <div class="bg-[#141518] border border-blue-800/50 rounded-xl p-3 flex flex-col justify-between gap-1.5">
                         <div class="flex justify-between items-center text-[10px] font-bold uppercase text-blue-300">
                             <span>Correctivos (<span id="rep-sem-cnt-corr">0</span>)</span>
                             <span id="rep-sem-badge-corr" class="px-1.5 py-0.5 rounded bg-blue-950 text-blue-300 font-mono">0%</span>
                         </div>
-                        <div id="rep-sem-tot-corr" class="text-lg font-black text-white font-mono">$0.00</div>
-                        <div class="text-[10px] text-slate-400 font-mono">Target: <span id="rep-sem-tgt-corr">$514,286.08</span></div>
+                        <div>
+                            <div id="rep-sem-tot-corr" class="text-lg font-black text-white font-mono">$0.00</div>
+                            <div id="rep-sem-sub-iva-corr" class="text-[10px] text-slate-400 font-mono">Con IVA: $0.00</div>
+                        </div>
+                        <div class="w-full bg-[#282A2E] h-1.5 rounded-full overflow-hidden">
+                            <div id="rep-sem-bar-corr" class="bg-blue-500 h-full transition-all" style="width:0%"></div>
+                        </div>
+                        <div class="flex justify-between items-center text-[10px] font-mono">
+                            <span class="text-slate-400">Meta: <b id="rep-sem-tgt-corr" class="text-slate-200">$0</b></span>
+                            <span id="rep-sem-diff-corr" class="font-bold text-emerald-400">Disp: $0</span>
+                        </div>
                     </div>
-                    <div class="bg-[#141518] border border-emerald-800/50 rounded-xl p-3 flex flex-col gap-1">
+
+                    <!-- Preventivos -->
+                    <div class="bg-[#141518] border border-emerald-800/50 rounded-xl p-3 flex flex-col justify-between gap-1.5">
                         <div class="flex justify-between items-center text-[10px] font-bold uppercase text-emerald-300">
                             <span>Preventivos (<span id="rep-sem-cnt-prev">0</span>)</span>
                             <span id="rep-sem-badge-prev" class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 font-mono">0%</span>
                         </div>
-                        <div id="rep-sem-tot-prev" class="text-lg font-black text-white font-mono">$0.00</div>
-                        <div class="text-[10px] text-slate-400 font-mono">Target: <span id="rep-sem-tgt-prev">$126,936.51</span></div>
+                        <div>
+                            <div id="rep-sem-tot-prev" class="text-lg font-black text-white font-mono">$0.00</div>
+                            <div id="rep-sem-sub-iva-prev" class="text-[10px] text-slate-400 font-mono">Con IVA: $0.00</div>
+                        </div>
+                        <div class="w-full bg-[#282A2E] h-1.5 rounded-full overflow-hidden">
+                            <div id="rep-sem-bar-prev" class="bg-emerald-500 h-full transition-all" style="width:0%"></div>
+                        </div>
+                        <div class="flex justify-between items-center text-[10px] font-mono">
+                            <span class="text-slate-400">Meta: <b id="rep-sem-tgt-prev" class="text-slate-200">$0</b></span>
+                            <span id="rep-sem-diff-prev" class="font-bold text-emerald-400">Disp: $0</span>
+                        </div>
                     </div>
-                    <div class="bg-[#141518] border border-amber-700/50 rounded-xl p-3 flex flex-col gap-1">
+
+                    <!-- Rescates Carreteros -->
+                    <div class="bg-[#141518] border border-amber-700/50 rounded-xl p-3 flex flex-col justify-between gap-1.5">
                         <div class="flex justify-between items-center text-[10px] font-bold uppercase text-amber-300">
                             <span>Rescates Ruta (<span id="rep-sem-cnt-resc">0</span>)</span>
                             <span id="rep-sem-badge-resc" class="px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 font-mono">0%</span>
                         </div>
-                        <div id="rep-sem-tot-resc" class="text-lg font-black text-white font-mono">$0.00</div>
-                        <div class="text-[10px] text-slate-400 font-mono">Target: <span id="rep-sem-tgt-resc">$126,521.44</span></div>
+                        <div>
+                            <div id="rep-sem-tot-resc" class="text-lg font-black text-white font-mono">$0.00</div>
+                            <div id="rep-sem-sub-iva-resc" class="text-[10px] text-slate-400 font-mono">Con IVA: $0.00</div>
+                        </div>
+                        <div class="w-full bg-[#282A2E] h-1.5 rounded-full overflow-hidden">
+                            <div id="rep-sem-bar-resc" class="bg-amber-500 h-full transition-all" style="width:0%"></div>
+                        </div>
+                        <div class="flex justify-between items-center text-[10px] font-mono">
+                            <span class="text-slate-400">Meta: <b id="rep-sem-tgt-resc" class="text-slate-200">$0</b></span>
+                            <span id="rep-sem-diff-resc" class="font-bold text-emerald-400">Disp: $0</span>
+                        </div>
                     </div>
-                    <div class="bg-[#141518] border border-[#C59B27]/60 rounded-xl p-3 flex flex-col gap-1">
+
+                    <!-- Total General + Indicador de Meta -->
+                    <div class="bg-[#141518] border border-[#C59B27]/60 rounded-xl p-3 flex flex-col justify-between gap-1.5">
                         <div class="flex justify-between items-center text-[10px] font-bold uppercase text-[#DFB743]">
-                            <span>Total Periodo (<span id="rep-sem-cnt-tot">0</span>)</span>
+                            <span>Total Gastos (<span id="rep-sem-cnt-tot">0</span>)</span>
                             <span id="rep-sem-badge-tot" class="px-1.5 py-0.5 rounded bg-[#C59B27]/20 text-[#DFB743] font-mono">0%</span>
                         </div>
-                        <div id="rep-sem-tot-gen" class="text-lg font-black text-[#DFB743] font-mono">$0.00</div>
-                        <div class="text-[10px] text-slate-400 font-mono">Target Global: <span id="rep-sem-tgt-tot">$767,744.03</span></div>
+                        <div>
+                            <div id="rep-sem-tot-gen" class="text-lg font-black text-[#DFB743] font-mono">$0.00</div>
+                            <div id="rep-sem-sub-iva-tot" class="text-[10px] text-slate-400 font-mono">Con IVA: $0.00</div>
+                        </div>
+                        <div class="w-full bg-[#282A2E] h-1.5 rounded-full overflow-hidden">
+                            <div id="rep-sem-bar-tot" class="bg-[#C59B27] h-full transition-all" style="width:0%"></div>
+                        </div>
+                        <div class="flex justify-between items-center text-[10px] font-mono">
+                            <span class="text-slate-400"><span id="rep-sem-modo-meta">Meta</span>: <b id="rep-sem-tgt-tot" class="text-slate-200">$0</b></span>
+                            <span id="rep-sem-diff-tot" class="font-bold text-emerald-400">Disp: $0</span>
+                        </div>
                     </div>
                 </div>
 
-                <!-- 3 Gráficas Gerenciales -->
+                <!-- 3 Gráficas Claras -->
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
                     <div class="bg-[#141518] border border-[#3A3D42] rounded-xl p-3.5 flex flex-col gap-2">
-                        <h4 class="text-xs font-bold text-white flex items-center gap-1.5">
-                            <i class="fa-solid fa-chart-column text-[#C59B27]"></i> Tendencia Mensual vs Target ($767.7k)
+                        <h4 class="text-xs font-bold text-white flex items-center justify-between gap-1.5">
+                            <span><i class="fa-solid fa-bullseye text-emerald-400 mr-1"></i> Gasto vs Meta por Categoría</span>
+                            <span class="text-[10px] text-slate-400 font-normal">Periodo elegido</span>
                         </h4>
                         <div class="h-56 relative">
-                            <canvas id="chart-gastos-mensual"></canvas>
+                            <canvas id="chart-gastos-proveedores"></canvas>
                         </div>
                     </div>
                     <div class="bg-[#141518] border border-[#3A3D42] rounded-xl p-3.5 flex flex-col gap-2">
-                        <h4 class="text-xs font-bold text-white flex items-center gap-1.5">
-                            <i class="fa-solid fa-calendar-week text-cyan-400"></i> Desglose Semanal (TOTAL X SEMANA)
+                        <h4 id="titulo-grafica-evolucion-gastos" class="text-xs font-bold text-white flex items-center justify-between gap-1.5">
+                            <span><i class="fa-solid fa-calendar-week text-cyan-400 mr-1"></i> Evolución por Día / Semana</span>
+                            <span class="text-[10px] text-slate-400 font-normal">Corte activo</span>
                         </h4>
                         <div class="h-56 relative">
                             <canvas id="chart-gastos-semanal"></canvas>
                         </div>
                     </div>
                     <div class="bg-[#141518] border border-[#3A3D42] rounded-xl p-3.5 flex flex-col gap-2">
-                        <h4 class="text-xs font-bold text-white flex items-center gap-1.5">
-                            <i class="fa-solid fa-ranking-star text-emerald-400"></i> Top Proveedores e Inventario
+                        <h4 class="text-xs font-bold text-white flex items-center justify-between gap-1.5">
+                            <span><i class="fa-solid fa-chart-column text-[#C59B27] mr-1"></i> Comparativa Mes a Mes vs Meta</span>
+                            <span id="rep-sem-lbl-meta-chart" class="text-[10px] text-slate-400 font-mono">Meta mensual</span>
                         </h4>
                         <div class="h-56 relative">
-                            <canvas id="chart-gastos-proveedores"></canvas>
+                            <canvas id="chart-gastos-mensual"></canvas>
                         </div>
                     </div>
                 </div>
 
-                <!-- Cortes Semanales Rápidos -->
+                <!-- Cortes Semanales del Periodo -->
                 <div class="bg-[#141518] border border-[#3A3D42] rounded-xl p-3">
                     <div class="flex justify-between items-center mb-2">
                         <span class="text-[11px] font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                            <i class="fa-solid fa-calendar-days text-[#C59B27]"></i> Cortes Semanales (Lunes a Sábado)
+                            <i class="fa-solid fa-calendar-days text-[#C59B27]"></i> Desglose por Semana (Lunes a Sábado)
                         </span>
-                        <span class="text-[10px] text-slate-400 font-mono">Clic en una semana para filtrar</span>
+                        <span class="text-[10px] text-slate-400 font-mono">Clic en una semana para filtrar el detalle</span>
                     </div>
                     <div id="rep-sem-cards-semanas" class="flex flex-wrap gap-2"></div>
                 </div>
 
-                <!-- Sub-pestañas estilo hojas de Excel -->
+                <!-- Sub-pestañas por Categoría y Resumen -->
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#3A3D42] pb-2">
                     <div class="flex flex-wrap gap-1.5">
                         <button type="button" onclick="cambiarTabReporteSemanal('TODOS')" id="tab-rep-sem-TODOS" class="px-3 py-1.5 rounded-lg text-xs font-black bg-[#C59B27] text-black transition">Todos (<span id="cnt-tab-todos">0</span>)</button>
                         <button type="button" onclick="cambiarTabReporteSemanal('CORRECTIVO')" id="tab-rep-sem-CORRECTIVO" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#141518] text-slate-300 border border-[#3A3D42] hover:text-white transition">Correctivos (<span id="cnt-tab-corr">0</span>)</button>
                         <button type="button" onclick="cambiarTabReporteSemanal('PREVENTIVO')" id="tab-rep-sem-PREVENTIVO" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#141518] text-slate-300 border border-[#3A3D42] hover:text-white transition">Preventivos (<span id="cnt-tab-prev">0</span>)</button>
+                        <button type="button" onclick="cambiarTabReporteSemanal('MIXTO')" id="tab-rep-sem-MIXTO" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#141518] text-slate-300 border border-[#3A3D42] hover:text-white transition">Prev + Corr (<span id="cnt-tab-mix">0</span>)</button>
                         <button type="button" onclick="cambiarTabReporteSemanal('RESCATE')" id="tab-rep-sem-RESCATE" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#141518] text-slate-300 border border-[#3A3D42] hover:text-white transition">Rescates (<span id="cnt-tab-resc">0</span>)</button>
-                        <button type="button" onclick="cambiarTabReporteSemanal('RESUMEN')" id="tab-rep-sem-RESUMEN" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#141518] text-slate-300 border border-[#3A3D42] hover:text-white transition">Resumen Mensual &amp; Top Unidades</button>
+                        <button type="button" onclick="cambiarTabReporteSemanal('RESUMEN')" id="tab-rep-sem-RESUMEN" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#141518] text-slate-300 border border-[#3A3D42] hover:text-white transition">Resumen Mes / Año y Top Unidades</button>
                     </div>
                     <span id="rep-sem-resumen-conteo" class="text-[11px] font-mono text-slate-400">Mostrando 0 registros</span>
                 </div>
 
-                <!-- Tabla Detallada -->
-                <div id="rep-sem-contenedor-tabla" class="overflow-x-auto max-h-[460px] overflow-y-auto custom-scroll rounded-xl border border-[#3A3D42]">
-                    <table class="w-full text-left border-collapse text-xs min-w-[1040px]">
+                <!-- Tabla Detallada (con Fecha, Unidad, Folio, Tipo, Sin IVA y Con IVA) -->
+                <div id="rep-sem-contenedor-tabla" class="overflow-x-auto max-h-[480px] overflow-y-auto custom-scroll rounded-xl border border-[#3A3D42]">
+                    <table class="w-full text-left border-collapse text-xs min-w-[1060px]">
                         <thead class="bg-[#141518] text-[10px] uppercase tracking-wider text-slate-400 sticky top-0 z-10 border-b border-[#3A3D42]">
                             <tr>
-                                <th class="p-2.5">REF. / Tipo</th>
-                                <th class="p-2.5">Mes / Semana (Lun-Sáb)</th>
+                                <th class="p-2.5">Fecha / Semana</th>
+                                <th class="p-2.5">Tipo / Ref</th>
+                                <th class="p-2.5">Unidad</th>
                                 <th class="p-2.5">Folio</th>
-                                <th class="p-2.5">Fecha</th>
-                                <th class="p-2.5">Económico</th>
-                                <th class="p-2.5">Operador / Suc.</th>
-                                <th class="p-2.5">Proveedores (1..4) y Facturas</th>
-                                <th class="p-2.5 text-right">Total</th>
-                                <th class="p-2.5">Diagnóstico / Comentarios</th>
+                                <th class="p-2.5">Terminal / Operador</th>
+                                <th class="p-2.5">Proveedores y Facturas</th>
+                                <th class="p-2.5">Detalle / Falla</th>
+                                <th class="p-2.5 text-right">Subtotal (S/IVA)</th>
+                                <th class="p-2.5 text-right">Total (+16% IVA)</th>
                                 <th class="p-2.5 text-center">Acción</th>
                             </tr>
                         </thead>
                         <tbody id="rep-sem-tbody" class="divide-y divide-[#3A3D42]/40">
-                            <tr><td colspan="10" class="p-6 text-center text-slate-400">Cargando reporte semanal...</td></tr>
+                            <tr><td colspan="10" class="p-6 text-center text-slate-400">Cargando reporte de gastos...</td></tr>
                         </tbody>
                     </table>
                 </div>
 
-                <!-- Vista Resumen Histórico Mensual y Top Unidades -->
-                <div id="rep-sem-contenedor-resumen" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <!-- Vista Resumen Comparativa Anual, Mensual y Top Unidades -->
+                <div id="rep-sem-contenedor-resumen" class="hidden flex-col gap-4">
                     <div class="bg-[#141518] border border-[#3A3D42] rounded-xl p-3 overflow-x-auto">
                         <h4 class="text-xs font-bold text-white mb-2 flex items-center gap-1.5">
-                            <i class="fa-solid fa-table text-[#C59B27]"></i> Comparativo Mensual Histórico (Jul – Dic 2026)
+                            <i class="fa-solid fa-calendar text-cyan-400"></i> Comparativo por Año (Acumulado Anual)
                         </h4>
                         <table class="w-full text-left text-xs border-collapse">
                             <thead class="text-[10px] uppercase text-slate-400 border-b border-[#3A3D42]">
                                 <tr>
-                                    <th class="py-1.5 px-2">Mes</th>
+                                    <th class="py-1.5 px-2">Año</th>
+                                    <th class="py-1.5 px-2 text-center">Meses</th>
+                                    <th class="py-1.5 px-2 text-center">Eventos</th>
                                     <th class="py-1.5 px-2 text-right text-emerald-400">Preventivo</th>
                                     <th class="py-1.5 px-2 text-right text-blue-400">Correctivo</th>
                                     <th class="py-1.5 px-2 text-right text-amber-400">Rescates</th>
-                                    <th class="py-1.5 px-2 text-right text-[#DFB743]">Total</th>
-                                    <th class="py-1.5 px-2 text-center">Unid.</th>
+                                    <th class="py-1.5 px-2 text-right text-[#DFB743]">Total S/IVA</th>
+                                    <th class="py-1.5 px-2 text-right text-emerald-300">Total C/IVA</th>
                                 </tr>
                             </thead>
-                            <tbody id="rep-sem-tbody-historico" class="divide-y divide-[#282A2E]"></tbody>
+                            <tbody id="rep-sem-tbody-anual" class="divide-y divide-[#282A2E]"></tbody>
                         </table>
                     </div>
-                    <div class="bg-[#141518] border border-[#3A3D42] rounded-xl p-3 overflow-x-auto">
-                        <h4 class="text-xs font-bold text-white mb-2 flex items-center gap-1.5">
-                            <i class="fa-solid fa-truck-monster text-rose-400"></i> Top Unidades con Mayor Inversión (Periodo Filtrado)
-                        </h4>
-                        <table class="w-full text-left text-xs border-collapse">
-                            <thead class="text-[10px] uppercase text-slate-400 border-b border-[#3A3D42]">
-                                <tr>
-                                    <th class="py-1.5 px-2">Económico</th>
-                                    <th class="py-1.5 px-2 text-center">Eventos</th>
-                                    <th class="py-1.5 px-2 text-right text-emerald-400">Prev.</th>
-                                    <th class="py-1.5 px-2 text-right text-blue-400">Corr.</th>
-                                    <th class="py-1.5 px-2 text-right text-amber-400">Resc.</th>
-                                    <th class="py-1.5 px-2 text-right text-[#DFB743]">Total</th>
-                                </tr>
-                            </thead>
-                            <tbody id="rep-sem-tbody-top-unidades" class="divide-y divide-[#282A2E]"></tbody>
-                        </table>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div class="bg-[#141518] border border-[#3A3D42] rounded-xl p-3 overflow-x-auto">
+                            <h4 class="text-xs font-bold text-white mb-2 flex items-center gap-1.5">
+                                <i class="fa-solid fa-table text-[#C59B27]"></i> Comparativo Mensual (Preventivo, Correctivo, Rescates y Meta)
+                            </h4>
+                            <table class="w-full text-left text-xs border-collapse">
+                                <thead class="text-[10px] uppercase text-slate-400 border-b border-[#3A3D42]">
+                                    <tr>
+                                        <th class="py-1.5 px-2">Mes / Año</th>
+                                        <th class="py-1.5 px-2 text-right text-emerald-400">Preventivo</th>
+                                        <th class="py-1.5 px-2 text-right text-blue-400">Correctivo</th>
+                                        <th class="py-1.5 px-2 text-right text-amber-400">Rescates</th>
+                                        <th class="py-1.5 px-2 text-right text-[#DFB743]">Total</th>
+                                        <th class="py-1.5 px-2 text-center">Cumpl. Meta</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rep-sem-tbody-historico" class="divide-y divide-[#282A2E]"></tbody>
+                            </table>
+                        </div>
+                        <div class="bg-[#141518] border border-[#3A3D42] rounded-xl p-3 overflow-x-auto">
+                            <h4 class="text-xs font-bold text-white mb-2 flex items-center gap-1.5">
+                                <i class="fa-solid fa-truck-monster text-rose-400"></i> Top Unidades con Mayor Gasto (Periodo Filtrado)
+                            </h4>
+                            <table class="w-full text-left text-xs border-collapse">
+                                <thead class="text-[10px] uppercase text-slate-400 border-b border-[#3A3D42]">
+                                    <tr>
+                                        <th class="py-1.5 px-2">Unidad</th>
+                                        <th class="py-1.5 px-2 text-center">Ev.</th>
+                                        <th class="py-1.5 px-2 text-right text-emerald-400">Prev.</th>
+                                        <th class="py-1.5 px-2 text-right text-blue-400">Corr.</th>
+                                        <th class="py-1.5 px-2 text-right text-amber-400">Resc.</th>
+                                        <th class="py-1.5 px-2 text-right text-[#DFB743]">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rep-sem-tbody-top-unidades" class="divide-y divide-[#282A2E]"></tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1692,13 +1814,13 @@
                     <div class="flex items-center gap-2 flex-wrap">
                         <div class="flex items-center gap-1.5">
                             <label class="text-[11px] font-bold text-slate-400">Desde:</label>
-                            <input type="date" id="input-costo-desde" class="bg-[#1E1E1E] border border-[#3A3D42] focus:border-[#C59B27] rounded-lg px-2 py-1 text-xs text-white outline-none">
+                            <input type="date" id="input-costo-desde" onchange="presetCostosActivo='personalizado'" class="bg-[#1E1E1E] border border-[#3A3D42] focus:border-[#C59B27] rounded-lg px-2 py-1 text-xs text-white outline-none">
                         </div>
                         <div class="flex items-center gap-1.5">
                             <label class="text-[11px] font-bold text-slate-400">Hasta:</label>
-                            <input type="date" id="input-costo-hasta" class="bg-[#1E1E1E] border border-[#3A3D42] focus:border-[#C59B27] rounded-lg px-2 py-1 text-xs text-white outline-none">
+                            <input type="date" id="input-costo-hasta" onchange="presetCostosActivo='personalizado'" class="bg-[#1E1E1E] border border-[#3A3D42] focus:border-[#C59B27] rounded-lg px-2 py-1 text-xs text-white outline-none">
                         </div>
-                        <button onclick="consultarReporteCostos()" class="bg-[#282A2E] hover:bg-[#3A3D42] text-[#C59B27] border border-[#C59B27]/40 px-2.5 py-1 rounded-lg text-xs font-black transition">Filtrar</button>
+                        <button onclick="filtrarFechasPersonalizadasCostos()" class="bg-[#282A2E] hover:bg-[#3A3D42] text-[#C59B27] border border-[#C59B27]/40 px-2.5 py-1 rounded-lg text-xs font-black transition">Filtrar</button>
                     </div>
                 </div>
 
@@ -1780,32 +1902,61 @@
         <!-- PESTAÑA 4: TIEMPOS, FALLAS Y TOP UNIDADES (ANÁLISIS TÉCNICO)   -->
         <!-- ============================================================== -->
         <div id="ana-panel-tecnica" class="hidden flex-col gap-4">
+            <!-- SELECTOR DE PERIODO / FECHAS PARA TIEMPOS, FALLAS Y UNIDADES -->
+            <div class="bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl p-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] font-black text-slate-300 uppercase tracking-wider mr-1.5 flex items-center gap-1.5">
+                        <i class="fa-solid fa-calendar-days text-[#C59B27]"></i> Periodo de análisis:
+                    </span>
+                    <button type="button" onclick="seleccionarPresetTecnica('hoy')" id="btn-tec-preset-hoy" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#141518] text-slate-300 border border-[#3A3D42] hover:text-white transition">Hoy</button>
+                    <button type="button" onclick="seleccionarPresetTecnica('semana')" id="btn-tec-preset-semana" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#141518] text-slate-300 border border-[#3A3D42] hover:text-white transition">Esta Semana</button>
+                    <button type="button" onclick="seleccionarPresetTecnica('mes')" id="btn-tec-preset-mes" class="px-2.5 py-1.5 rounded-lg text-[11px] font-black bg-[#C59B27] text-black border border-[#C59B27] transition">Este Mes</button>
+                    <button type="button" onclick="seleccionarPresetTecnica('mes_anterior')" id="btn-tec-preset-mes_anterior" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#141518] text-slate-300 border border-[#3A3D42] hover:text-white transition">Mes Anterior</button>
+                    <button type="button" onclick="seleccionarPresetTecnica('todo')" id="btn-tec-preset-todo" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#141518] text-slate-300 border border-[#3A3D42] hover:text-white transition">Todo Acumulado</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <div class="flex items-center gap-1.5">
+                        <label for="tec-filtro-desde" class="text-[11px] text-slate-400 font-bold">Desde:</label>
+                        <input type="date" id="tec-filtro-desde" onchange="aplicarRangoFechasTecnicaCustom()" class="bg-[#141518] border border-[#3A3D42] rounded-lg px-2 py-1 text-xs text-white focus:outline-none focus:border-[#C59B27]">
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <label for="tec-filtro-hasta" class="text-[11px] text-slate-400 font-bold">Hasta:</label>
+                        <input type="date" id="tec-filtro-hasta" onchange="aplicarRangoFechasTecnicaCustom()" class="bg-[#141518] border border-[#3A3D42] rounded-lg px-2 py-1 text-xs text-white focus:outline-none focus:border-[#C59B27]">
+                    </div>
+                    <button type="button" onclick="aplicarRangoFechasTecnicaCustom()" class="px-3 py-1.5 rounded-lg bg-[#C59B27]/20 hover:bg-[#C59B27]/30 text-[#C59B27] border border-[#C59B27]/40 font-black text-[11px] transition">Filtrar</button>
+                    <span id="tec-periodo-badge" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-[11px] font-bold">Este Mes</span>
+                </div>
+            </div>
+
             <!-- KPIs Técnicos Compactos + Clasificación de Trabajo -->
             <div class="bg-[#1E1E1E] border border-[#3A3D42] rounded-2xl p-4 shadow flex flex-col gap-3">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#3A3D42]/60 pb-2.5">
-                    <h3 class="text-xs sm:text-sm font-black text-white flex items-center gap-2">
-                        <i class="fa-solid fa-layer-group text-[#C59B27]"></i> Desempeño de Patio y Clasificación por Tipo de Trabajo
-                    </h3>
+                    <div>
+                        <h3 class="text-xs sm:text-sm font-black text-white flex items-center gap-2">
+                            <i class="fa-solid fa-layer-group text-[#C59B27]"></i> Desempeño de Patio y Clasificación por Tipo de Trabajo
+                        </h3>
+                        <p id="tec-resumen-subtitulo" class="text-[11px] text-slate-400 mt-0.5">Resumen consolidado del periodo seleccionado (unidades en taller, liberadas, rescates y externos).</p>
+                    </div>
                     <button onclick="descargarReporteEjecutivoExcel()" class="bg-[#282A2E] hover:bg-[#3A3D42] text-emerald-300 border border-emerald-700/50 px-3 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition">
-                        <i class="fa-solid fa-file-excel"></i> Excel Ejecutivo de Patio
+                        <i class="fa-solid fa-download"></i> Exportar Reporte (.xlsx)
                     </button>
                 </div>
 
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
                     <div class="bg-[#141518] p-2.5 rounded-xl border border-[#3A3D42]">
-                        <span class="text-[10px] font-bold text-slate-400 uppercase block">Inversión Patio</span>
+                        <span class="text-[10px] font-bold text-slate-400 uppercase block">Inversión del Periodo</span>
                         <span id="kpi-costo-total" class="text-sm sm:text-base font-black text-white font-mono">$0</span>
                         <span class="text-[9px] text-slate-500 block">Prom: <b id="kpi-costo-promedio" class="text-slate-300">$0</b></span>
                     </div>
                     <div class="bg-[#141518] p-2.5 rounded-xl border border-[#3A3D42]">
-                        <span class="text-[10px] font-bold text-slate-400 uppercase block">Flota en Taller</span>
+                        <span class="text-[10px] font-bold text-slate-400 uppercase block">Unidades del Periodo</span>
                         <span class="text-sm sm:text-base font-black text-white font-mono"><span id="kpi-total-unidades">0</span> <span class="text-[10px] font-normal text-slate-400">unid.</span></span>
-                        <span id="kpi-desglose-unidades" class="text-[9px] text-slate-400 font-mono block">0 Mayor • 0 Proc • 0 Listas</span>
+                        <span id="kpi-desglose-unidades" class="text-[9px] text-slate-400 font-mono block">0 Mayor • 0 Proc • 0 Listas/Lib.</span>
                     </div>
                     <div class="bg-[#141518] p-2.5 rounded-xl border border-[#3A3D42]">
-                        <span class="text-[10px] font-bold text-emerald-400 uppercase block">Listas para Entrega</span>
+                        <span class="text-[10px] font-bold text-emerald-400 uppercase block">Listas / Liberadas</span>
                         <span class="text-sm sm:text-base font-black text-emerald-400 font-mono"><span id="kpi-listas-conteo">0</span> <span id="kpi-disponibilidad-pct" class="text-[10px] text-emerald-300">(0%)</span></span>
-                        <span class="text-[9px] text-slate-500 block">Disponibilidad inmediata</span>
+                        <span class="text-[9px] text-slate-500 block">Concluidas en el periodo</span>
                     </div>
                     <div class="bg-[#141518] p-2.5 rounded-xl border border-[#3A3D42]">
                         <span class="text-[10px] font-bold text-blue-400 uppercase block">Correctivo vs Prev.</span>
@@ -2433,6 +2584,74 @@
     </div>
 
     <!-- MODAL: REGISTRAR / EDITAR GASTO SEMANAL MULTIPROVEEDOR -->
+    <!-- MODAL CONFIGURAR METAS DE GASTO (SEMANALES Y MENSUALES) -->
+    <div id="modal-metas-gastos" class="fixed inset-0 bg-black/85 backdrop-blur-sm hidden flex justify-center items-center z-50 p-4">
+        <div class="bg-[#1E1E1E] border border-cyan-500/40 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col">
+            <div class="p-4 bg-[#141518] border-b border-[#3A3D42] flex justify-between items-center">
+                <div>
+                    <h3 class="text-sm sm:text-base font-black text-white flex items-center gap-2">
+                        <i class="fa-solid fa-bullseye text-cyan-400"></i>
+                        Configurar Metas de Gastos (Sin IVA)
+                    </h3>
+                    <p class="text-[11px] text-slate-400">Actualiza los límites semanales y mensuales por categoría cuando gerencia los modifique.</p>
+                </div>
+                <button type="button" onclick="cerrarModalMetasGastos()" class="text-slate-400 hover:text-white text-xl px-2">&times;</button>
+            </div>
+            <div class="p-4 flex flex-col gap-4 text-xs">
+                <!-- Metas Mensuales -->
+                <div class="bg-[#141518] border border-[#3A3D42] rounded-xl p-3 flex flex-col gap-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="font-black text-[#DFB743] uppercase tracking-wider text-[11px]">Metas Mensuales (MXN)</span>
+                        <span class="text-[11px] font-mono text-slate-300">Total Mensual: <b id="meta-preview-mensual-total" class="text-[#DFB743]">$0.00</b></span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-[10px] font-bold text-blue-300 uppercase mb-1">Correctivos</label>
+                            <input type="number" step="0.01" min="0" id="meta-input-m-corr" oninput="recalcularTotalModalMetas()" class="w-full bg-[#1E1E1E] border border-[#3A3D42] rounded-lg px-2.5 py-1.5 text-white font-mono focus:outline-none focus:border-cyan-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-emerald-300 uppercase mb-1">Preventivos</label>
+                            <input type="number" step="0.01" min="0" id="meta-input-m-prev" oninput="recalcularTotalModalMetas()" class="w-full bg-[#1E1E1E] border border-[#3A3D42] rounded-lg px-2.5 py-1.5 text-white font-mono focus:outline-none focus:border-cyan-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-amber-300 uppercase mb-1">Rescates</label>
+                            <input type="number" step="0.01" min="0" id="meta-input-m-resc" oninput="recalcularTotalModalMetas()" class="w-full bg-[#1E1E1E] border border-[#3A3D42] rounded-lg px-2.5 py-1.5 text-white font-mono focus:outline-none focus:border-cyan-400">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Metas Semanales -->
+                <div class="bg-[#141518] border border-[#3A3D42] rounded-xl p-3 flex flex-col gap-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-black text-cyan-300 uppercase tracking-wider text-[11px]">Metas Semanales Lun–Sáb (MXN)</span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="autocalcularSemanalesDesdeMensuales()" class="px-2 py-1 rounded bg-cyan-950/60 hover:bg-cyan-900/60 text-cyan-300 border border-cyan-500/30 text-[10px] font-bold transition">Calcular = Mensual / 4.33</button>
+                            <span class="text-[11px] font-mono text-slate-300">Total Semanal: <b id="meta-preview-semanal-total" class="text-cyan-300">$0.00</b></span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-[10px] font-bold text-blue-300 uppercase mb-1">Correctivos</label>
+                            <input type="number" step="0.01" min="0" id="meta-input-s-corr" oninput="recalcularTotalModalMetas()" class="w-full bg-[#1E1E1E] border border-[#3A3D42] rounded-lg px-2.5 py-1.5 text-white font-mono focus:outline-none focus:border-cyan-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-emerald-300 uppercase mb-1">Preventivos</label>
+                            <input type="number" step="0.01" min="0" id="meta-input-s-prev" oninput="recalcularTotalModalMetas()" class="w-full bg-[#1E1E1E] border border-[#3A3D42] rounded-lg px-2.5 py-1.5 text-white font-mono focus:outline-none focus:border-cyan-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-amber-300 uppercase mb-1">Rescates</label>
+                            <input type="number" step="0.01" min="0" id="meta-input-s-resc" oninput="recalcularTotalModalMetas()" class="w-full bg-[#1E1E1E] border border-[#3A3D42] rounded-lg px-2.5 py-1.5 text-white font-mono focus:outline-none focus:border-cyan-400">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="p-3.5 bg-[#141518] border-t border-[#3A3D42] flex justify-end gap-2">
+                <button type="button" onclick="cerrarModalMetasGastos()" class="px-3.5 py-1.5 rounded-xl bg-[#282A2E] hover:bg-[#3A3D42] text-slate-300 text-xs font-bold transition">Cancelar</button>
+                <button type="button" onclick="guardarModalMetasGastos()" class="px-4 py-1.5 rounded-xl btn-cess-gold text-xs font-black transition shadow">Guardar Metas</button>
+            </div>
+        </div>
+    </div>
+
     <div id="modal-gasto-semanal" class="fixed inset-0 bg-black/85 backdrop-blur-sm hidden flex justify-center items-center z-50 p-4">
         <div class="bg-[#1E1E1E] border border-[#C59B27]/60 rounded-2xl w-full max-w-2xl p-5 flex flex-col shadow-2xl overflow-y-auto max-h-[92vh] custom-scroll">
             <div class="flex justify-between items-center mb-3 pb-2 border-b border-[#3A3D42]">
@@ -4805,22 +5024,32 @@
             }
         }
 
+        let ultimaSyncBackupMs = 0;
+
         function iniciarSincronizacionEnVivo() {
-            // 1. Conexión push Server-Sent Events permanente
+            // 1. Conexión push Server-Sent Events permanente (actualizaciones instantáneas sin gastar ancho de banda)
             conectarSSE();
 
-            // 2. Polling inteligente de respaldo cada 3.5 segundos
+            // 2. Polling inteligente ahorrador de ancho de banda:
+            //    - Si SSE está conectado (readyState === 1), respaldo ligero cada 45 segundos
+            //    - Si SSE se desconecta, respaldo rápido cada 12 segundos hasta reconectar
             setInterval(async () => {
                 const modalEdicion = document.getElementById('modal-edicion-rapida');
                 const estaEditando = modalEdicion && !modalEdicion.classList.contains('hidden');
-                
-                if (document.visibilityState === 'visible' && !idArrastrando && !estaEditando) {
+                if (document.visibilityState !== 'visible' || idArrastrando || estaEditando) return;
+
+                const sseActivo = Boolean(sseSource && sseSource.readyState === 1);
+                const intervaloReq = sseActivo ? 45000 : 12000;
+                const ahora = Date.now();
+                if (ahora - ultimaSyncBackupMs >= intervaloReq) {
+                    ultimaSyncBackupMs = ahora;
                     await sincronizarDatosSilencioso();
                 }
-            }, 3500);
+            }, 12000);
 
             // 3. Al enfocar la ventana o desbloquear el celular: sincronización instantánea
             window.addEventListener('focus', async () => {
+                ultimaSyncBackupMs = Date.now();
                 await forzarSincronizacionSilenciosa();
                 await checarActualizacionesSistema();
                 if (!sseSource || sseSource.readyState === EventSource.CLOSED) {
@@ -4830,6 +5059,7 @@
 
             document.addEventListener('visibilitychange', async () => {
                 if (document.visibilityState === 'visible') {
+                    ultimaSyncBackupMs = Date.now();
                     await forzarSincronizacionSilenciosa();
                     await checarActualizacionesSistema();
                     if (!sseSource || sseSource.readyState === EventSource.CLOSED) {
@@ -4838,8 +5068,8 @@
                 }
             });
 
-            // 4. Chequeo de nuevas versiones del código cada 3.5 segundos
-            setInterval(checarActualizacionesSistema, 3500);
+            // 4. Chequeo ligero de nuevas versiones cada 60 segundos
+            setInterval(checarActualizacionesSistema, 60000);
         }
 
         
@@ -8102,6 +8332,7 @@
                     }
                 }
             });
+            renderizarTorreControl();
             renderizarPanelAnalitica();
             if (tabAnaliticaActual === 'gastos') cargarReporteSemanalGastos().catch(() => {});
         }
@@ -8135,11 +8366,133 @@
         // =========================================================================
         // TORRE DE CONTROL EJECUTIVA - ENFOCADA EN TALLER Y SERVICIOS EXTERNOS
         // =========================================================================
+        let tcFiltroPreset = 'mes';
+        let tcFechasInicializadas = false;
+
+        function formatLocalISODateTC(d) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function actualizarEstilosBotonesPresetTorre() {
+            const presets = ['hoy', 'semana', 'mes', 'mes_anterior', 'todo'];
+            presets.forEach(p => {
+                const btn = document.getElementById(`btn-tc-preset-${p}`);
+                if (!btn) return;
+                if (p === tcFiltroPreset) {
+                    btn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-black bg-[#C59B27] text-black border border-[#C59B27] transition';
+                } else {
+                    btn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#141518] text-slate-300 border border-[#3A3D42] hover:text-white transition';
+                }
+            });
+        }
+
+        function calcularRangoPresetTorre(preset) {
+            const ahora = new Date();
+            const hoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+            if (preset === 'hoy') {
+                const iso = formatLocalISODateTC(hoy);
+                return { desde: iso, hasta: iso, label: `Hoy (${iso})` };
+            }
+            if (preset === 'semana') {
+                const diaSem = hoy.getDay(); // 0=Dom, 1=Lun ... 6=Sab
+                const diffLun = diaSem === 0 ? -6 : 1 - diaSem;
+                const lun = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + diffLun);
+                const sab = new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + (diaSem === 0 ? 6 : 5));
+                const dIso = formatLocalISODateTC(lun);
+                const hIso = formatLocalISODateTC(sab);
+                return { desde: dIso, hasta: hIso, label: `Semana (${dIso} a ${hIso})` };
+            }
+            if (preset === 'mes') {
+                const ini = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+                const fin = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0);
+                const dIso = formatLocalISODateTC(ini);
+                const hIso = formatLocalISODateTC(fin);
+                return { desde: dIso, hasta: hIso, label: `Este Mes (${dIso} a ${hIso})` };
+            }
+            if (preset === 'mes_anterior') {
+                const ini = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1);
+                const fin = new Date(hoy.getFullYear(), hoy.getMonth(), 0);
+                const dIso = formatLocalISODateTC(ini);
+                const hIso = formatLocalISODateTC(fin);
+                return { desde: dIso, hasta: hIso, label: `Mes Anterior (${dIso} a ${hIso})` };
+            }
+            return { desde: '', hasta: '', label: 'Todo Acumulado' };
+        }
+
+        function inicializarFechasTorreDefault() {
+            if (tcFechasInicializadas) return;
+            tcFechasInicializadas = true;
+            const elDesde = document.getElementById('tc-filtro-desde');
+            const elHasta = document.getElementById('tc-filtro-hasta');
+            const rango = calcularRangoPresetTorre(tcFiltroPreset || 'mes');
+            if (elDesde) elDesde.value = rango.desde;
+            if (elHasta) elHasta.value = rango.hasta;
+            actualizarEstilosBotonesPresetTorre();
+        }
+
+        function seleccionarPresetTorre(preset) {
+            tcFiltroPreset = preset || 'mes';
+            tcFechasInicializadas = true;
+            const elDesde = document.getElementById('tc-filtro-desde');
+            const elHasta = document.getElementById('tc-filtro-hasta');
+            const rango = calcularRangoPresetTorre(tcFiltroPreset);
+            if (elDesde) elDesde.value = rango.desde;
+            if (elHasta) elHasta.value = rango.hasta;
+            actualizarEstilosBotonesPresetTorre();
+            renderizarTorreControl();
+        }
+
+        function aplicarRangoFechasTorreCustom() {
+            tcFiltroPreset = 'custom';
+            tcFechasInicializadas = true;
+            actualizarEstilosBotonesPresetTorre();
+            renderizarTorreControl();
+        }
+
         async function renderizarTorreControl() {
             try {
-                const res = await fetch('/api/torre-control');
+                inicializarFechasTorreDefault();
+                const elDesde = document.getElementById('tc-filtro-desde');
+                const elHasta = document.getElementById('tc-filtro-hasta');
+                const desde = tcFiltroPreset === 'todo' ? '' : (elDesde ? elDesde.value.trim() : '');
+                const hasta = tcFiltroPreset === 'todo' ? '' : (elHasta ? elHasta.value.trim() : '');
+
+                const params = new URLSearchParams();
+                if (desde) params.set('desde', desde);
+                if (hasta) params.set('hasta', hasta);
+                if (typeof filtroSucursalAnalitica === 'string' && filtroSucursalAnalitica && filtroSucursalAnalitica !== 'Todas') {
+                    params.set('sucursal', filtroSucursalAnalitica);
+                }
+                const qs = params.toString();
+                const url = qs ? `/api/torre-control?${qs}` : '/api/torre-control';
+
+                const res = await fetch(url);
                 const data = await res.json();
                 if (!data || !data.success) return;
+
+                const per = data.periodo || {};
+                const badgePeriodo = document.getElementById('tc-periodo-badge');
+                const subExt = document.getElementById('tc-sub-externo-periodo');
+                const subInv = document.getElementById('tc-sub-inversion-periodo');
+                let textoPeriodo = 'Todo Acumulado';
+                if (per.filtrado_por_fecha) {
+                    if (per.desde && per.hasta && per.desde === per.hasta) {
+                        textoPeriodo = `Fecha: ${per.desde}`;
+                    } else if (per.desde && per.hasta) {
+                        textoPeriodo = `${per.desde} al ${per.hasta}`;
+                    } else if (per.desde) {
+                        textoPeriodo = `Desde ${per.desde}`;
+                    } else if (per.hasta) {
+                        textoPeriodo = `Hasta ${per.hasta}`;
+                    }
+                }
+                const sucNota = (per.sucursal && per.sucursal !== 'Todas') ? ` · ${per.sucursal}` : '';
+                if (badgePeriodo) badgePeriodo.textContent = `${textoPeriodo}${sucNota}`;
+                if (subExt) subExt.textContent = per.filtrado_por_fecha ? `Periodo: ${textoPeriodo}` : 'Todo acumulado histórico';
+                if (subInv) subInv.textContent = per.filtrado_por_fecha ? `Periodo: ${textoPeriodo}` : 'Todo acumulado histórico';
 
                 // 1. Flota en Patio & Remolques
                 const fl = data.flota || {};
@@ -8173,7 +8526,7 @@
                 const elExtBadge = document.getElementById('tc-badge-externo');
                 if (elExtBadge) elExtBadge.textContent = `${se.conteo || 0} servicios`;
 
-                // 3. Inversión Acumulada Taller
+                // 3. Inversión en Taller
                 const fin = data.financiero || {};
                 const rs = data.rescates || {};
                 const elInvTot = document.getElementById('tc-txt-inversion-taller');
@@ -8258,12 +8611,101 @@
             }
         }
 
+        let tecFiltroPreset = 'mes';
+        let tecFechasInicializadas = false;
+
+        function actualizarEstilosBotonesPresetTecnica() {
+            const presets = ['hoy', 'semana', 'mes', 'mes_anterior', 'todo'];
+            presets.forEach(p => {
+                const btn = document.getElementById(`btn-tec-preset-${p}`);
+                if (!btn) return;
+                if (p === tecFiltroPreset) {
+                    btn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-black bg-[#C59B27] text-black border border-[#C59B27] transition';
+                } else {
+                    btn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#141518] text-slate-300 border border-[#3A3D42] hover:text-white transition';
+                }
+            });
+        }
+
+        function inicializarFechasTecnicaDefault() {
+            if (tecFechasInicializadas) return;
+            tecFechasInicializadas = true;
+            const elDesde = document.getElementById('tec-filtro-desde');
+            const elHasta = document.getElementById('tec-filtro-hasta');
+            const rango = calcularRangoPresetTorre(tecFiltroPreset || 'mes');
+            if (elDesde) elDesde.value = rango.desde;
+            if (elHasta) elHasta.value = rango.hasta;
+            actualizarEstilosBotonesPresetTecnica();
+        }
+
+        function seleccionarPresetTecnica(preset) {
+            tecFiltroPreset = preset || 'mes';
+            tecFechasInicializadas = true;
+            const elDesde = document.getElementById('tec-filtro-desde');
+            const elHasta = document.getElementById('tec-filtro-hasta');
+            const rango = calcularRangoPresetTorre(tecFiltroPreset);
+            if (elDesde) elDesde.value = rango.desde;
+            if (elHasta) elHasta.value = rango.hasta;
+            actualizarEstilosBotonesPresetTecnica();
+            renderizarPanelAnalitica();
+        }
+
+        function aplicarRangoFechasTecnicaCustom() {
+            tecFiltroPreset = 'custom';
+            tecFechasInicializadas = true;
+            actualizarEstilosBotonesPresetTecnica();
+            renderizarPanelAnalitica();
+        }
+
         async function renderizarPanelAnalitica() {
-            // Filtrar unidades según terminal seleccionada
-            let unidades = [...baseDatos];
-            if (filtroSucursalAnalitica !== 'TODAS') {
-                unidades = unidades.filter(u => u.sucursal && u.sucursal.toLowerCase() === filtroSucursalAnalitica.toLowerCase());
+            inicializarFechasTecnicaDefault();
+            const elDesde = document.getElementById('tec-filtro-desde');
+            const elHasta = document.getElementById('tec-filtro-hasta');
+            const filtroDesde = tecFiltroPreset === 'todo' ? '' : (elDesde ? elDesde.value.trim() : '');
+            const filtroHasta = tecFiltroPreset === 'todo' ? '' : (elHasta ? elHasta.value.trim() : '');
+
+            const paramsGer = new URLSearchParams();
+            paramsGer.set('sucursal', filtroSucursalAnalitica || 'TODAS');
+            if (filtroDesde) paramsGer.set('desde', filtroDesde);
+            if (filtroHasta) paramsGer.set('hasta', filtroHasta);
+            paramsGer.set('t', String(Date.now()));
+
+            let kpisGerenciales = null;
+            let dataGerencial = null;
+            try {
+                const resG = await fetch(`/api/reportes/gerencial?${paramsGer.toString()}`);
+                if (resG.ok) {
+                    const jsonG = await resG.json();
+                    dataGerencial = jsonG;
+                    kpisGerenciales = jsonG.kpis;
+                }
+            } catch (errG) {}
+
+            // Actualizar badge de periodo activo en Pestaña 4
+            const badgeTec = document.getElementById('tec-periodo-badge');
+            const perTec = (dataGerencial && dataGerencial.periodo) || {};
+            let textoPerTec = 'Todo Acumulado';
+            if (filtroDesde || filtroHasta) {
+                textoPerTec = (filtroDesde && filtroHasta && filtroDesde === filtroHasta)
+                    ? `Fecha: ${filtroDesde}`
+                    : `${filtroDesde || '...'} al ${filtroHasta || '...'}`;
+            } else if (perTec.filtrado_por_fecha) {
+                textoPerTec = `${perTec.desde || '...'} al ${perTec.hasta || '...'}`;
             }
+            const sucNotaTec = (filtroSucursalAnalitica && filtroSucursalAnalitica !== 'TODAS' && filtroSucursalAnalitica !== 'Todas')
+                ? ` · ${filtroSucursalAnalitica}`
+                : '';
+            if (badgeTec) badgeTec.textContent = `${textoPerTec}${sucNotaTec}`;
+
+            // Usar unidades devueltas por el backend para el periodo (incluye activas, liberadas y remolques del rango), con respaldo local
+            const usaPeriodoServidor = Boolean(dataGerencial && Array.isArray(dataGerencial.unidades));
+            let unidades = usaPeriodoServidor ? [...dataGerencial.unidades] : [...baseDatos].filter(u => {
+                if (u.estado === 'considerar') return false;
+                if (filtroSucursalAnalitica !== 'TODAS') {
+                    return u.sucursal && u.sucursal.toLowerCase() === filtroSucursalAnalitica.toLowerCase();
+                }
+                return true;
+            });
 
             const totalUnidades = unidades.length;
             let conteoMayor = 0;
@@ -8285,22 +8727,21 @@
 
             unidades.forEach(u => {
                 if (u.estado === 'mayor') conteoMayor++;
-                else if (u.estado === 'listo') conteoListo++;
+                else if (u.estado === 'listo' || u.archivada) conteoListo++;
                 else if (u.estado !== 'considerar') conteoProceso++;
 
-                const c = Math.max(Number(u.costo) || 0, Number(u.costo_refacciones) || 0);
+                const c = usaPeriodoServidor
+                    ? (Number(u.costo_total) || 0)
+                    : Math.max(Number(u.costo) || 0, Number(u.costo_refacciones) || 0);
                 costoTotal += c;
 
-                // Gasto por terminal
                 const suc = u.sucursal || 'Apodaca';
                 gastoSucursales[suc] = (gastoSucursales[suc] || 0) + c;
 
-                // Sistema de falla clasificado por descripción, avances y piezas
-                const cat = clasificarSistemaMecanicoFront(u);
+                const cat = u.categoriaFalla || clasificarSistemaMecanicoFront(u);
                 sistemasFallaMap[cat] = (sistemasFallaMap[cat] || 0) + 1;
                 sistemasCostoMap[cat] = (sistemasCostoMap[cat] || 0) + c;
 
-                // Refacciones
                 if (Array.isArray(u.piezas)) {
                     totalPiezas += u.piezas.length;
                     u.piezas.forEach(pz => {
@@ -8308,11 +8749,12 @@
                         else if (pz.estado === 'EN_ORDEN_COMPRA' || pz.solicitar_oc) piezasCompras++;
                         else piezasStock++;
                     });
+                } else if (u.total_piezas) {
+                    totalPiezas += Number(u.total_piezas) || 0;
                 }
             });
 
-            // Incluir Remolques activos en clasificación de sistemas cuando está en Todas
-            if (filtroSucursalAnalitica === 'TODAS' && Array.isArray(cacheRemolques)) {
+            if (!usaPeriodoServidor && filtroSucursalAnalitica === 'TODAS' && Array.isArray(cacheRemolques)) {
                 cacheRemolques.forEach(r => {
                     const rc = Math.max(Number(r.costo) || 0, Number(r.costo_refacciones) || 0);
                     const cat = clasificarSistemaMecanicoFront(r);
@@ -8323,10 +8765,10 @@
                 });
             }
 
+            const costoTotalConExternos = kpisGerenciales ? (Number(kpisGerenciales.gasto_total) || costoTotal) : costoTotal;
             const costoPromedio = totalUnidades > 0 ? Math.round(costoTotal / totalUnidades) : 0;
             const disponibilidadPct = totalUnidades > 0 ? Math.round((conteoListo / totalUnidades) * 100) : 0;
 
-            // Consultar órdenes de almacén si existen
             let totalImporteCompras = 0;
             if (Array.isArray(requisicionesAlmacenData)) {
                 totalImporteCompras = requisicionesAlmacenData.reduce((acc, o) => acc + (Number(o.total_importe) || 0), 0);
@@ -8334,13 +8776,13 @@
 
             // 1. Actualizar Tarjetas KPI en DOM
             const domCostoTotal = document.getElementById('kpi-costo-total');
-            if (domCostoTotal) domCostoTotal.innerText = formatearMoneda(costoTotal);
+            if (domCostoTotal) domCostoTotal.innerText = formatearMoneda(costoTotalConExternos);
             const domCostoPromedio = document.getElementById('kpi-costo-promedio');
             if (domCostoPromedio) domCostoPromedio.innerText = formatearMoneda(costoPromedio);
             const domTotalUnidades = document.getElementById('kpi-total-unidades');
             if (domTotalUnidades) domTotalUnidades.innerText = totalUnidades;
             const domDesgloseUnidades = document.getElementById('kpi-desglose-unidades');
-            if (domDesgloseUnidades) domDesgloseUnidades.innerText = `${conteoMayor} Mayor • ${conteoProceso} Proceso • ${conteoListo} Listas`;
+            if (domDesgloseUnidades) domDesgloseUnidades.innerText = `${conteoMayor} Mayor • ${conteoProceso} Proc • ${conteoListo} Listas/Lib.`;
             const domListasConteo = document.getElementById('kpi-listas-conteo');
             if (domListasConteo) domListasConteo.innerText = conteoListo;
             const domDisponibilidadPct = document.getElementById('kpi-disponibilidad-pct');
@@ -8357,12 +8799,6 @@
             if (legProc) legProc.innerText = conteoProceso;
             const legListo = document.getElementById('leyenda-cnt-listo');
             if (legListo) legListo.innerText = conteoListo;
-
-            // Leyendas de Gráfica 3
-            const txtApo = document.getElementById('gasto-txt-apodaca');
-            if (txtApo) txtApo.innerText = formatearMoneda(gastoSucursales.Apodaca || 0);
-            const txtQro = document.getElementById('gasto-txt-queretaro');
-            if (txtQro) txtQro.innerText = formatearMoneda(gastoSucursales.Querétaro || 0);
 
             // Radar de Almacén
             const domPzStock = document.getElementById('ana-piezas-stock');
@@ -8386,66 +8822,47 @@
                 const cc = Number(u.costo_correctivo) || 0;
                 const ce = Number(u.costo_externo) || 0;
                 const proc = u.tipo_procedimiento || ((cp > 0 && cc > 0) ? 'mixto' : (cp > 0 ? 'preventivo' : 'correctivo'));
-                
+
                 if (localConteoTipo[proc] !== undefined) localConteoTipo[proc]++;
                 localGastoPrev += cp;
                 localGastoCorr += cc;
                 localGastoExt += ce;
-                if (proc === 'rescate') localGastoResc += (Number(u.costo) || (cp + cc + ce));
+                if (proc === 'rescate') localGastoResc += (Number(u.costo_total ?? u.costo) || (cp + cc + ce));
             });
 
-            let kpisGerenciales = null;
-            let dataGerencial = null;
-            try {
-                const resG = await fetch(`/api/reportes/gerencial?sucursal=${encodeURIComponent(filtroSucursalAnalitica)}&t=${Date.now()}`);
-                if (resG.ok) {
-                    const jsonG = await resG.json();
-                    dataGerencial = jsonG;
-                    kpisGerenciales = jsonG.kpis;
-                }
-            } catch (errG) {}
-
-            // Enriquecer sistemas con Servicios Externos y Unidades Archivadas de Almacén/Gerencial
+            // Enriquecer sistemas con Servicios Externos del periodo devuelto por el servidor
             const extPorUnidad = {};
-            if (filtroSucursalAnalitica === 'TODAS' && dataGerencial) {
+            if (dataGerencial) {
                 if (dataGerencial.sistemas_falla) {
                     Object.entries(dataGerencial.sistemas_falla).forEach(([k, v]) => {
-                        if (!sistemasFallaMap[k]) {
-                            sistemasFallaMap[k] = v.conteo || 0;
-                            sistemasCostoMap[k] = v.costo || 0;
-                        } else {
-                            sistemasFallaMap[k] = Math.max(sistemasFallaMap[k], v.conteo || 0);
-                            sistemasCostoMap[k] = Math.max(sistemasCostoMap[k] || 0, v.costo || 0);
-                        }
+                        sistemasFallaMap[k] = v.conteo || 0;
+                        sistemasCostoMap[k] = v.costo || 0;
                     });
                 }
                 if (Array.isArray(dataGerencial.servicios_externos)) {
                     dataGerencial.servicios_externos.forEach(ex => {
                         const uid = String(ex.unidad || '').trim();
-                        if (uid) extPorUnidad[uid] = (extPorUnidad[uid] || 0) + (Number(ex.subtotal) || 0);
-                    });
-                }
-                if (Array.isArray(dataGerencial.unidades)) {
-                    dataGerencial.unidades.forEach(gu => {
-                        if (gu.estado_label === 'Liberada / Viaje') {
-                            const gs = gu.sucursal || 'Apodaca';
-                            gastoSucursales[gs] = (gastoSucursales[gs] || 0) + (Number(gu.costo_total) || 0);
-                        }
+                        const montoExt = Number(ex.subtotal) || 0;
+                        if (uid) extPorUnidad[uid] = (extPorUnidad[uid] || 0) + montoExt;
+                        const sExt = ex.sucursal || 'Apodaca';
+                        gastoSucursales[sExt] = (gastoSucursales[sExt] || 0) + montoExt;
                     });
                 }
             }
 
-            const gastoPrev = (filtroSucursalAnalitica === 'TODAS' && kpisGerenciales) ? (kpisGerenciales.gasto_preventivo_total || localGastoPrev) : localGastoPrev;
-            const gastoCorr = (filtroSucursalAnalitica === 'TODAS' && kpisGerenciales) ? (kpisGerenciales.gasto_correctivo_total || localGastoCorr) : localGastoCorr;
-            const gastoResc = (filtroSucursalAnalitica === 'TODAS' && kpisGerenciales) ? (kpisGerenciales.gasto_rescate_total || localGastoResc) : localGastoResc;
-            const gastoExt = (filtroSucursalAnalitica === 'TODAS' && kpisGerenciales) ? (kpisGerenciales.gasto_externo_total || localGastoExt) : localGastoExt;
-            const sumaProc = (gastoPrev + gastoCorr + gastoResc + gastoExt) || costoTotal || 1;
+            const gastoPrev = kpisGerenciales ? (kpisGerenciales.gasto_preventivo_total || 0) : localGastoPrev;
+            const gastoCorr = kpisGerenciales ? (kpisGerenciales.gasto_correctivo_total || 0) : localGastoCorr;
+            const gastoResc = kpisGerenciales ? (kpisGerenciales.gasto_rescate_total || 0) : localGastoResc;
+            const gastoExt = kpisGerenciales ? (kpisGerenciales.gasto_externo_total || 0) : localGastoExt;
+            const sumaProc = (gastoPrev + gastoCorr + gastoResc + gastoExt) || costoTotalConExternos || 1;
             const pctPrev = Math.round((gastoPrev / sumaProc) * 100);
             const pctCorr = Math.round((gastoCorr / sumaProc) * 100);
-            const conteosTipo = (filtroSucursalAnalitica === 'TODAS' && kpisGerenciales && kpisGerenciales.conteo_por_tipo) ? kpisGerenciales.conteo_por_tipo : localConteoTipo;
+            const conteosTipo = (kpisGerenciales && kpisGerenciales.conteo_por_tipo) ? kpisGerenciales.conteo_por_tipo : localConteoTipo;
 
-            // Actualizar leyendas de Terminal después de incluir históricas
+            const txtApo = document.getElementById('gasto-txt-apodaca');
             if (txtApo) txtApo.innerText = formatearMoneda(gastoSucursales.Apodaca || 0);
+            const txtQro = document.getElementById('gasto-txt-queretaro');
+            if (txtQro) txtQro.innerText = formatearMoneda(gastoSucursales.Querétaro || 0);
             if (txtQro) txtQro.innerText = formatearMoneda(gastoSucursales.Querétaro || 0);
 
             // Actualizar Tarjetas KPI de Procedimientos en DOM
@@ -8473,21 +8890,25 @@
             const domCntExt = document.getElementById('kpi-cnt-externo');
             if (domCntExt) domCntExt.innerText = `${conteosTipo.externo || 0} talleres ext.`;
 
-            // 2. Renderizar Tabla Top Unidades (Activas + Remolques + Servicios Externos)
+            // 2. Renderizar Tabla Top Unidades (Periodo seleccionado)
             const tablaTop = document.getElementById('tabla-top-unidades-analitica');
             if (tablaTop) {
-                const universoTop = [...unidades, ...(filtroSucursalAnalitica === 'TODAS' && Array.isArray(cacheRemolques) ? cacheRemolques : [])];
+                const universoTop = usaPeriodoServidor
+                    ? [...unidades]
+                    : [...unidades, ...(filtroSucursalAnalitica === 'TODAS' && Array.isArray(cacheRemolques) ? cacheRemolques : [])];
                 const topList = universoTop
                     .map(u => {
-                        const baseC = Math.max(Number(u.costo) || 0, Number(u.costo_refacciones) || 0);
+                        const baseC = usaPeriodoServidor
+                            ? (Number(u.costo_total) || 0)
+                            : Math.max(Number(u.costo) || 0, Number(u.costo_refacciones) || 0);
                         const extC = extPorUnidad[String(u.id)] || 0;
-                        return { ...u, _inversionTotal: baseC + extC, _extCosto: extC, _sistema: clasificarSistemaMecanicoFront(u) };
+                        return { ...u, _inversionTotal: baseC + extC, _extCosto: extC, _sistema: u.categoriaFalla || clasificarSistemaMecanicoFront(u) };
                     })
                     .sort((a, b) => b._inversionTotal - a._inversionTotal)
                     .slice(0, 8);
                 tablaTop.innerHTML = '';
                 if (topList.length === 0) {
-                    tablaTop.innerHTML = '<tr><td colspan="8" class="py-4 text-center text-slate-500 italic">No hay unidades para mostrar en esta terminal.</td></tr>';
+                    tablaTop.innerHTML = '<tr><td colspan="8" class="py-4 text-center text-slate-500 italic">No hay unidades registradas en este periodo y terminal.</td></tr>';
                 } else {
                     topList.forEach((u, i) => {
                         const tr = document.createElement('tr');
@@ -8495,6 +8916,7 @@
                         
                         let badgeEst = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/40">Proceso</span>';
                         if (u.estado === 'mayor') badgeEst = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">Mayor ($$)</span>';
+                        else if (u.archivada) badgeEst = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Liberada</span>';
                         else if (u.estado === 'listo') badgeEst = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Lista</span>';
 
                         const cPrevU = Number(u.costo_preventivo) || 0;
@@ -8506,8 +8928,8 @@
                         else if (procU === 'externo') badgeProcU = '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-purple-950 text-purple-300 border border-purple-700/60">Externo</span>';
                         else if (procU === 'mixto') badgeProcU = '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-indigo-950 text-indigo-300 border border-indigo-700/60">Mixto</span>';
 
-                        const cantPiezas = Array.isArray(u.piezas) ? u.piezas.length : 0;
-                        const tCalcTop = calcularTiempoUnidadFront(u);
+                        const cantPiezas = Array.isArray(u.piezas) ? u.piezas.length : (Number(u.total_piezas) || 0);
+                        const durTexto = (usaPeriodoServidor && u.duracion_texto) ? u.duracion_texto : calcularTiempoUnidadFront(u).duracion_texto;
 
                         tr.innerHTML = `
                             <td class="py-2.5 px-3">
@@ -8524,7 +8946,7 @@
                                 ${(cPrevU > 0 || cCorrU > 0 || u._extCosto > 0) ? `<span class="text-[9px] font-mono text-slate-400 block mt-0.5"><span class="text-emerald-400 font-bold">Prev: ${formatearMoneda(cPrevU)}</span> • <span class="text-blue-400 font-bold">Corr: ${formatearMoneda(cCorrU)}</span>${u._extCosto > 0 ? ` • <span class="text-purple-400 font-bold">Ext: ${formatearMoneda(u._extCosto)}</span>` : ''}</span>` : ''}
                             </td>
                             <td class="py-2.5 px-3 text-center">
-                                <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded border ${u.estado === 'listo' ? 'bg-emerald-950/60 border-emerald-700/60 text-emerald-300' : 'bg-[#141518] border-[#3A3D42] text-amber-300'}">${tCalcTop.duracion_texto}</span>
+                                <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded border ${(u.estado === 'listo' || u.archivada) ? 'bg-emerald-950/60 border-emerald-700/60 text-emerald-300' : 'bg-[#141518] border-[#3A3D42] text-amber-300'}">${durTexto}</span>
                             </td>
                             <td class="py-2.5 px-3 text-center">
                                 <span class="font-mono text-slate-300 font-bold bg-[#141518] px-2 py-0.5 rounded border border-[#3A3D42]">${cantPiezas} PZ</span>
@@ -8562,13 +8984,14 @@
 
                 // Hallazgo 2: Concentración de presupuesto
                 if (costoTotal > 0) {
-                    const topUnit = [...unidades].sort((a, b) => (Number(b.costo) || 0) - (Number(a.costo) || 0))[0];
-                    if (topUnit) {
-                        const pctTop = Math.round(((Number(topUnit.costo) || 0) / costoTotal) * 100);
+                    const getCostoU = (x) => usaPeriodoServidor ? (Number(x.costo_total) || 0) : (Number(x.costo) || 0);
+                    const topUnit = [...unidades].sort((a, b) => getCostoU(b) - getCostoU(a))[0];
+                    if (topUnit && getCostoU(topUnit) > 0) {
+                        const pctTop = Math.round((getCostoU(topUnit) / costoTotal) * 100);
                         hallazgos.push({
                             icono: 'fa-circle-dollar-to-slot',
                             color: 'text-amber-400',
-                            texto: `La <b>Unidad ${topUnit.id}</b> concentra por sí sola el <b>${pctTop}% del presupuesto</b> ejercido (${formatearMoneda(topUnit.costo || 0)}).`
+                            texto: `La <b>Unidad ${topUnit.id}</b> concentra por sí sola el <b>${pctTop}% del presupuesto</b> ejercido (${formatearMoneda(getCostoU(topUnit))}).`
                         });
                     }
                 }
@@ -8588,16 +9011,18 @@
                     hallazgos.push({
                         icono: 'fa-truck-fast',
                         color: 'text-emerald-400',
-                        texto: `Se cuenta con <b>${conteoListo} camión${conteoListo>1?'es':''} listo${conteoListo>1?'s':''} (${disponibilidadPct}%)</b> para entrega inmediata a patio/operación.`
+                        texto: `Se cuenta con <b>${conteoListo} unidad${conteoListo>1?'es':''} lista${conteoListo>1?'s':''}/liberada${conteoListo>1?'s':''} (${disponibilidadPct}%)</b> en el periodo.`
                     });
                 }
 
-                contDiag.innerHTML = hallazgos.map(h => `
-                    <div class="bg-[#141518] p-2.5 rounded-xl border border-[#282A2E] flex items-start gap-2.5 text-xs text-slate-300">
-                        <i class="fa-solid ${h.icono} ${h.color} text-sm mt-0.5 shrink-0"></i>
-                        <span>${h.texto}</span>
-                    </div>
-                `).join('');
+                contDiag.innerHTML = hallazgos.length > 0
+                    ? hallazgos.map(h => `
+                        <div class="bg-[#141518] p-2.5 rounded-xl border border-[#282A2E] flex items-start gap-2.5 text-xs text-slate-300">
+                            <i class="fa-solid ${h.icono} ${h.color} text-sm mt-0.5 shrink-0"></i>
+                            <span>${h.texto}</span>
+                        </div>
+                    `).join('')
+                    : '<div class="bg-[#141518] p-3 rounded-xl border border-[#282A2E] text-xs text-slate-500 text-center">Sin hallazgos registrados para el periodo seleccionado.</div>';
             }
 
             // --- CÁLCULO DE NUEVAS MÉTRICAS: PREVENTIVOS, RESCATES, DETECCIONES Y ALMACÉN ---
@@ -8616,16 +9041,17 @@
             // Rescates Carreteros
             const domRescTotal = document.getElementById('ana-kpi-rescates-total');
             const domRescCosto = document.getElementById('ana-kpi-rescates-costo');
-            const rescTotal = cacheRescates.length || 2;
-            const rescCosto = cacheRescates.reduce((sum, r) => sum + (Number(r.costo_real || r.costo_estimado) || 0), 0) || 7300;
+            const listaRescPeriodo = (dataGerencial && Array.isArray(dataGerencial.rescates_periodo)) ? dataGerencial.rescates_periodo : cacheRescates;
+            const rescTotal = listaRescPeriodo.length;
+            const rescCosto = listaRescPeriodo.reduce((sum, r) => sum + (Number(r.costo_real || r.costo || r.costo_estimado) || 0), 0);
             if (domRescTotal) domRescTotal.innerText = rescTotal;
             if (domRescCosto) domRescCosto.innerText = `${formatearNumero(rescCosto)} MXN en ruta`;
 
             // Salidas de Almacén Vinculadas
             const domAlmGasto = document.getElementById('ana-kpi-almacen-gasto');
             const domAlmFolios = document.getElementById('ana-kpi-almacen-folios');
-            const unidadesConFolio = unidades.filter(u => u.folio_almacen);
-            const totalGastoRefacciones = unidadesConFolio.reduce((sum, u) => sum + (Number(u.costo_refacciones) || Number(u.costo) || 0), 0);
+            const unidadesConFolio = unidades.filter(u => u.folio_almacen && u.folio_almacen !== '--');
+            const totalGastoRefacciones = unidadesConFolio.reduce((sum, u) => sum + (Number(u.costo_refacciones) || Number(u.costo_total ?? u.costo) || 0), 0);
             if (domAlmGasto) domAlmGasto.innerText = formatearMoneda(totalGastoRefacciones);
             if (domAlmFolios) domAlmFolios.innerText = `${unidadesConFolio.length} folios vinculados`;
 
@@ -8706,20 +9132,119 @@
             cargarReporteSemanalGastos().catch(() => {});
         }
 
+        let gastosPresetActual = 'mes';
+        let gastosConIva = false;
+        let gastosFechasInit = false;
+
+        function actualizarBotonesPresetGastos() {
+            const presets = ['hoy', 'semana', 'semana_anterior', 'mes', 'mes_anterior', 'todo'];
+            presets.forEach(p => {
+                const btn = document.getElementById(`btn-gasto-preset-${p}`);
+                if (!btn) return;
+                if (p === gastosPresetActual) {
+                    btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-black bg-[#C59B27] text-black border border-[#C59B27] transition';
+                } else {
+                    btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#1E1E1E] text-slate-300 border border-[#3A3D42] hover:text-white transition';
+                }
+            });
+        }
+
+        function inicializarFechasGastosDefault() {
+            if (gastosFechasInit) return;
+            gastosFechasInit = true;
+            const elD = document.getElementById('rep-sem-desde');
+            const elH = document.getElementById('rep-sem-hasta');
+            const rango = calcularRangoPresetTorre(gastosPresetActual || 'mes');
+            if (elD) elD.value = rango.desde;
+            if (elH) elH.value = rango.hasta;
+            actualizarBotonesPresetGastos();
+        }
+
+        function seleccionarPresetGastos(preset) {
+            gastosPresetActual = preset || 'mes';
+            gastosFechasInit = true;
+            const elD = document.getElementById('rep-sem-desde');
+            const elH = document.getElementById('rep-sem-hasta');
+            const selMes = document.getElementById('rep-sem-filtro-mes');
+            const selSem = document.getElementById('rep-sem-filtro-semana');
+            if (selMes) selMes.value = 'TODOS';
+            if (selSem) selSem.value = 'TODAS';
+
+            if (gastosPresetActual === 'semana_anterior') {
+                const hoy = new Date();
+                const dow = hoy.getDay();
+                const diffLun = dow === 0 ? -6 : 1 - dow;
+                const lun = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + diffLun - 7);
+                const sab = new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + 5);
+                if (elD) elD.value = formatLocalISODateTC(lun);
+                if (elH) elH.value = formatLocalISODateTC(sab);
+            } else {
+                const rango = calcularRangoPresetTorre(gastosPresetActual);
+                if (elD) elD.value = rango.desde;
+                if (elH) elH.value = rango.hasta;
+            }
+            actualizarBotonesPresetGastos();
+            cargarReporteSemanalGastos();
+        }
+
+        function aplicarRangoFechasGastosCustom() {
+            gastosPresetActual = 'personalizado';
+            gastosFechasInit = true;
+            const selMes = document.getElementById('rep-sem-filtro-mes');
+            const selSem = document.getElementById('rep-sem-filtro-semana');
+            if (selMes) selMes.value = 'TODOS';
+            if (selSem) selSem.value = 'TODAS';
+            actualizarBotonesPresetGastos();
+            cargarReporteSemanalGastos();
+        }
+
+        function cambiarModoIvaGastos(conIva) {
+            gastosConIva = Boolean(conIva);
+            const btnSin = document.getElementById('btn-gasto-iva-sin');
+            const btnCon = document.getElementById('btn-gasto-iva-con');
+            if (btnSin && btnCon) {
+                if (!gastosConIva) {
+                    btnSin.className = 'px-2.5 py-1 rounded-lg text-[11px] font-black bg-[#C59B27] text-black transition';
+                    btnCon.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition';
+                } else {
+                    btnSin.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition';
+                    btnCon.className = 'px-2.5 py-1 rounded-lg text-[11px] font-black bg-[#C59B27] text-black transition';
+                }
+            }
+            if (dataReporteSemanalActual) renderizarReporteSemanalGastos(dataReporteSemanalActual);
+        }
+
         async function onCambioFiltroMesSemanal() {
+            const selMes = document.getElementById('rep-sem-filtro-mes');
             const selSem = document.getElementById('rep-sem-filtro-semana');
             if (selSem) selSem.value = 'TODAS';
+            if (selMes && selMes.value !== 'TODOS') {
+                gastosPresetActual = 'mes_dropdown';
+                const elD = document.getElementById('rep-sem-desde');
+                const elH = document.getElementById('rep-sem-hasta');
+                if (elD) elD.value = '';
+                if (elH) elH.value = '';
+                actualizarBotonesPresetGastos();
+            } else if (gastosPresetActual === 'mes_dropdown') {
+                gastosPresetActual = 'todo';
+                actualizarBotonesPresetGastos();
+            }
             await cargarReporteSemanalGastos();
         }
 
         async function cargarReporteSemanalGastos() {
+            inicializarFechasGastosDefault();
             const mes = document.getElementById('rep-sem-filtro-mes')?.value || 'TODOS';
             const semana = document.getElementById('rep-sem-filtro-semana')?.value || 'TODAS';
-            const categoria = document.getElementById('rep-sem-filtro-cat')?.value || 'TODAS';
+            const desde = (gastosPresetActual === 'todo' || gastosPresetActual === 'mes_dropdown') ? '' : (document.getElementById('rep-sem-desde')?.value || '');
+            const hasta = (gastosPresetActual === 'todo' || gastosPresetActual === 'mes_dropdown') ? '' : (document.getElementById('rep-sem-hasta')?.value || '');
             const sucursal = typeof filtroSucursalAnalitica !== 'undefined' ? filtroSucursalAnalitica : 'TODAS';
 
             try {
-                const params = new URLSearchParams({ mes, semana, categoria, sucursal });
+                const params = new URLSearchParams({ mes, semana, categoria: 'TODAS', sucursal });
+                if (gastosPresetActual && gastosPresetActual !== 'mes_dropdown') params.set('preset', gastosPresetActual);
+                if (desde) params.set('desde', desde);
+                if (hasta) params.set('hasta', hasta);
                 const res = await fetch(`/api/reportes/semanal?${params.toString()}`, { cache: 'no-store' });
                 if (!res.ok) return;
                 const data = await res.json();
@@ -8733,7 +9258,7 @@
 
         function cambiarTabReporteSemanal(tab) {
             tabReporteSemanalActual = tab || 'TODOS';
-            ['TODOS', 'CORRECTIVO', 'PREVENTIVO', 'RESCATE', 'RESUMEN'].forEach(t => {
+            ['TODOS', 'CORRECTIVO', 'PREVENTIVO', 'MIXTO', 'RESCATE', 'RESUMEN'].forEach(t => {
                 const btn = document.getElementById(`tab-rep-sem-${t}`);
                 if (!btn) return;
                 if (t === tabReporteSemanalActual) {
@@ -8746,10 +9271,10 @@
             const contRes = document.getElementById('rep-sem-contenedor-resumen');
             if (tabReporteSemanalActual === 'RESUMEN') {
                 if (contTabla) contTabla.classList.add('hidden');
-                if (contRes) contRes.classList.remove('hidden');
+                if (contRes) { contRes.classList.remove('hidden'); contRes.classList.add('flex'); }
             } else {
                 if (contTabla) contTabla.classList.remove('hidden');
-                if (contRes) contRes.classList.add('hidden');
+                if (contRes) { contRes.classList.add('hidden'); contRes.classList.remove('flex'); }
                 filtrarTablaReporteSemanal();
             }
         }
@@ -8762,11 +9287,30 @@
         }
 
         function renderizarReporteSemanalGastos(data) {
+            const flt = data.filtros || {};
+            const mult = gastosConIva ? 1.16 : 1;
+
+            // Badge de periodo activo
+            const badgePer = document.getElementById('rep-sem-periodo-badge');
+            if (badgePer) {
+                let txtP = 'Histórico completo';
+                if (flt.semana && flt.semana !== 'TODAS') {
+                    const semInfo = (data.semanas_disponibles || []).find(s => s.key === flt.semana);
+                    txtP = semInfo ? `${semInfo.mes} · ${semInfo.label}` : `Semana ${flt.semana}`;
+                } else if (flt.filtrado_por_fecha) {
+                    txtP = (flt.desde && flt.hasta && flt.desde === flt.hasta) ? `Fecha: ${flt.desde}` : `${flt.desde || '...'} al ${flt.hasta || '...'}`;
+                } else if (flt.mes && flt.mes !== 'TODOS') {
+                    txtP = `Mes: ${flt.mes}`;
+                }
+                const sucTxt = (flt.sucursal && flt.sucursal !== 'TODAS' && flt.sucursal !== 'Todas') ? ` · ${flt.sucursal}` : '';
+                badgePer.textContent = `${txtP}${sucTxt}`;
+            }
+
             // Poblar select Meses preservando selección
             const selMes = document.getElementById('rep-sem-filtro-mes');
             if (selMes && Array.isArray(data.meses_disponibles)) {
                 const prevMes = selMes.value || 'TODOS';
-                const optsMes = ['<option value="TODOS">Todos (Jul – Dic 2026)</option>'].concat(
+                const optsMes = ['<option value="TODOS">Según rango de fechas</option>'].concat(
                     data.meses_disponibles.map(m => `<option value="${m}">${m}</option>`)
                 );
                 selMes.innerHTML = optsMes.join('');
@@ -8777,25 +9321,53 @@
             const selSem = document.getElementById('rep-sem-filtro-semana');
             if (selSem && Array.isArray(data.semanas_disponibles)) {
                 const prevSem = selSem.value || 'TODAS';
-                const optsSem = ['<option value="TODAS">Todas las semanas (Lun a Sáb)</option>'].concat(
+                const optsSem = ['<option value="TODAS">Todas las semanas del rango</option>'].concat(
                     data.semanas_disponibles.map(s => `<option value="${s.key}">${s.mes} • ${s.label}</option>`)
                 );
                 selSem.innerHTML = optsSem.join('');
                 selSem.value = (prevSem === 'TODAS' || data.semanas_disponibles.some(s => s.key === prevSem)) ? prevSem : 'TODAS';
             }
 
-            // KPIs vs Targets
+            // KPIs vs Metas Configurables
             const rm = data.resumen_mes || {};
             const tg = data.targets_periodo || data.targets_mensuales || {};
             const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
-            const pctBadge = (id, actual, target) => {
-                const el = document.getElementById(id);
-                if (!el) return;
-                const pct = target > 0 ? Math.round((actual / target) * 100) : 0;
-                el.innerText = `${pct}% del target`;
-                el.className = pct > 100
-                    ? 'px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-700/60 font-mono'
-                    : 'px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/60 font-mono';
+            const renderKpiMeta = (prefix, actualBase, targetBase, barColorOk) => {
+                const actualShow = actualBase * mult;
+                const targetShow = targetBase * mult;
+                const altShow = gastosConIva ? actualBase : (actualBase * 1.16);
+                const altLabel = gastosConIva ? 'Sin IVA' : 'Con +16% IVA';
+                const pct = targetShow > 0 ? Math.round((actualShow / targetShow) * 100) : 0;
+                const diff = targetShow - actualShow;
+
+                setTxt(`rep-sem-tot-${prefix}`, formatearMoneda(actualShow));
+                setTxt(`rep-sem-sub-iva-${prefix}`, `${altLabel}: ${formatearMoneda(altShow)}`);
+                setTxt(`rep-sem-tgt-${prefix}`, formatearMoneda(targetShow));
+
+                const elBadge = document.getElementById(`rep-sem-badge-${prefix}`);
+                if (elBadge) {
+                    elBadge.innerText = `${pct}% Meta`;
+                    elBadge.className = pct > 100
+                        ? 'px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-700/60 font-mono'
+                        : (pct >= 85
+                            ? 'px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-700/60 font-mono'
+                            : 'px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/60 font-mono');
+                }
+                const elBar = document.getElementById(`rep-sem-bar-${prefix}`);
+                if (elBar) {
+                    elBar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+                    elBar.className = `h-full transition-all ${pct > 100 ? 'bg-rose-500' : (pct >= 85 ? 'bg-amber-400' : barColorOk)}`;
+                }
+                const elDiff = document.getElementById(`rep-sem-diff-${prefix}`);
+                if (elDiff) {
+                    if (diff >= 0) {
+                        elDiff.innerText = `Disp: ${formatearMoneda(diff)}`;
+                        elDiff.className = 'font-bold text-emerald-400';
+                    } else {
+                        elDiff.innerText = `Exc: +${formatearMoneda(Math.abs(diff))}`;
+                        elDiff.className = 'font-bold text-rose-400';
+                    }
+                }
             };
 
             const cCorr = (rm.correctivos && rm.correctivos.costo) || 0;
@@ -8804,29 +9376,48 @@
             const cTot = (rm.total && rm.total.costo) || 0;
 
             setTxt('rep-sem-cnt-corr', (rm.correctivos && rm.correctivos.cantidad) || 0);
-            setTxt('rep-sem-tot-corr', formatearMoneda(cCorr));
-            setTxt('rep-sem-tgt-corr', formatearMoneda(tg.CORRECTIVO || 514286.08));
-            pctBadge('rep-sem-badge-corr', cCorr, tg.CORRECTIVO || 514286.08);
+            renderKpiMeta('corr', cCorr, tg.CORRECTIVO || 0, 'bg-blue-500');
 
             setTxt('rep-sem-cnt-prev', (rm.preventivos && rm.preventivos.cantidad) || 0);
-            setTxt('rep-sem-tot-prev', formatearMoneda(cPrev));
-            setTxt('rep-sem-tgt-prev', formatearMoneda(tg.PREVENTIVO || 126936.51));
-            pctBadge('rep-sem-badge-prev', cPrev, tg.PREVENTIVO || 126936.51);
+            renderKpiMeta('prev', cPrev, tg.PREVENTIVO || 0, 'bg-emerald-500');
 
             setTxt('rep-sem-cnt-resc', (rm.rescates && rm.rescates.cantidad) || 0);
-            setTxt('rep-sem-tot-resc', formatearMoneda(cResc));
-            setTxt('rep-sem-tgt-resc', formatearMoneda(tg.RESCATE || 126521.44));
-            pctBadge('rep-sem-badge-resc', cResc, tg.RESCATE || 126521.44);
+            renderKpiMeta('resc', cResc, tg.RESCATE || 0, 'bg-amber-500');
 
             setTxt('rep-sem-cnt-tot', (rm.total && rm.total.cantidad) || 0);
-            setTxt('rep-sem-tot-gen', formatearMoneda(cTot));
-            setTxt('rep-sem-tgt-tot', formatearMoneda(tg.TOTAL || 767744.03));
-            pctBadge('rep-sem-badge-tot', cTot, tg.TOTAL || 767744.03);
+            setTxt('rep-sem-modo-meta', tg.modo_label || 'Meta');
+            renderKpiMeta('gen', cTot, tg.TOTAL || 0, 'bg-[#C59B27]');
+            setTxt('rep-sem-tot-gen', formatearMoneda(cTot * mult));
+            setTxt('rep-sem-sub-iva-tot', `${gastosConIva ? 'Sin IVA' : 'Con +16% IVA'}: ${formatearMoneda(gastosConIva ? cTot : (cTot * 1.16))}`);
+
+            const elDiffTot = document.getElementById('rep-sem-diff-tot');
+            const diffTot = ((tg.TOTAL || 0) - cTot) * mult;
+            if (elDiffTot) {
+                elDiffTot.innerText = diffTot >= 0 ? `Disp: ${formatearMoneda(diffTot)}` : `Exc: +${formatearMoneda(Math.abs(diffTot))}`;
+                elDiffTot.className = diffTot >= 0 ? 'font-bold text-emerald-400' : 'font-bold text-rose-400';
+            }
+            const elBarTot = document.getElementById('rep-sem-bar-tot');
+            const pctTot = (tg.TOTAL || 0) > 0 ? Math.round((cTot / tg.TOTAL) * 100) : 0;
+            if (elBarTot) {
+                elBarTot.style.width = `${Math.min(100, Math.max(0, pctTot))}%`;
+                elBarTot.className = `h-full transition-all ${pctTot > 100 ? 'bg-rose-500' : (pctTot >= 85 ? 'bg-amber-400' : 'bg-[#C59B27]')}`;
+            }
+            const elBadgeTot = document.getElementById('rep-sem-badge-tot');
+            if (elBadgeTot) {
+                elBadgeTot.innerText = `${pctTot}% Meta`;
+                elBadgeTot.className = pctTot > 100
+                    ? 'px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-700/60 font-mono'
+                    : (pctTot >= 85
+                        ? 'px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-700/60 font-mono'
+                        : 'px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/60 font-mono');
+            }
+            setTxt('rep-sem-tgt-tot', formatearMoneda((tg.TOTAL || 0) * mult));
 
             // Conteos en pestañas
             setTxt('cnt-tab-todos', (data.registros || []).length);
             setTxt('cnt-tab-corr', (data.correctivos || []).length);
             setTxt('cnt-tab-prev', (data.preventivos || []).length);
+            setTxt('cnt-tab-mix', (data.mixtos || []).length);
             setTxt('cnt-tab-resc', (data.rescates || []).length);
 
             // Cards Cortes Semanales
@@ -8835,44 +9426,68 @@
                 const semFiltroActual = document.getElementById('rep-sem-filtro-semana')?.value || 'TODAS';
                 const sems = data.por_semana || [];
                 if (sems.length === 0) {
-                    contSems.innerHTML = '<span class="text-xs text-slate-500 italic">Sin cortes semanales para los filtros seleccionados.</span>';
+                    contSems.innerHTML = '<span class="text-xs text-slate-500 italic">Sin cortes semanales para el periodo seleccionado.</span>';
                 } else {
                     contSems.innerHTML = sems.map(s => {
                         const activa = semFiltroActual === s.semana_key;
                         return `
                             <button type="button" onclick="seleccionarSemanaFiltroRapido('${s.semana_key}')" class="px-2.5 py-1.5 rounded-lg border text-left transition ${activa ? 'bg-[#C59B27]/20 border-[#C59B27] text-white' : 'bg-[#1E1E1E] border-[#3A3D42] text-slate-300 hover:border-[#C59B27]/60'}">
                                 <div class="text-[10px] font-bold text-slate-400">${s.mes} • ${s.semana_label}</div>
-                                <div class="text-xs font-black font-mono text-[#DFB743]">${formatearMoneda(s.total)} <span class="text-[10px] text-slate-400 font-normal">(${s.registros} reg.)</span></div>
+                                <div class="text-xs font-black font-mono text-[#DFB743]">${formatearMoneda((s.total || 0) * mult)} <span class="text-[10px] text-slate-400 font-normal">(${s.registros} reg.)</span></div>
                             </button>
                         `;
                     }).join('');
                 }
             }
 
-            // Tab Resumen Histórico y Top Unidades
+            // Tab Resumen Anual
+            const tbAnual = document.getElementById('rep-sem-tbody-anual');
+            if (tbAnual) {
+                const anios = data.resumen_anual || [];
+                tbAnual.innerHTML = anios.length === 0
+                    ? '<tr><td colspan="8" class="py-3 text-center text-slate-500">Sin datos anuales</td></tr>'
+                    : anios.map(a => `
+                        <tr class="hover:bg-[#1E1E1E]/80 transition">
+                            <td class="py-1.5 px-2 font-black text-white font-mono">${a.anio}</td>
+                            <td class="py-1.5 px-2 text-center font-mono text-slate-300">${a.meses_con_datos}</td>
+                            <td class="py-1.5 px-2 text-center font-mono text-slate-300">${a.registros}</td>
+                            <td class="py-1.5 px-2 text-right font-mono text-emerald-300">${formatearMoneda(a.preventivo)}</td>
+                            <td class="py-1.5 px-2 text-right font-mono text-blue-300">${formatearMoneda(a.correctivo)}</td>
+                            <td class="py-1.5 px-2 text-right font-mono text-amber-300">${formatearMoneda(a.rescate)}</td>
+                            <td class="py-1.5 px-2 text-right font-mono font-black text-[#DFB743]">${formatearMoneda(a.total)}</td>
+                            <td class="py-1.5 px-2 text-right font-mono font-bold text-emerald-300">${formatearMoneda(a.total_con_iva)}</td>
+                        </tr>
+                    `).join('');
+            }
+
+            // Tab Resumen Histórico Mensual y Top Unidades
             const tbHist = document.getElementById('rep-sem-tbody-historico');
             if (tbHist) {
-                tbHist.innerHTML = (data.resumen_historico || []).map(m => `
-                    <tr class="hover:bg-[#1E1E1E]/80 transition">
-                        <td class="py-1.5 px-2 font-bold text-white">${m.mes}</td>
-                        <td class="py-1.5 px-2 text-right font-mono text-emerald-300">${formatearMoneda(m.preventivo)}</td>
-                        <td class="py-1.5 px-2 text-right font-mono text-blue-300">${formatearMoneda(m.correctivo)}</td>
-                        <td class="py-1.5 px-2 text-right font-mono text-amber-300">${formatearMoneda(m.rescate)}</td>
-                        <td class="py-1.5 px-2 text-right font-mono font-black text-[#DFB743]">${formatearMoneda(m.total)}</td>
-                        <td class="py-1.5 px-2 text-center font-mono text-slate-300">${m.unidades_total}</td>
-                    </tr>
-                `).join('');
+                tbHist.innerHTML = (data.resumen_historico || []).map(m => {
+                    const pctM = m.cumplimiento_pct || 0;
+                    const clsM = pctM > 100 ? 'text-rose-400' : (pctM >= 85 ? 'text-amber-300' : 'text-emerald-400');
+                    return `
+                        <tr class="hover:bg-[#1E1E1E]/80 transition">
+                            <td class="py-1.5 px-2 font-bold text-white">${m.mes_label || m.mes}</td>
+                            <td class="py-1.5 px-2 text-right font-mono text-emerald-300">${formatearMoneda(m.preventivo * mult)}</td>
+                            <td class="py-1.5 px-2 text-right font-mono text-blue-300">${formatearMoneda(m.correctivo * mult)}</td>
+                            <td class="py-1.5 px-2 text-right font-mono text-amber-300">${formatearMoneda(m.rescate * mult)}</td>
+                            <td class="py-1.5 px-2 text-right font-mono font-black text-[#DFB743]">${formatearMoneda(m.total * mult)}</td>
+                            <td class="py-1.5 px-2 text-center font-mono font-bold ${clsM}">${pctM}%</td>
+                        </tr>
+                    `;
+                }).join('');
             }
             const tbTop = document.getElementById('rep-sem-tbody-top-unidades');
             if (tbTop) {
                 tbTop.innerHTML = (data.top_unidades || []).map(u => `
                     <tr class="hover:bg-[#1E1E1E]/80 transition">
-                        <td class="py-1.5 px-2 font-bold text-white font-mono">${u.economico}</td>
+                        <td class="py-1.5 px-2 font-bold text-white font-mono">U-${u.economico}</td>
                         <td class="py-1.5 px-2 text-center font-mono text-slate-400">${u.eventos}</td>
-                        <td class="py-1.5 px-2 text-right font-mono text-emerald-300">${formatearMoneda(u.preventivo)}</td>
-                        <td class="py-1.5 px-2 text-right font-mono text-blue-300">${formatearMoneda(u.correctivo)}</td>
-                        <td class="py-1.5 px-2 text-right font-mono text-amber-300">${formatearMoneda(u.rescate)}</td>
-                        <td class="py-1.5 px-2 text-right font-mono font-black text-[#DFB743]">${formatearMoneda(u.total)}</td>
+                        <td class="py-1.5 px-2 text-right font-mono text-emerald-300">${formatearMoneda(u.preventivo * mult)}</td>
+                        <td class="py-1.5 px-2 text-right font-mono text-blue-300">${formatearMoneda(u.correctivo * mult)}</td>
+                        <td class="py-1.5 px-2 text-right font-mono text-amber-300">${formatearMoneda(u.rescate * mult)}</td>
+                        <td class="py-1.5 px-2 text-right font-mono font-black text-[#DFB743]">${formatearMoneda(u.total * mult)}</td>
                     </tr>
                 `).join('');
             }
@@ -8890,9 +9505,11 @@
                 ? (dataReporteSemanalActual.correctivos || [])
                 : (tabReporteSemanalActual === 'PREVENTIVO'
                     ? (dataReporteSemanalActual.preventivos || [])
-                    : (tabReporteSemanalActual === 'RESCATE'
-                        ? (dataReporteSemanalActual.rescates || [])
-                        : (dataReporteSemanalActual.registros || [])));
+                    : (tabReporteSemanalActual === 'MIXTO'
+                        ? (dataReporteSemanalActual.mixtos || [])
+                        : (tabReporteSemanalActual === 'RESCATE'
+                            ? (dataReporteSemanalActual.rescates || [])
+                            : (dataReporteSemanalActual.registros || []))));
 
             const q = (document.getElementById('rep-sem-busqueda')?.value || '').trim().toLowerCase();
             if (q) {
@@ -8905,54 +9522,71 @@
 
             if (lblConteo) lblConteo.innerText = `Mostrando ${rows.length} registro(s)`;
             if (rows.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="10" class="p-6 text-center text-slate-500 italic">No hay registros que coincidan con los filtros actuales.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="10" class="p-6 text-center text-slate-500 italic">No hay gastos registrados que coincidan con este periodo y filtro.</td></tr>';
                 return;
             }
 
-            const sumSemanaMap = {};
+            const sumSemanaSinMap = {};
+            const sumSemanaConMap = {};
             const lastIdxSemana = {};
             rows.forEach((r, idx) => {
                 const sk = `${r.mes}|${r.semana_key || r.semana_label || ''}`;
-                sumSemanaMap[sk] = (sumSemanaMap[sk] || 0) + (Number(r.total) || 0);
+                const sIva = Number(r.total_sin_iva ?? r.total) || 0;
+                const cIva = Number(r.total_con_iva ?? (sIva * 1.16)) || 0;
+                sumSemanaSinMap[sk] = (sumSemanaSinMap[sk] || 0) + sIva;
+                sumSemanaConMap[sk] = (sumSemanaConMap[sk] || 0) + cIva;
                 lastIdxSemana[sk] = idx;
             });
 
             tbody.innerHTML = rows.map((r, idx) => {
-                const badgeCat = r.categoria === 'PREVENTIVO'
+                const cat = String(r.categoria || 'CORRECTIVO').toUpperCase();
+                const badgeCat = cat === 'PREVENTIVO'
                     ? 'bg-emerald-950 text-emerald-300 border-emerald-700/60'
-                    : (r.categoria === 'RESCATE' ? 'bg-amber-950 text-amber-300 border-amber-700/60' : 'bg-blue-950 text-blue-300 border-blue-700/60');
+                    : (cat === 'RESCATE'
+                        ? 'bg-amber-950 text-amber-300 border-amber-700/60'
+                        : (cat === 'MIXTO'
+                            ? 'bg-purple-950 text-purple-300 border-purple-700/60'
+                            : 'bg-blue-950 text-blue-300 border-blue-700/60'));
+                const catLabel = cat === 'MIXTO' ? 'PREV + CORR' : cat;
+                const subSinIva = Number(r.total_sin_iva ?? r.total) || 0;
+                const totConIva = Number(r.total_con_iva ?? (subSinIva * 1.16)) || 0;
+                const desgloseMixHtml = cat === 'MIXTO'
+                    ? `<div class="text-[10px] font-mono text-purple-300 mt-0.5">Prev: ${formatearMoneda(r.monto_preventivo || 0)} | Corr: ${formatearMoneda(r.monto_correctivo || 0)}</div>`
+                    : '';
+
                 const provHtml = (r.proveedores && r.proveedores.length > 0)
                     ? r.proveedores.map(p => `<div class="text-[10px] leading-tight"><span class="text-slate-200 font-semibold">${p.proveedor || '--'}</span>${p.factura ? ` <span class="text-indigo-300 font-mono">[${p.factura}]</span>` : ''}: <span class="text-emerald-300 font-mono">${formatearMoneda(p.subtotal || 0)}</span></div>`).join('')
                     : '<span class="text-slate-500 text-[10px]">--</span>';
                 const sk = `${r.mes}|${r.semana_key || r.semana_label || ''}`;
                 const esFinSemana = lastIdxSemana[sk] === idx;
                 const filaCorte = esFinSemana
-                    ? `<tr class="bg-[#C59B27]/10 border-y border-[#C59B27]/40"><td colspan="7" class="py-1.5 px-3 text-right text-[10px] font-black uppercase text-[#DFB743] tracking-wider">TOTAL X SEMANA (${r.mes} • ${r.semana_label || ('Sem ' + (r.semana_num || 1))})</td><td class="py-1.5 px-2 text-right font-mono font-black text-xs text-[#DFB743]">${formatearMoneda(sumSemanaMap[sk] || 0)}</td><td colspan="2" class="py-1.5 px-2 text-[10px] text-slate-400">Corte Lun-Sáb</td></tr>`
+                    ? `<tr class="bg-[#C59B27]/10 border-y border-[#C59B27]/40"><td colspan="7" class="py-1.5 px-3 text-right text-[10px] font-black uppercase text-[#DFB743] tracking-wider">TOTAL SEMANA (${r.mes} • ${r.semana_label || ('Sem ' + (r.semana_num || 1))})</td><td class="py-1.5 px-2 text-right font-mono font-black text-xs text-white">${formatearMoneda(sumSemanaSinMap[sk] || 0)}</td><td class="py-1.5 px-2 text-right font-mono font-black text-xs text-emerald-300">${formatearMoneda(sumSemanaConMap[sk] || 0)}</td><td class="py-1.5 px-2 text-[10px] text-slate-400 text-center">Lun-Sáb</td></tr>`
                     : '';
 
                 return `
                     <tr class="hover:bg-[#141518]/80 transition align-top">
-                        <td class="p-2">
-                            <span class="font-mono font-bold text-white block">${r.ref || '--'}</span>
-                            <span class="inline-block mt-0.5 text-[9px] px-1.5 py-0.5 rounded border font-bold ${badgeCat}">${r.categoria}</span>
-                        </td>
-                        <td class="p-2 text-[11px]">
-                            <span class="font-bold text-slate-200 block">${r.mes || '--'}</span>
+                        <td class="p-2 whitespace-nowrap">
+                            <span class="font-mono font-bold text-white block">${r.fecha || '--'}</span>
                             <span class="text-[10px] text-slate-400 font-mono">${r.semana_label || ('Sem ' + (r.semana_num || '--'))}</span>
                         </td>
+                        <td class="p-2">
+                            <span class="inline-block text-[9px] px-1.5 py-0.5 rounded border font-bold ${badgeCat}">${catLabel}</span>
+                            <span class="font-mono text-[10px] text-slate-400 block mt-0.5">${r.ref || '--'}</span>
+                        </td>
+                        <td class="p-2 font-mono font-black text-white">${r.economico ? 'U-' + r.economico : '--'}</td>
                         <td class="p-2 font-mono text-indigo-300 font-bold">${r.folio ? '#' + r.folio : '--'}</td>
-                        <td class="p-2 font-mono text-slate-300 whitespace-nowrap">${r.fecha || '--'}</td>
-                        <td class="p-2 font-mono font-black text-white">${r.economico || '--'}</td>
                         <td class="p-2 text-[11px]">
-                            <span class="text-slate-200 block">${r.operador || '--'}</span>
-                            <span class="text-[10px] text-slate-400">${r.ubicacion || ''} • ${r.status || 'listo'}</span>
+                            <span class="text-slate-200 block">${r.ubicacion || 'Apodaca'}</span>
+                            <span class="text-[10px] text-slate-400">${r.operador || '--'}</span>
                         </td>
                         <td class="p-2">${provHtml}</td>
-                        <td class="p-2 text-right font-mono font-black text-[#DFB743] whitespace-nowrap">${formatearMoneda(r.total || 0)}</td>
-                        <td class="p-2 text-[11px] text-slate-300 max-w-[260px]">
+                        <td class="p-2 text-[11px] text-slate-300 max-w-[240px]">
                             <div class="line-clamp-2">${r.diagnostico || '--'}</div>
                             ${r.comentarios ? `<div class="text-[10px] text-slate-500 mt-0.5 line-clamp-1">${r.comentarios}</div>` : ''}
+                            ${desgloseMixHtml}
                         </td>
+                        <td class="p-2 text-right font-mono font-black text-white whitespace-nowrap">${formatearMoneda(subSinIva)}</td>
+                        <td class="p-2 text-right font-mono font-black text-emerald-300 whitespace-nowrap">${formatearMoneda(totConIva)}</td>
                         <td class="p-2 text-center">
                             <button type="button" onclick="editarRegistroGastoSemanal('${String(r.id).replace(/'/g, "\\'")}')" class="bg-[#282A2E] hover:bg-[#3A3D42] text-[#DFB743] border border-[#3A3D42] px-2 py-1 rounded-lg text-[10px] font-bold transition" title="Editar / Proveedores 1..4">
                                 <i class="fa-solid fa-pen-to-square"></i>
@@ -8970,87 +9604,221 @@
             if (chartGastosSemanal) { chartGastosSemanal.destroy(); chartGastosSemanal = null; }
             if (chartGastosProveedores) { chartGastosProveedores.destroy(); chartGastosProveedores = null; }
 
-            // Gráfica 1: Tendencia Mensual Apilada vs Target Total ($767,744.03)
-            const ctxM = document.getElementById('chart-gastos-mensual');
-            if (ctxM) {
-                const hist = data.resumen_historico || [];
-                const targetVal = (data.targets_mensuales && data.targets_mensuales.TOTAL) || 767744.03;
-                chartGastosMensual = new Chart(ctxM.getContext('2d'), {
-                    type: 'bar',
-                    data: {
-                        labels: hist.map(h => h.mes),
-                        datasets: [
-                            { label: 'Preventivo', data: hist.map(h => h.preventivo), backgroundColor: '#10b981', stack: 'gasto' },
-                            { label: 'Correctivo', data: hist.map(h => h.correctivo), backgroundColor: '#3b82f6', stack: 'gasto' },
-                            { label: 'Rescates', data: hist.map(h => h.rescate), backgroundColor: '#f59e0b', stack: 'gasto' },
-                            { label: 'Target ($767.7k)', data: hist.map(() => targetVal), type: 'line', borderColor: '#ef4444', borderDash: [5, 5], borderWidth: 2, pointRadius: 0, fill: false }
-                        ]
-                    },
-                    options: {
-                        responsive: true, maintainAspectRatio: false,
-                        plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 } } } },
-                        scales: {
-                            x: { stacked: true, ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { display: false } },
-                            y: { stacked: true, ticks: { color: '#94a3b8', font: { size: 9 }, callback: v => '$' + (v / 1000).toFixed(0) + 'k' }, grid: { color: '#282A2E' } }
-                        }
-                    }
-                });
-            }
+            const mult = gastosConIva ? 1.16 : 1;
+            const rm = data.resumen_mes || {};
+            const tg = data.targets_periodo || data.targets_mensuales || {};
 
-            // Gráfica 2: Desglose Semanal (TOTAL X SEMANA)
-            const ctxS = document.getElementById('chart-gastos-semanal');
-            if (ctxS) {
-                const sems = (data.por_semana || []).slice(-12);
-                chartGastosSemanal = new Chart(ctxS.getContext('2d'), {
-                    type: 'bar',
-                    data: {
-                        labels: sems.map(s => `${s.mes.slice(0, 3)} ${s.semana_label.replace('Sem ', 'S')}`),
-                        datasets: [
-                            { label: 'Preventivo', data: sems.map(s => s.preventivo), backgroundColor: '#10b981', stack: 'sem' },
-                            { label: 'Correctivo', data: sems.map(s => s.correctivo), backgroundColor: '#3b82f6', stack: 'sem' },
-                            { label: 'Rescates', data: sems.map(s => s.rescate), backgroundColor: '#f59e0b', stack: 'sem' }
-                        ]
-                    },
-                    options: {
-                        responsive: true, maintainAspectRatio: false,
-                        plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 } } } },
-                        scales: {
-                            x: { stacked: true, ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { display: false } },
-                            y: { stacked: true, ticks: { color: '#94a3b8', font: { size: 9 }, callback: v => '$' + (v / 1000).toFixed(0) + 'k' }, grid: { color: '#282A2E' } }
-                        }
-                    }
-                });
-            }
-
-            // Gráfica 3: Top Proveedores e Inventario
+            // Gráfica 1: Gasto vs Meta por Categoría (Cumplimiento del Periodo)
             const ctxP = document.getElementById('chart-gastos-proveedores');
             if (ctxP) {
-                const provs = (data.por_proveedor || []).slice(0, 8);
+                const gastados = [
+                    ((rm.correctivos && rm.correctivos.costo) || 0) * mult,
+                    ((rm.preventivos && rm.preventivos.costo) || 0) * mult,
+                    ((rm.rescates && rm.rescates.costo) || 0) * mult
+                ];
+                const metasCat = [
+                    (tg.CORRECTIVO || 0) * mult,
+                    (tg.PREVENTIVO || 0) * mult,
+                    (tg.RESCATE || 0) * mult
+                ];
                 chartGastosProveedores = new Chart(ctxP.getContext('2d'), {
                     type: 'bar',
                     data: {
-                        labels: provs.map(p => p.proveedor.slice(0, 18)),
-                        datasets: [{ label: 'Inversión ($)', data: provs.map(p => p.total), backgroundColor: '#C59B27', borderRadius: 4 }]
+                        labels: ['Correctivos', 'Preventivos', 'Rescates'],
+                        datasets: [
+                            { label: 'Gastado', data: gastados, backgroundColor: ['#3b82f6', '#10b981', '#f59e0b'], borderRadius: 5 },
+                            { label: 'Meta', data: metasCat, backgroundColor: 'rgba(148,163,184,0.3)', borderColor: '#cbd5e1', borderWidth: 1.5, borderRadius: 5 }
+                        ]
                     },
                     options: {
-                        indexAxis: 'y',
                         responsive: true, maintainAspectRatio: false,
-                        plugins: { legend: { display: false } },
+                        plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 } } } },
                         scales: {
-                            x: { ticks: { color: '#94a3b8', font: { size: 9 }, callback: v => '$' + (v / 1000).toFixed(0) + 'k' }, grid: { color: '#282A2E' } },
-                            y: { ticks: { color: '#cbd5e1', font: { size: 9 } }, grid: { display: false } }
+                            x: { ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { display: false } },
+                            y: { ticks: { color: '#94a3b8', font: { size: 9 }, callback: v => '$' + (v / 1000).toFixed(0) + 'k' }, grid: { color: '#282A2E' } }
+                        }
+                    }
+                });
+            }
+
+            // Gráfica 2: Evolución Diaria (si <=35 días) o Semanal
+            const ctxS = document.getElementById('chart-gastos-semanal');
+            const tituloEv = document.getElementById('titulo-grafica-evolucion-gastos');
+            if (ctxS) {
+                const diasArr = data.por_dia || [];
+                const sems = (data.por_semana || []).slice(-10);
+                const usarDias = diasArr.length > 0 && ((data.filtros && data.filtros.dias > 0 && data.filtros.dias <= 35) || sems.length <= 2);
+
+                if (usarDias) {
+                    if (tituloEv) tituloEv.innerHTML = '<span><i class="fa-solid fa-calendar-day text-cyan-400 mr-1"></i> Gasto Día a Día</span><span class="text-[10px] text-slate-400 font-normal">Periodo activo</span>';
+                    chartGastosSemanal = new Chart(ctxS.getContext('2d'), {
+                        type: 'bar',
+                        data: {
+                            labels: diasArr.map(d => d.dia_label),
+                            datasets: [
+                                { label: 'Preventivo', data: diasArr.map(d => d.preventivo * mult), backgroundColor: '#10b981', stack: 'dia' },
+                                { label: 'Correctivo', data: diasArr.map(d => d.correctivo * mult), backgroundColor: '#3b82f6', stack: 'dia' },
+                                { label: 'Rescates', data: diasArr.map(d => d.rescate * mult), backgroundColor: '#f59e0b', stack: 'dia' }
+                            ]
+                        },
+                        options: {
+                            responsive: true, maintainAspectRatio: false,
+                            plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 } } } },
+                            scales: {
+                                x: { stacked: true, ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { display: false } },
+                                y: { stacked: true, ticks: { color: '#94a3b8', font: { size: 9 }, callback: v => '$' + (v / 1000).toFixed(0) + 'k' }, grid: { color: '#282A2E' } }
+                            }
+                        }
+                    });
+                } else {
+                    if (tituloEv) tituloEv.innerHTML = '<span><i class="fa-solid fa-calendar-week text-cyan-400 mr-1"></i> Gasto por Semana (Lun–Sáb)</span><span class="text-[10px] text-slate-400 font-normal">Últimas semanas</span>';
+                    const metaSem = ((data.targets_semanales && data.targets_semanales.TOTAL) || 177171.7) * mult;
+                    chartGastosSemanal = new Chart(ctxS.getContext('2d'), {
+                        type: 'bar',
+                        data: {
+                            labels: sems.map(s => `${s.mes.slice(0, 3)} S${s.semana_num || ''}`),
+                            datasets: [
+                                { label: 'Preventivo', data: sems.map(s => s.preventivo * mult), backgroundColor: '#10b981', stack: 'sem' },
+                                { label: 'Correctivo', data: sems.map(s => s.correctivo * mult), backgroundColor: '#3b82f6', stack: 'sem' },
+                                { label: 'Rescates', data: sems.map(s => s.rescate * mult), backgroundColor: '#f59e0b', stack: 'sem' },
+                                { label: 'Meta Sem.', data: sems.map(() => metaSem), type: 'line', borderColor: '#ef4444', borderDash: [4, 4], borderWidth: 2, pointRadius: 0, fill: false }
+                            ]
+                        },
+                        options: {
+                            responsive: true, maintainAspectRatio: false,
+                            plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 } } } },
+                            scales: {
+                                x: { stacked: true, ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { display: false } },
+                                y: { stacked: true, ticks: { color: '#94a3b8', font: { size: 9 }, callback: v => '$' + (v / 1000).toFixed(0) + 'k' }, grid: { color: '#282A2E' } }
+                            }
+                        }
+                    });
+                }
+            }
+
+            // Gráfica 3: Comparativa Mes a Mes vs Meta Mensual Configurable
+            const ctxM = document.getElementById('chart-gastos-mensual');
+            if (ctxM) {
+                const hist = data.resumen_historico || [];
+                const targetVal = ((data.targets_mensuales && data.targets_mensuales.TOTAL) || 767744.03) * mult;
+                setTxtIfExists('rep-sem-lbl-meta-chart', `Meta: ${formatearMoneda(targetVal)}`);
+                chartGastosMensual = new Chart(ctxM.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: hist.map(h => h.anio ? `${h.mes.slice(0, 3)} ${h.anio.slice(2)}` : h.mes.slice(0, 3)),
+                        datasets: [
+                            { label: 'Preventivo', data: hist.map(h => h.preventivo * mult), backgroundColor: '#10b981', stack: 'gasto' },
+                            { label: 'Correctivo', data: hist.map(h => h.correctivo * mult), backgroundColor: '#3b82f6', stack: 'gasto' },
+                            { label: 'Rescates', data: hist.map(h => h.rescate * mult), backgroundColor: '#f59e0b', stack: 'gasto' },
+                            { label: 'Meta Mensual', data: hist.map(() => targetVal), type: 'line', borderColor: '#ef4444', borderDash: [5, 5], borderWidth: 2, pointRadius: 0, fill: false }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 } } } },
+                        scales: {
+                            x: { stacked: true, ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { display: false } },
+                            y: { stacked: true, ticks: { color: '#94a3b8', font: { size: 9 }, callback: v => '$' + (v / 1000).toFixed(0) + 'k' }, grid: { color: '#282A2E' } }
                         }
                     }
                 });
             }
         }
 
+        function setTxtIfExists(id, txt) {
+            const el = document.getElementById(id);
+            if (el) el.innerText = txt;
+        }
+
+        async function abrirModalMetasGastos() {
+            const modal = document.getElementById('modal-metas-gastos');
+            if (!modal) return;
+            let metas = dataReporteSemanalActual && dataReporteSemanalActual.metas_configuradas;
+            if (!metas) {
+                try {
+                    const r = await fetch('/api/reportes/semanal/metas');
+                    const d = await r.json();
+                    if (d && d.metas) metas = d.metas;
+                } catch {}
+            }
+            const m = (metas && metas.mensual) || { CORRECTIVO: 514286.08, PREVENTIVO: 126936.51, RESCATE: 126521.44 };
+            const s = (metas && metas.semanal) || { CORRECTIVO: 118681.40, PREVENTIVO: 29293.04, RESCATE: 29197.26 };
+            document.getElementById('meta-input-m-corr').value = m.CORRECTIVO ?? 514286.08;
+            document.getElementById('meta-input-m-prev').value = m.PREVENTIVO ?? 126936.51;
+            document.getElementById('meta-input-m-resc').value = m.RESCATE ?? 126521.44;
+            document.getElementById('meta-input-s-corr').value = s.CORRECTIVO ?? 118681.40;
+            document.getElementById('meta-input-s-prev').value = s.PREVENTIVO ?? 29293.04;
+            document.getElementById('meta-input-s-resc').value = s.RESCATE ?? 29197.26;
+            recalcularTotalModalMetas();
+            modal.classList.remove('hidden');
+        }
+
+        function cerrarModalMetasGastos() {
+            const modal = document.getElementById('modal-metas-gastos');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function recalcularTotalModalMetas() {
+            const mTot = (Number(document.getElementById('meta-input-m-corr')?.value) || 0)
+                       + (Number(document.getElementById('meta-input-m-prev')?.value) || 0)
+                       + (Number(document.getElementById('meta-input-m-resc')?.value) || 0);
+            const sTot = (Number(document.getElementById('meta-input-s-corr')?.value) || 0)
+                       + (Number(document.getElementById('meta-input-s-prev')?.value) || 0)
+                       + (Number(document.getElementById('meta-input-s-resc')?.value) || 0);
+            setTxtIfExists('meta-preview-mensual-total', formatearMoneda(mTot));
+            setTxtIfExists('meta-preview-semanal-total', formatearMoneda(sTot));
+        }
+
+        function autocalcularSemanalesDesdeMensuales() {
+            const mc = Number(document.getElementById('meta-input-m-corr')?.value) || 0;
+            const mp = Number(document.getElementById('meta-input-m-prev')?.value) || 0;
+            const mr = Number(document.getElementById('meta-input-m-resc')?.value) || 0;
+            document.getElementById('meta-input-s-corr').value = (mc / 4.3333).toFixed(2);
+            document.getElementById('meta-input-s-prev').value = (mp / 4.3333).toFixed(2);
+            document.getElementById('meta-input-s-resc').value = (mr / 4.3333).toFixed(2);
+            recalcularTotalModalMetas();
+        }
+
+        async function guardarModalMetasGastos() {
+            const payload = {
+                mensual: {
+                    CORRECTIVO: Number(document.getElementById('meta-input-m-corr')?.value) || 0,
+                    PREVENTIVO: Number(document.getElementById('meta-input-m-prev')?.value) || 0,
+                    RESCATE: Number(document.getElementById('meta-input-m-resc')?.value) || 0
+                },
+                semanal: {
+                    CORRECTIVO: Number(document.getElementById('meta-input-s-corr')?.value) || 0,
+                    PREVENTIVO: Number(document.getElementById('meta-input-s-prev')?.value) || 0,
+                    RESCATE: Number(document.getElementById('meta-input-s-resc')?.value) || 0
+                },
+                updated_by: (typeof usuarioActual !== 'undefined' && usuarioActual?.nombre) ? usuarioActual.nombre : 'Gerencia'
+            };
+            try {
+                const res = await fetch('/api/reportes/semanal/metas', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) throw new Error(data.error || 'No se pudieron guardar las metas');
+                cerrarModalMetasGastos();
+                mostrarToast('<i class="fa-solid fa-check text-emerald-400"></i> Metas semanales y mensuales actualizadas.');
+                await cargarReporteSemanalGastos();
+            } catch (err) {
+                mostrarToast(err.message || 'Error guardando metas');
+            }
+        }
+
         function descargarExcelReporteSemanal() {
             const mes = document.getElementById('rep-sem-filtro-mes')?.value || 'TODOS';
             const semana = document.getElementById('rep-sem-filtro-semana')?.value || 'TODAS';
-            const categoria = document.getElementById('rep-sem-filtro-cat')?.value || 'TODAS';
+            const desde = (gastosPresetActual === 'todo' || gastosPresetActual === 'mes_dropdown') ? '' : (document.getElementById('rep-sem-desde')?.value || '');
+            const hasta = (gastosPresetActual === 'todo' || gastosPresetActual === 'mes_dropdown') ? '' : (document.getElementById('rep-sem-hasta')?.value || '');
             const sucursal = typeof filtroSucursalAnalitica !== 'undefined' ? filtroSucursalAnalitica : 'TODAS';
-            const params = new URLSearchParams({ mes, semana, categoria, sucursal });
+            const params = new URLSearchParams({ mes, semana, categoria: 'TODAS', sucursal });
+            if (gastosPresetActual && gastosPresetActual !== 'mes_dropdown') params.set('preset', gastosPresetActual);
+            if (desde) params.set('desde', desde);
+            if (hasta) params.set('hasta', hasta);
             window.location.href = `/api/reportes/semanal/excel?${params.toString()}`;
             mostrarToast('Generando Bitácora Excel 5 Hojas (.xlsx)...');
         }
@@ -14908,6 +15676,10 @@
         // =========================================================================
         // MÓDULO FINANCIERO: CENTRO DE COSTOS (DIARIO, SEMANAL, MENSUAL, PERSONALIZADO)
         // =========================================================================
+        function filtrarFechasPersonalizadasCostos() {
+            seleccionarPresetCostos('personalizado');
+        }
+
         function seleccionarPresetCostos(preset) {
             presetCostosActivo = preset;
             const botones = ['hoy', 'ayer', 'semana', 'semana_anterior', 'mes', 'mes_anterior', 'personalizado'];
@@ -14944,13 +15716,17 @@
         async function consultarReporteCostos() {
             const inputDesde = document.getElementById('input-costo-desde');
             const inputHasta = document.getElementById('input-costo-hasta');
-            const txtRango = document.getElementById('txt-costos-rango-activo');
-            const txtConteo = document.getElementById('txt-costos-conteo-registros');
 
-            let url = `/api/taller/reportes/costos?preset=${presetCostosActivo}`;
+            const params = new URLSearchParams();
+            params.set('preset', presetCostosActivo || 'hoy');
             if (presetCostosActivo === 'personalizado' && inputDesde && inputHasta && inputDesde.value && inputHasta.value) {
-                url += `&desde=${inputDesde.value}&hasta=${inputHasta.value}`;
+                params.set('desde', inputDesde.value);
+                params.set('hasta', inputHasta.value);
             }
+            if (typeof filtroSucursalAnalitica === 'string' && filtroSucursalAnalitica && filtroSucursalAnalitica !== 'Todas') {
+                params.set('sucursal', filtroSucursalAnalitica);
+            }
+            const url = `/api/taller/reportes/costos?${params.toString()}`;
 
             try {
                 const res = await fetch(url);
@@ -14984,9 +15760,17 @@
             setTxt('foot-costo-externos', tot.externos);
             setTxt('foot-costo-gran-total', tot.granTotal);
 
+            if (data.periodo && presetCostosActivo !== 'personalizado') {
+                const inputDesde = document.getElementById('input-costo-desde');
+                const inputHasta = document.getElementById('input-costo-hasta');
+                if (inputDesde && data.periodo.desde) inputDesde.value = data.periodo.desde;
+                if (inputHasta && data.periodo.hasta) inputHasta.value = data.periodo.hasta;
+            }
+
             const txtRango = document.getElementById('txt-costos-rango-activo');
             if (txtRango && data.periodo) {
-                txtRango.innerHTML = `<i class="fa-regular fa-calendar-check text-[#C59B27]"></i> Período: <span class="text-white font-mono ml-1">${data.periodo.desde} al ${data.periodo.hasta}</span>`;
+                const sucLabel = (data.periodo.sucursal && data.periodo.sucursal !== 'TODAS') ? ` · ${data.periodo.sucursal}` : '';
+                txtRango.innerHTML = `<i class="fa-regular fa-calendar-check text-[#C59B27]"></i> Período: <span class="text-white font-mono ml-1">${data.periodo.desde} al ${data.periodo.hasta}${sucLabel}</span>`;
             }
 
             const txtConteo = document.getElementById('txt-costos-conteo-registros');
@@ -15027,6 +15811,11 @@
                     </tr>
                 `;
             }).join('');
+
+            const txtBuscar = document.getElementById('input-buscar-costos');
+            if (txtBuscar && txtBuscar.value.trim()) {
+                filtrarTablaCostos(txtBuscar.value);
+            }
         }
 
         function filtrarTablaCostos(query) {
@@ -15093,17 +15882,17 @@
             const p = datosCostosActuales.periodo;
             const formatMxn = (val) => '$' + (Number(val) || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-            const msg = `<i class="fa-solid fa-chart-pie text-blue-400"></i> *INFORME DE COSTOS TALLER CENTRAL CESS*
- *Período:* ${p.desde} al ${p.hasta}
- *Registros atendidos:* ${datosCostosActuales.conteo}
+            const msg = `*INFORME DE COSTOS TALLER CENTRAL CESS*
+*Período:* ${p.desde} al ${p.hasta}
+*Registros atendidos:* ${datosCostosActuales.conteo}
 
-<i class="fa-solid fa-dollar-sign text-emerald-400"></i> *GRAN TOTAL INVERTIDO:* ${formatMxn(t.granTotal)}
+*GRAN TOTAL INVERTIDO:* ${formatMxn(t.granTotal)}
 
-<i class="fa-solid fa-circle text-red-500 text-[10px]"></i> *Mantenimiento Correctivo:* ${formatMxn(t.correctivo)}
-<i class="fa-solid fa-circle text-amber-500 text-[10px]"></i> *Mantenimiento Preventivo:* ${formatMxn(t.preventivo)}
-<i class="fa-solid fa-circle text-orange-500 text-[10px]"></i> *Rescates Carreteros:* ${formatMxn(t.rescates)}
-<i class="fa-solid fa-circle text-blue-500 text-[10px]"></i> *Taller Externo / Prov:* ${formatMxn(t.externos)}
-<i class="fa-solid fa-box text-purple-400"></i> *Refacciones de Almacén:* ${formatMxn(t.refacciones)}
+- *Mantenimiento Correctivo:* ${formatMxn(t.correctivo)}
+- *Mantenimiento Preventivo:* ${formatMxn(t.preventivo)}
+- *Rescates Carreteros:* ${formatMxn(t.rescates)}
+- *Taller Externo / Prov:* ${formatMxn(t.externos)}
+- *Refacciones de Almacén:* ${formatMxn(t.refacciones)}
 
 _Generado automáticamente desde Sistema Smart Workshop CESS._`;
 
