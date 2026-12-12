@@ -990,6 +990,12 @@ function normalizarPieza(p, idx = 0, fallbackFolio = '') {
 }
 
 function getAlmacenData() {
+    try {
+        if (almacenAppModule && typeof almacenAppModule.getStore === 'function') {
+            const st = almacenAppModule.getStore();
+            if (st && Array.isArray(st.movimientos) && st.movimientos.length > 0) return st;
+        }
+    } catch (e) {}
     const p = getAlmacenDbPath();
     if (!fs.existsSync(p)) return { catalog: {}, movimientos: [], ordenes_compra: [] };
     try {
@@ -3586,6 +3592,53 @@ app.post('/api/almacen/ordenes/:id/recibir', (req, res) => {
     }
 });
 
+function esPiezaPreventivaAlmacen(item = {}, u = null) {
+    const tipoExplicito = String(item?.tipo_trabajo || '').trim().toLowerCase();
+    if (tipoExplicito === 'preventivo') return true;
+    if (u && String(u.tipo_procedimiento || '').trim().toLowerCase() === 'preventivo' && tipoExplicito !== 'correctivo') return true;
+    if (tipoExplicito === 'correctivo' || tipoExplicito === 'rescate') return false;
+    const texto = `${item?.descripcion || ''} ${item?.concepto || ''} ${item?.motivo || ''} ${item?.notas || ''}`
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    return /(filtro\s*(?:de\s*|para\s*)?(?:aceite|aire|combustible|diesel|separador|agua)|aceite\s*(?:para\s*)?motor|15w\s*-?\s*40|15w40)/.test(texto);
+}
+
+function buildAlmacenMovIndex(almMovs = []) {
+    const anuladoIds = new Set();
+    const movById = new Map();
+    (Array.isArray(almMovs) ? almMovs : []).forEach(m => {
+        if (!m || !m.id) return;
+        const mId = String(m.id).trim();
+        if (!mId) return;
+        if (m.anulado) {
+            anuladoIds.add(mId);
+            return;
+        }
+        movById.set(mId, m);
+    });
+    return { anuladoIds, movById };
+}
+
+function resolverMontoPiezaDesdeAlmacen(pz, almIdx) {
+    if (!pz) return { skip: true, monto: 0, precioUnit: 0, cantidad: 0 };
+    const pzId = pz.id ? String(pz.id).trim() : '';
+    if (pzId && almIdx && almIdx.anuladoIds.has(pzId)) {
+        return { skip: true, monto: 0, precioUnit: 0, cantidad: 0 };
+    }
+    const mov = (pzId && almIdx) ? almIdx.movById.get(pzId) : null;
+    if (mov) {
+        const cant = Number(mov.cantidad) || Number(pz.cantidad) || 1;
+        const pu = Number(mov.costo_unitario || mov.precio_unitario || pz.precio_unitario || 0);
+        const tot = Number(mov.costo_total) || (cant * pu) || 0;
+        return { skip: false, monto: Number(tot.toFixed(2)), precioUnit: Number(pu.toFixed(2)), cantidad: cant };
+    }
+    const cant = Number(pz.cantidad) || 1;
+    const pu = Number(pz.precio_unitario) || 0;
+    const tot = Number(pz.costo_total) || (pu * cant) || 0;
+    return { skip: false, monto: Number(tot.toFixed(2)), precioUnit: Number(pu.toFixed(2)), cantidad: cant };
+}
+
 // =========================================================================
 // HELPERS ANALÍTICA TALLER: SERVICIOS EXTERNOS Y CLASIFICADOR MECÁNICO
 // =========================================================================
@@ -3981,6 +4034,7 @@ function calcularGastosUnidadPeriodo(u, almMovs, desde, hasta, seenServExtIds = 
     }
 
     const almList = Array.isArray(almMovs) ? almMovs : [];
+    const almIdx = buildAlmacenMovIndex(almList);
     let fCardRaw = u.fecha_refaccion || u.fechaRefaccion || u.fecha_listo || u.fecha_salida || u.fecha_liberacion || u.fecha_archivo || u.fecha_ingreso || u.estadoTimestamp || '';
     if (!fCardRaw && u.folio_almacen) {
         const mv = almList.find(m => !m.anulado && String(m.folio || '').trim() === String(u.folio_almacen).trim() && m.fecha);
@@ -3998,14 +4052,15 @@ function calcularGastosUnidadPeriodo(u, almMovs, desde, hasta, seenServExtIds = 
         pzs.forEach(pz => {
             if (!pz) return;
             if (pz.id && seenServExtIds.has(String(pz.id).trim())) return;
+            const resPz = resolverMontoPiezaDesdeAlmacen(pz, almIdx);
+            if (resPz.skip || resPz.monto <= 0) return;
             const fPzRaw = pz.fecha_recepcion || pz.fecha_instalacion || pz.fecha_solicitud || fCardRaw;
             if (!enRango(fPzRaw)) return;
             const fIso = normalizarFechaISO_Gasto(fPzRaw);
             if (fIso && (!ultimaFechaEnRango || fIso > ultimaFechaEnRango)) ultimaFechaEnRango = fIso;
-            const monto = Number(pz.costo_total) || (Number(pz.precio_unitario || 0) * Number(pz.cantidad || 1)) || 0;
-            if (monto <= 0) return;
+            const monto = resPz.monto;
             pzsCnt++;
-            const esPrev = pz.tipo_trabajo === 'preventivo' || String(u.tipo_procedimiento || '').toLowerCase() === 'preventivo';
+            const esPrev = esPiezaPreventivaAlmacen(pz, u);
             if (esPrev) prev += monto;
             else corr += monto;
         });
@@ -4205,7 +4260,7 @@ app.get('/api/torre-control', async (req, res) => {
         almMovsTC.forEach(m => {
             if (!m || m.anulado || m.es_servicio) return;
             const tm = String(m.tipo_movimiento || m.tipo || '').toUpperCase();
-            if (tm !== 'SALIDA' && tm !== 'S') return;
+            if (tm !== 'SALIDA' && tm !== 'S' && tm !== 'E/S') return;
             const mId = String(m.id || '').trim();
             if (mId && seenMovIdsTC.has(mId)) return;
             if (!matchSucursal(m.sucursal || m.almacen || 'Apodaca')) return;
@@ -4216,7 +4271,7 @@ app.get('/api/torre-control', async (req, res) => {
 
             const uCam = String(m.unidad_camion || m.unidad || '').trim();
             const esCaja = esCajaORemolque({ id: uCam, tipo: m.almacen || '' });
-            const esPrevM = String(m.tipo_trabajo || '').toLowerCase() === 'preventivo';
+            const esPrevM = esPiezaPreventivaAlmacen(m);
 
             costoTotalUnidades += monto;
             if (esCaja) costoCajas += monto;
@@ -4225,11 +4280,11 @@ app.get('/api/torre-control', async (req, res) => {
             else { costoCorrectivo += monto; cntServiciosCorr++; }
 
             if (uCam) {
-                registrarActividadPeriodo(uCam, esCaja, monto, String(m.descripcion || 'Salida Almacén').slice(0, 80), fIsoM, m.folio || '', 'Almacén Directo');
+                registrarActividadPeriodo(uCam, esCaja, monto, String(m.descripcion || 'Salida Almacén').slice(0, 80), fIsoM, m.folio || '', esPrevM ? 'Preventivo' : 'Almacén Directo');
             }
         });
 
-        // Preventivos realizados registrados directo en Bitácora Diésel dentro del periodo (con costo si aplica y conteo)
+        // Conteo informativo de eventos en Bitácora Diésel (los costos financieros reales se toman exclusivamente de Almacén para mantener homogeneidad 100%)
         const prevBitacoraTC = getBitacoraPreventivos() || [];
         let cntPrevBitacoraPeriodo = 0;
         prevBitacoraTC.forEach(b => {
@@ -4237,20 +4292,6 @@ app.get('/api/torre-control', async (req, res) => {
             const fIsoB = normalizarFechaISO_Gasto(b.fecha || '');
             if (!enRangoFecha(fIsoB)) return;
             cntPrevBitacoraPeriodo++;
-            const uKey = String(b.unidad || '').trim();
-            const yaEnTaller = uKey && actividadPorUnidadMap.has(uKey) && Array.from(actividadPorUnidadMap.get(uKey).fechas).some(f => f === fIsoB);
-            const cPrevB = Number(b.costo_sin_iva || b.costo_total || b.costo || 0) || 0;
-            if (!yaEnTaller) {
-                if (cPrevB > 0) {
-                    costoTotalUnidades += cPrevB;
-                    costoTractos += cPrevB;
-                    costoPreventivo += cPrevB;
-                }
-                cntServiciosPrev++;
-                if (uKey) {
-                    registrarActividadPeriodo(uKey, false, cPrevB, String(b.servicio || b.observaciones || 'Servicio Preventivo').slice(0, 80), fIsoB, '', 'Preventivo');
-                }
-            }
         });
 
         costoTotalUnidades = Number(costoTotalUnidades.toFixed(2));
@@ -6653,14 +6694,14 @@ app.get('/api/reportes/gerencial', (req, res) => {
     almMovsGer.forEach(m => {
         if (!m || m.anulado || m.es_servicio) return;
         const tm = String(m.tipo_movimiento || m.tipo || '').toUpperCase();
-        if (tm !== 'SALIDA' && tm !== 'S') return;
+        if (tm !== 'SALIDA' && tm !== 'S' && tm !== 'E/S') return;
         const mId = String(m.id || '').trim();
         if (mId && seenMovIdsGer.has(mId)) return;
         if (!matchSuc(m.sucursal || m.almacen || 'Apodaca')) return;
         if (!matchFecha(m.fecha || m.timestamp)) return;
         const monto = Number(m.costo_total) || (Number(m.costo_unitario || 0) * Number(m.cantidad || 1)) || 0;
         if (monto <= 0) return;
-        const esPrevM = String(m.tipo_trabajo || '').toLowerCase() === 'preventivo';
+        const esPrevM = esPiezaPreventivaAlmacen(m);
         if (esPrevM) gastoPreventivoTotal += monto;
         else gastoCorrectivoTotal += monto;
         gastoTotal += monto;
@@ -7050,6 +7091,7 @@ async function construirReporteSemanalConsolidado(query = {}) {
 
     const todasTaller = [...unidadesActivas, ...unidadesArch, ...remolques];
     const almMovsSem = (getAlmacenData() || {}).movimientos || [];
+    const almIdxSem = buildAlmacenMovIndex(almMovsSem);
     const foliosVivosDic = new Set(foliosManualDic);
     const unidadFechaPrevVivos = new Set(unidadFechaPrevManual);
     const unidadPrevFechasList = [];
@@ -7093,22 +7135,23 @@ async function construirReporteSemanalConsolidado(query = {}) {
             pzsRaw.forEach(pz => {
                 if (!pz) return;
                 if (pz.id && seenServExtIdsSem.has(String(pz.id).trim())) return;
+                const resPz = resolverMontoPiezaDesdeAlmacen(pz, almIdxSem);
+                if (resPz.skip || resPz.monto <= 0) return;
                 const fPzISO = normalizarFechaISO_Gasto(pz.fecha_recepcion || pz.fecha_instalacion || pz.fecha_solicitud || fechaCardRaw);
                 if (!fPzISO || fPzISO < '2026-12-01') return;
-                const montoPz = Number(pz.costo_total) || (Number(pz.precio_unitario || 0) * Number(pz.cantidad || 1)) || 0;
-                if (montoPz <= 0) return;
+                const montoPz = resPz.monto;
 
                 if (!porFechaMap.has(fPzISO)) porFechaMap.set(fPzISO, { prev: 0, corr: 0, pzs: [] });
                 const grp = porFechaMap.get(fPzISO);
-                const esPrevPz = pz.tipo_trabajo === 'preventivo' || String(u.tipo_procedimiento || '').toLowerCase() === 'preventivo';
+                const esPrevPz = esPiezaPreventivaAlmacen(pz, u);
                 if (esPrevPz) grp.prev += montoPz;
                 else grp.corr += montoPz;
                 grp.pzs.push({
                     descripcion: pz.descripcion || pz.numero_parte || 'Refacción',
                     numero_parte: pz.numero_parte || '',
-                    cantidad: Number(pz.cantidad) || 1,
-                    precio_unitario: Number(pz.precio_unitario) || 0,
-                    costo_total: Number(montoPz.toFixed(2)),
+                    cantidad: resPz.cantidad,
+                    precio_unitario: resPz.precioUnit,
+                    costo_total: montoPz,
                     tipo_trabajo: esPrevPz ? 'preventivo' : 'correctivo',
                     fecha_recepcion: fPzISO
                 });
@@ -7244,7 +7287,7 @@ async function construirReporteSemanalConsolidado(query = {}) {
     almMovsSem.forEach(m => {
         if (!m || m.anulado || m.es_servicio) return;
         const tm = String(m.tipo_movimiento || m.tipo || '').toUpperCase();
-        if (tm !== 'SALIDA' && tm !== 'S') return;
+        if (tm !== 'SALIDA' && tm !== 'S' && tm !== 'E/S') return;
         const mId = String(m.id || '').trim();
         if (mId && seenMovIdsSem.has(mId)) return;
         const fIsoM = normalizarFechaISO_Gasto(m.fecha || m.timestamp);
@@ -7259,7 +7302,7 @@ async function construirReporteSemanalConsolidado(query = {}) {
             salidasDirectasMap.set(gKey, { unidad: uKey, fecha: fIsoM, sucursal: m.sucursal || 'Apodaca', folio: folioM, solicitante: m.solicitante || 'Almacén', prev: 0, corr: 0, pzs: [] });
         }
         const grp = salidasDirectasMap.get(gKey);
-        const esPrevM = String(m.tipo_trabajo || '').toLowerCase() === 'preventivo';
+        const esPrevM = esPiezaPreventivaAlmacen(m);
         if (esPrevM) grp.prev += monto; else grp.corr += monto;
         grp.pzs.push({
             descripcion: m.descripcion || m.numero_parte || 'Salida Almacén',
@@ -7277,6 +7320,11 @@ async function construirReporteSemanalConsolidado(query = {}) {
         const mPrevU = Number(grp.prev.toFixed(2));
         const mCorrU = Number(grp.corr.toFixed(2));
         const totU = Number((mPrevU + mCorrU).toFixed(2));
+        if (mPrevU > 0) {
+            unidadFechaPrevVivos.add(`${normUniKey(grp.unidad)}|${grp.fecha}`);
+            const msA = Date.parse(`${grp.fecha}T12:00:00`);
+            if (Number.isFinite(msA)) unidadPrevFechasList.push({ u: normUniKey(grp.unidad), ms: msA });
+        }
         const catP = (mPrevU > 0 && mCorrU > 0) ? 'MIXTO' : (mPrevU > 0 ? 'PREVENTIVO' : 'CORRECTIVO');
         const mes = NUM_TO_MES_NOMBRE[grp.fecha.slice(5, 7)] || 'DICIEMBRE';
         const anio = grp.fecha.slice(0, 4);
@@ -7348,10 +7396,9 @@ async function construirReporteSemanalConsolidado(query = {}) {
         const fechaISO = normalizarFechaISO_Gasto(s.fecha || '');
         if (!fechaISO || fechaISO < '2026-12-01') return;
         const folioExt = String(s.folio || '').trim();
-        if (folioExt && foliosVivosDic.has(folioExt.toUpperCase())) return;
+        if (folioExt && foliosManualDic.has(folioExt.toUpperCase())) return;
         const liveId = `LIVE-EXT-${String(s.id || idx)}`;
         if (idsOverride.has(liveId)) return;
-        if (folioExt) foliosVivosDic.add(folioExt.toUpperCase());
 
         const totalExt = Number(s.subtotal || s.costo || s.costo_unitario || 0);
         const esRescExt = /rescate/i.test(`${s.descripcion || ''} ${s.notas || ''}`);
@@ -7391,56 +7438,7 @@ async function construirReporteSemanalConsolidado(query = {}) {
         });
     });
 
-    // Live Bitácora Preventivos Diésel (>= 2026-12-01) sin duplicar Taller
-    prevBitacora.forEach((b, idx) => {
-        const fechaISO = normalizarFechaISO_Gasto(b.fecha || '');
-        if (!fechaISO || fechaISO < '2026-12-01') return;
-        const uniStr = String(b.unidad || '').trim();
-        if (!uniStr) return;
-        const nk = normUniKey(uniStr);
-        const keyPrev = `${nk}|${fechaISO}`;
-        if (unidadFechaPrevVivos.has(keyPrev) || isDentro4DiasPrev(uniStr, fechaISO)) return;
-        const liveId = `LIVE-PREV-${uniStr}-${fechaISO}-${idx}`;
-        if (idsOverride.has(liveId)) return;
-        unidadFechaPrevVivos.add(keyPrev);
-        const msP = Date.parse(`${fechaISO}T12:00:00`);
-        if (Number.isFinite(msP)) unidadPrevFechasList.push({ u: nk, ms: msP });
-
-        const costoP = Number(b.costo_sin_iva || b.costo_total || b.costo || b.total || 0);
-        const mes = NUM_TO_MES_NOMBRE[fechaISO.slice(5, 7)] || 'DICIEMBRE';
-        const anio = fechaISO.slice(0, 4);
-        const semOp = getSemanaOperativaLunSab(fechaISO);
-
-        todosRegistros.push({
-            id: liveId,
-            categoria: 'PREVENTIVO',
-            ref: `PA26-D${String(seqPrev++).padStart(2, '0')}`,
-            mes,
-            mes_key: `${anio}-${fechaISO.slice(5, 7)}`,
-            anio,
-            semana_num: semOp.num,
-            semana_rango: semOp.rango,
-            semana_key: semOp.key,
-            semana_label: semOp.label,
-            folio: '',
-            fecha: fechaISO,
-            economico: uniStr,
-            operador: String(b.operador || ''),
-            tipo_servicio: String(b.tipo || 'preventivo'),
-            status: 'listo',
-            fecha_compromiso: fechaISO,
-            responsable: String(b.responsable || b.registrado_por || 'Taller'),
-            ubicacion: String(b.ubicacion || b.sucursal || 'Apodaca'),
-            proveedores: costoP > 0 ? [{ proveedor: 'inventario / servicio', factura: '', subtotal: costoP }] : [],
-            piezas: (b.km_actual || b.km_realizado) ? `KM ${Number(b.km_actual || b.km_realizado).toLocaleString('es-MX')}` : '',
-            cantidad: 1,
-            total: Number(costoP.toFixed(2)),
-            diagnostico: String(b.observaciones || b.comentarios || b.servicio || 'Mantenimiento Preventivo'),
-            comentarios: String(b.marca ? `${b.marca} ${b.tracto || ''}`.trim() : ''),
-            origen: 'live_diesel_prev',
-            editable: true
-        });
-    });
+    // Bitácora Diésel (>= 2026-12-01): solo informativa en módulo Preventivos; costos financieros reales provienen 100% de Almacén para mantener homogeneidad entre reportes.
 
     const mapOrigenLabel = {
         excel_historico: 'Histórico Jul–Nov',
@@ -9357,6 +9355,7 @@ app.get('/api/taller/reportes/costos', (req, res) => {
 
     const almData = getAlmacenData();
     const almMovs = Array.isArray(almData.movimientos) ? almData.movimientos : [];
+    const almIdxCostos = buildAlmacenMovIndex(almMovs);
     const unidades = getUnidades();
     const archivadas = getUnidadesArchivadas();
     const remolques = getRemolques();
@@ -9410,19 +9409,20 @@ app.get('/api/taller/reportes/costos', (req, res) => {
         u.piezas.forEach(pz => {
           if (pz.id && seenServExtIds.has(String(pz.id).trim())) return;
           if (pz.id) seenMovIds.add(String(pz.id).trim());
+          const resPz = resolverMontoPiezaDesdeAlmacen(pz, almIdxCostos);
+          if (resPz.skip || resPz.monto <= 0) return;
           const fPzRaw = pz.fecha_recepcion || pz.fecha_instalacion || pz.fecha_solicitud || fechaU;
           const fPzIso = normalizarFechaISO_Gasto(fPzRaw);
           if (fPzIso && fPzIso >= desde && fPzIso <= hasta) {
-            const monto = Number(pz.costo_total) || (Number(pz.precio_unitario || 0) * Number(pz.cantidad || 1)) || 0;
-            if (monto <= 0) return;
-            const esPrev = pz.tipo_trabajo === 'preventivo' || u.tipo_procedimiento === 'preventivo';
+            const monto = resPz.monto;
+            const esPrev = esPiezaPreventivaAlmacen(pz, u);
             const cat = esPrev ? 'preventivo' : 'correctivo';
 
             if (esPrev) totalPreventivo += monto;
             else totalCorrectivo += monto;
 
             totalRefaccionesMonto += monto;
-            totalPiezasCount += (Number(pz.cantidad) || 1);
+            totalPiezasCount += resPz.cantidad;
             sumarADia(fPzIso, monto, cat);
 
             const desc = pz.descripcion || 'Refacción de Taller';
@@ -9435,14 +9435,14 @@ app.get('/api/taller/reportes/costos', (req, res) => {
               tipo: esPrev ? 'Preventivo' : 'Correctivo',
               subtipo: 'Refacción Almacén',
               categoria: esPrev ? 'Mantenimiento Preventivo' : 'Mantenimiento Correctivo',
-              descripcion: `${desc} (x${pz.cantidad || 1})`,
+              descripcion: `${desc} (x${resPz.cantidad})`,
               concepto: desc,
               numero_parte: pz.numero_parte || '-',
-              cantidad: pz.cantidad || 1,
-              refaccionesCosto: Math.round(monto * 100) / 100,
+              cantidad: resPz.cantidad,
+              refaccionesCosto: monto,
               manoObraCosto: 0,
-              costo: Math.round(monto * 100) / 100,
-              total: Math.round(monto * 100) / 100,
+              costo: monto,
+              total: monto,
               responsable: pz.solicitante || u.operador || 'Taller'
             });
           }
@@ -9518,7 +9518,7 @@ app.get('/api/taller/reportes/costos', (req, res) => {
     almMovs.forEach(m => {
       if (!m || m.anulado || m.es_servicio) return;
       const tipoM = String(m.tipo_movimiento || m.tipo || '').toUpperCase();
-      if (tipoM !== 'SALIDA' && tipoM !== 'S') return;
+      if (tipoM !== 'SALIDA' && tipoM !== 'S' && tipoM !== 'E/S') return;
       const mId = String(m.id || '').trim();
       if (mId && seenMovIds.has(mId)) return;
       if (!matchSucursal(m.sucursal || m.almacen || 'Apodaca')) return;
@@ -9527,7 +9527,7 @@ app.get('/api/taller/reportes/costos', (req, res) => {
       const fIsoM = normalizarFechaISO_Gasto(m.fecha || m.timestamp);
       if (!fIsoM || fIsoM < desde || fIsoM > hasta) return;
 
-      const esPrev = String(m.tipo_trabajo || '').toLowerCase() === 'preventivo';
+      const esPrev = esPiezaPreventivaAlmacen(m);
       if (esPrev) totalPreventivo += monto;
       else totalCorrectivo += monto;
 

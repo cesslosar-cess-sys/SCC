@@ -4930,7 +4930,7 @@ app.get('/api/reportes', (req, res) => {
       const itemCat = store.catalog[m.id_pieza] ||
         Object.values(store.catalog).find(p => p.numero_parte === m.numero_parte) || {};
 
-      const precioUnit = Number(itemCat.precio_unitario || m.costo_unitario || 0);
+      const precioUnit = Number(m.costo_unitario || m.precio_unitario || itemCat.precio_unitario || 0);
       const rack = itemCat.rack || 'Sin Rack';
       const fechaKey = m.fecha || 'Sin Fecha';
 
