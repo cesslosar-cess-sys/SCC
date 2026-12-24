@@ -1491,10 +1491,13 @@ function saveUnidades(incomingUnidades, autor = 'Sistema') {
         if (u.estado === 'considerar' && !u.forzar_reincorporacion) return;
         const archIdx = archivadas.findIndex(a => String(a.id).trim().toUpperCase() === k);
         if (archIdx !== -1) {
-            if (u.reincorporada || (!u.archivada && ['proceso', 'mayor', 'listo'].includes(u.estado))) {
+            if (u.reincorporada === true || u.forzar_reincorporacion === true) {
                 archivadas.splice(archIdx, 1);
                 archivadasModificadas = true;
-                console.log(`[CESS Taller] Unidad ${k} reincorporada de archivadas.`);
+                if (dbERP && typeof dbERP.eliminarUnidadArchivadaTaller === 'function') {
+                    dbERP.eliminarUnidadArchivadaTaller(u.id).catch(() => {});
+                }
+                console.log(`[CESS Taller] Unidad ${k} reincorporada explícitamente de archivadas.`);
             }
         }
     });
@@ -1655,6 +1658,11 @@ function getBitacoras() {
 
 function saveBitacoras(bitacoras) {
     fs.writeFileSync(BITACORAS_FILE, JSON.stringify(bitacoras, null, 2), 'utf8');
+    if (dbERP && typeof dbERP.guardarBitacorasTaller === 'function') {
+        dbERP.guardarBitacorasTaller(bitacoras).catch(e => {
+            console.error('[ERP DB Save Bitacoras Error]:', e.message);
+        });
+    }
 }
 
 // --- GESTIÓN DE JORNADA DIARIA & ROLLOVER DE MEDIANOCHE ---
@@ -2028,6 +2036,9 @@ app.post('/api/unidad/:id', (req, res, next) => {
             if (!updates.archivada && updates.estado !== 'archivada' && updates.estado !== 'liberada') {
                 const unidadArch = archivadas.splice(archIdx, 1)[0];
                 saveUnidadesArchivadas(archivadas);
+                if (dbERP && typeof dbERP.eliminarUnidadArchivadaTaller === 'function') {
+                    dbERP.eliminarUnidadArchivadaTaller(unitId).catch(() => {});
+                }
                 
                 // Si la unidad reingresa a taller con un nuevo folio, no arrastrar refacciones anteriores
                 const esNuevoFolio = updates.folio_almacen && String(updates.folio_almacen).trim() !== String(unidadArch.folio_almacen || '').trim();
@@ -2036,6 +2047,7 @@ app.post('/api/unidad/:id', (req, res, next) => {
                     ...unidadArch,
                     ...updates,
                     archivada: false,
+                    reincorporada: true,
                     estado: updates.estado || 'proceso',
                     fecha_ingreso: updates.fecha_ingreso || ahoraIso,
                     fecha_listo: (updates.estado === 'listo') ? (updates.fecha_listo || ahoraIso) : null,
@@ -2818,11 +2830,21 @@ app.get('/api/unidades/archivadas', async (req, res) => {
     res.json({ success: true, count: archivadas.length, archivadas });
 });
 
-app.post('/api/unidad/:id/liberar', (req, res) => {
+app.post('/api/unidad/:id/liberar', async (req, res) => {
     const unitId = String(req.params.id).trim();
     const { motivo, notas, km_salida, folio, folio_almacen, orden_mantenimiento } = req.body || {};
     let unidades = getUnidades();
-    const idx = unidades.findIndex(u => String(u.id).trim() === unitId);
+    let idx = unidades.findIndex(u => String(u.id).trim() === unitId);
+
+    if (idx === -1 && dbERP && typeof dbERP.obtenerUnidadesTaller === 'function') {
+        try {
+            const pgUnits = await dbERP.obtenerUnidadesTaller();
+            if (Array.isArray(pgUnits) && pgUnits.length > 0) {
+                unidades = pgUnits;
+                idx = unidades.findIndex(u => String(u.id).trim() === unitId);
+            }
+        } catch (e) {}
+    }
 
     if (idx === -1) {
         return res.status(404).json({ error: `Unidad ${unitId} no encontrada en el tablero activo` });
@@ -2858,6 +2880,7 @@ app.post('/api/unidad/:id/liberar', (req, res) => {
     });
 
     unidad.archivada = true;
+    unidad.reincorporada = false;
     unidad.estado = 'listo';
     if (!unidad.fecha_listo) unidad.fecha_listo = new Date().toISOString();
     unidad.fecha_salida = fechaSalida;
@@ -2867,12 +2890,52 @@ app.post('/api/unidad/:id/liberar', (req, res) => {
     if (km_salida) unidad.km_salida = km_salida;
 
     let archivadas = getUnidadesArchivadas();
+    if (dbERP && typeof dbERP.obtenerUnidadesArchivadasTaller === 'function') {
+        try {
+            const pgArch = await dbERP.obtenerUnidadesArchivadasTaller();
+            if (Array.isArray(pgArch) && pgArch.length > 0) {
+                const archMap = new Map();
+                pgArch.forEach(a => { if (a && a.id) archMap.set(String(a.id).trim().toUpperCase(), a); });
+                archivadas.forEach(a => {
+                    if (a && a.id && !archMap.has(String(a.id).trim().toUpperCase())) {
+                        archMap.set(String(a.id).trim().toUpperCase(), a);
+                    }
+                });
+                archivadas = Array.from(archMap.values());
+            }
+        } catch (e) {}
+    }
+
     const archIdx = archivadas.findIndex(a => String(a.id).trim() === unitId);
     if (archIdx >= 0) {
         archivadas[archIdx] = { ...archivadas[archIdx], ...unidad };
     } else {
         archivadas.unshift(unidad);
     }
+
+    if (dbERP && dbERP.pool && dbERP.isPostgresAvailable && dbERP.isPostgresAvailable()) {
+        try {
+            await dbERP.pool.query(
+                `UPDATE taller_unidades
+                 SET archivada = true,
+                     estado = $2,
+                     fecha_listo = COALESCE(fecha_listo, $3),
+                     fecha_salida = $4,
+                     hora_salida = $5,
+                     motivo_salida = $6,
+                     notas_salida = $7,
+                     avances = $8,
+                     historial = $9,
+                     datos_extra = COALESCE(datos_extra, '{}'::jsonb) || '{"reincorporada": false}'::jsonb,
+                     updated_at = CURRENT_TIMESTAMP
+                 WHERE id = $1;`,
+                [unitId, unidad.estado, unidad.fecha_listo, fechaSalida, horaSalida, unidad.motivo_salida, unidad.notas_salida, JSON.stringify(unidad.avances), JSON.stringify(unidad.historial)]
+            );
+        } catch (e) {
+            console.error('[Liberar DB Error]:', e.message);
+        }
+    }
+
     saveUnidadesArchivadas(archivadas);
 
     // CANDADO 2: Marcar liberación en Almacén y verificar salidas registradas
@@ -2908,11 +2971,6 @@ app.post('/api/unidad/:id/liberar', (req, res) => {
     }
 
     // Retirar del tablero activo
-    // Actualizar inmediatamente en PostgreSQL como archivada
-    if (dbERP && dbERP.pool && dbERP.isPostgresAvailable) {
-        dbERP.pool.query('UPDATE taller_unidades SET archivada = true, updated_at = CURRENT_TIMESTAMP WHERE id = $1', [unitId]).catch(e => console.error('[Liberar DB Error]:', e.message));
-    }
-
     unidades.splice(idx, 1);
     saveUnidades(unidades);
 
@@ -2954,6 +3012,7 @@ app.post('/api/unidad/:id/reincorporar', (req, res) => {
 
     const unidad = archivadas[idx];
     unidad.archivada = false;
+    unidad.reincorporada = true;
     unidad.estado = unidad.estado || 'proceso';
 
     const fechaReinc = getMxDateSlash();
@@ -2975,6 +3034,9 @@ app.post('/api/unidad/:id/reincorporar', (req, res) => {
     }
     archivadas.splice(idx, 1);
     saveUnidadesArchivadas(archivadas);
+    if (dbERP && typeof dbERP.eliminarUnidadArchivadaTaller === 'function') {
+        dbERP.eliminarUnidadArchivadaTaller(unitId).catch(() => {});
+    }
     saveUnidades(unidades);
 
     res.json({ success: true, mensaje: `Unidad ${unitId} reincorporada al tablero`, unidad });
@@ -3198,8 +3260,19 @@ app.post('/api/sincronizar-excel', (req, res) => {
 });
 
 // 8. Historial de Bitácoras Pasadas (Snapshots)
-app.get('/api/bitacoras', (req, res) => {
-    const bitacoras = getBitacoras();
+app.get('/api/bitacoras', async (req, res) => {
+    let bitacoras = getBitacoras();
+    if (dbERP && typeof dbERP.obtenerBitacorasTaller === 'function') {
+        try {
+            const pgBits = await dbERP.obtenerBitacorasTaller();
+            if (Array.isArray(pgBits) && pgBits.length > 0) {
+                const map = new Map();
+                bitacoras.forEach(b => { if (b && b.fecha) map.set(String(b.fecha), b); });
+                pgBits.forEach(b => { if (b && b.fecha) map.set(String(b.fecha), b); });
+                bitacoras = Array.from(map.values()).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+            }
+        } catch (e) {}
+    }
     res.json({ success: true, data: bitacoras });
 });
 
@@ -9788,37 +9861,44 @@ app.listen(PORT, '0.0.0.0', () => {
     console.log('================================================================');
     iniciarTunelAutomatico();
 
-    // Sincronizaciones automáticas iniciales con PostgreSQL ERP
-    if (dbERP && typeof dbERP.sincronizarTodoHaciaDisco === 'function') {
-        dbERP.sincronizarTodoHaciaDisco(__dirname).then(() => {
-            console.log('[ERP Sync] Datos descargados desde PostgreSQL a disco.');
-            if (almacenAppModule && typeof almacenAppModule.reloadStore === 'function') {
-                almacenAppModule.reloadStore();
-                console.log('[ERP Sync] Almacén reloadStore ejecutado con éxito.');
-            }
-            if (almacenAppModule && typeof almacenAppModule.syncFromDatabase === 'function') {
-                almacenAppModule.syncFromDatabase().then(() => {
+    // Sincronizaciones automáticas iniciales ordenadas: PostgreSQL primero (fuente autoritativa) -> luego Firestore / Almacén
+    (async () => {
+        let pgSynced = false;
+        if (dbERP && typeof dbERP.sincronizarTodoHaciaDisco === 'function') {
+            try {
+                pgSynced = await dbERP.sincronizarTodoHaciaDisco(__dirname);
+                console.log('[ERP Sync] Datos descargados desde PostgreSQL a disco.');
+                if (almacenAppModule && typeof almacenAppModule.reloadStore === 'function') {
+                    almacenAppModule.reloadStore();
+                    console.log('[ERP Sync] Almacén reloadStore ejecutado con éxito.');
+                }
+                if (almacenAppModule && typeof almacenAppModule.syncFromDatabase === 'function') {
+                    await almacenAppModule.syncFromDatabase();
                     console.log('[ERP Sync] Almacén sincronizado con PostgreSQL con éxito.');
-                });
+                }
+            } catch (err) {
+                console.error('[ERP Sync] Error en sincronización inicial hacia disco:', err.message);
             }
-        }).catch(err => {
-            console.error('[ERP Sync] Error en sincronización inicial hacia disco:', err.message);
-        });
-    }
+        }
 
-    // Sincronizaciones automáticas iniciales con Firestore
-    if (cloudSync && typeof cloudSync.syncAllFromCloudToDisk === 'function') {
-        cloudSync.syncAllFromCloudToDisk(__dirname).then(() => {
-            console.log(' [CloudSync] Arranque sincronizado con Google Cloud Firestore.');
-            if (almacenAppModule && typeof almacenAppModule.reloadStore === 'function') {
-                almacenAppModule.reloadStore();
+        if (cloudSync && typeof cloudSync.syncAllFromCloudToDisk === 'function') {
+            try {
+                await cloudSync.syncAllFromCloudToDisk(__dirname, { skipTallerUnits: pgSynced });
+                console.log(' [CloudSync] Arranque sincronizado con Google Cloud Firestore.');
+                if (pgSynced) {
+                    const cleanUnits = getUnidades();
+                    const cleanArch = getUnidadesArchivadas();
+                    if (typeof cloudSync.pushTallerData === 'function') cloudSync.pushTallerData(cleanUnits).catch(() => {});
+                    if (typeof cloudSync.pushTallerArchivadas === 'function') cloudSync.pushTallerArchivadas(cleanArch).catch(() => {});
+                }
+                if (almacenAppModule && typeof almacenAppModule.reloadStore === 'function') {
+                    almacenAppModule.reloadStore();
+                }
+            } catch (err) {
+                console.error(' [CloudSync] Error en sincronización inicial:', err.message);
             }
-        }).catch(err => {
-            console.error(' [CloudSync] Error en sincronización inicial:', err.message);
-        });
-    }
+        }
 
-    setTimeout(async () => {
         try { sincronizarFoliosConAlmacen('Inicio Servidor'); } catch(e) {}
         try {
             if (dbERP && typeof dbERP.obtenerPreventivosSnapshot === 'function') {
@@ -9829,7 +9909,7 @@ app.listen(PORT, '0.0.0.0', () => {
             }
         } catch(e) {}
         try { sincronizarPreventivosConFirestore(false); } catch(e) {}
-    }, 1500);
+    })();
 
     // Respaldo periódico conservador (cada 10 minutos) para proteger la cuota gratuita de Firebase Spark (50k/día)
     // Los cambios inmediatos entran en vivo vía Firebase SDK del cliente (/api/preventivos/sync-snapshot) y SSE.

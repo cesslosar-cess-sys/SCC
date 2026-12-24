@@ -356,10 +356,11 @@ async function pushRemolquesData(remolques) {
 /**
  * Sincronización Inicial: Compara y descarga de Firestore a disco local si la nube tiene datos más completos
  */
-async function syncAllFromCloudToDisk(baseDir) {
+async function syncAllFromCloudToDisk(baseDir, opts = {}) {
   if (!isCloudEnabled()) return false;
 
   const rootDir = baseDir || __dirname;
+  const skipTallerUnits = Boolean(opts && opts.skipTallerUnits);
   console.log(' [CloudSync] Verificando sincronización de arranque con Firestore...');
 
   try {
@@ -397,15 +398,15 @@ async function syncAllFromCloudToDisk(baseDir) {
     // 2. Sincronizar Taller
     const cloudTaller = await pullTallerData();
     if (cloudTaller) {
-      if (Array.isArray(cloudTaller.unidades)) {
+      if (!skipTallerUnits && Array.isArray(cloudTaller.unidades)) {
         const tallerFile = path.join(rootDir, 'taller_db.json');
         fs.writeFileSync(tallerFile, JSON.stringify(cloudTaller.unidades, null, 2), 'utf8');
         console.log(` [CloudSync] Taller hidratado en disco local con ${cloudTaller.unidades.length} unidades activas.`);
       }
-      if (Array.isArray(cloudTaller.archivadas)) {
+      if (!skipTallerUnits && Array.isArray(cloudTaller.archivadas)) {
         fs.writeFileSync(path.join(rootDir, 'taller_unidades_archivadas.json'), JSON.stringify(cloudTaller.archivadas, null, 2), 'utf8');
       }
-      if (Array.isArray(cloudTaller.bitacoras)) {
+      if (!skipTallerUnits && Array.isArray(cloudTaller.bitacoras)) {
         fs.writeFileSync(path.join(rootDir, 'taller_bitacoras_historico.json'), JSON.stringify(cloudTaller.bitacoras, null, 2), 'utf8');
       }
       if (Array.isArray(cloudTaller.remolques)) {

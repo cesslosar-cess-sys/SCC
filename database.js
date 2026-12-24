@@ -813,7 +813,8 @@ async function guardarUnidadesTaller(unidades) {
                         costo_externo: Number(u.costo_externo) || 0,
                         proveedores_detalle: Array.isArray(u.proveedores_detalle) ? u.proveedores_detalle : null,
                         operador: u.operador || null,
-                        responsable: u.responsable || null
+                        responsable: u.responsable || null,
+                        reincorporada: Boolean(u.reincorporada)
                     };
                     await client.query(`
                         INSERT INTO taller_unidades 
@@ -821,9 +822,9 @@ async function guardarUnidadesTaller(unidades) {
                         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, CURRENT_TIMESTAMP)
                         ON CONFLICT (id) DO UPDATE SET
                             sucursal = EXCLUDED.sucursal,
-                            estado = EXCLUDED.estado,
-                            defecto = EXCLUDED.defecto,
-                            reporte = EXCLUDED.reporte,
+                            estado = CASE WHEN taller_unidades.archivada = true AND EXCLUDED.estado <> 'considerar' AND COALESCE((EXCLUDED.datos_extra->>'reincorporada')::boolean, false) = false THEN taller_unidades.estado ELSE EXCLUDED.estado END,
+                            defecto = CASE WHEN taller_unidades.archivada = true AND EXCLUDED.estado <> 'considerar' AND COALESCE((EXCLUDED.datos_extra->>'reincorporada')::boolean, false) = false THEN taller_unidades.defecto ELSE EXCLUDED.defecto END,
+                            reporte = CASE WHEN taller_unidades.archivada = true AND EXCLUDED.estado <> 'considerar' AND COALESCE((EXCLUDED.datos_extra->>'reincorporada')::boolean, false) = false THEN taller_unidades.reporte ELSE EXCLUDED.reporte END,
                             notas = EXCLUDED.notas,
                             costo = EXCLUDED.costo,
                             costo_refacciones = EXCLUDED.costo_refacciones,
@@ -833,7 +834,7 @@ async function guardarUnidadesTaller(unidades) {
                             folio_almacen = EXCLUDED.folio_almacen,
                             fecha_ingreso = COALESCE(EXCLUDED.fecha_ingreso, taller_unidades.fecha_ingreso),
                             fecha_listo = EXCLUDED.fecha_listo,
-                            archivada = EXCLUDED.archivada,
+                            archivada = CASE WHEN EXCLUDED.estado = 'considerar' OR COALESCE((EXCLUDED.datos_extra->>'reincorporada')::boolean, false) = true THEN false WHEN taller_unidades.archivada = true THEN true ELSE EXCLUDED.archivada END,
                             avances = EXCLUDED.avances,
                             piezas = EXCLUDED.piezas,
                             historial = EXCLUDED.historial,
@@ -1722,10 +1723,29 @@ async function guardarAlmacenData(almData) {
 async function sincronizarTodoHaciaDisco(rootDir = __dirname) {
     if (!isPostgresAvailable || !pool) return false;
     try {
+        await aplicarDepuracionFantasmas20261224(rootDir).catch(() => false);
         const unidades = await obtenerUnidadesTaller();
         if (Array.isArray(unidades) && unidades.length > 0) {
             fs.writeFileSync(path.join(rootDir, 'taller_db.json'), JSON.stringify(unidades, null, 2), 'utf8');
             console.log(`[ERP Sync] ${unidades.length} unidades actualizadas desde PostgreSQL a disco local.`);
+        }
+        try {
+            const pgBits = await obtenerBitacorasTaller();
+            if (Array.isArray(pgBits) && pgBits.length > 0) {
+                const bitFile = path.join(rootDir, 'taller_bitacoras_historico.json');
+                let diskBits = [];
+                if (fs.existsSync(bitFile)) {
+                    try { diskBits = JSON.parse(fs.readFileSync(bitFile, 'utf8')) || []; } catch(e) {}
+                }
+                const byFecha = new Map();
+                diskBits.forEach(b => { if (b && b.fecha) byFecha.set(String(b.fecha), b); });
+                pgBits.forEach(b => { if (b && b.fecha) byFecha.set(String(b.fecha), b); });
+                const mergedBits = Array.from(byFecha.values()).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+                fs.writeFileSync(bitFile, JSON.stringify(mergedBits, null, 2), 'utf8');
+                console.log(`[ERP Sync] ${mergedBits.length} bitácoras diarias sincronizadas desde PostgreSQL.`);
+            }
+        } catch (eBit) {
+            console.warn('[ERP Sync] Error al descargar bitácoras:', eBit.message);
         }
         const remolques = await obtenerRemolquesTaller();
         if (Array.isArray(remolques) && remolques.length > 0) {
@@ -1937,10 +1957,6 @@ async function guardarUnidadesArchivadasTaller(archivadas) {
                         `, params);
                     }
                 }
-                const archIds = archivadas.map(u => String(u.id));
-                if (archIds.length > 0) {
-                    await client.query('DELETE FROM taller_unidades_archivadas WHERE NOT (id = ANY($1));', [archIds]);
-                }
                 await client.query('COMMIT');
                 return true;
             } catch (err) {
@@ -1952,6 +1968,240 @@ async function guardarUnidadesArchivadasTaller(archivadas) {
         } catch(e) {}
     }
     return true;
+}
+
+async function eliminarUnidadArchivadaTaller(unitId) {
+    if (!unitId || !isPostgresAvailable || !pool) return false;
+    try {
+        await pool.query('DELETE FROM taller_unidades_archivadas WHERE TRIM(UPPER(id)) = TRIM(UPPER($1));', [String(unitId)]);
+        return true;
+    } catch (e) {
+        console.error('[PostgreSQL Delete Archivada Error]:', e.message);
+        return false;
+    }
+}
+
+async function obtenerBitacorasTaller() {
+    if (isPostgresAvailable && pool) {
+        try {
+            const res = await pool.query('SELECT * FROM taller_bitacoras ORDER BY fecha DESC, created_at DESC;');
+            if (res.rows.length > 0) {
+                return res.rows.map(r => ({
+                    id: r.id,
+                    fecha: r.fecha,
+                    hora: r.hora,
+                    titulo: r.titulo,
+                    responsable: r.responsable,
+                    resumen: r.resumen || {},
+                    notas_cierre: r.notas_cierre || '',
+                    movimientos: Array.isArray(r.movimientos) ? r.movimientos : [],
+                    unidades: Array.isArray(r.unidades) ? r.unidades : []
+                }));
+            }
+        } catch (e) {
+            console.warn('[PostgreSQL Read Bitacoras Error]:', e.message);
+        }
+    }
+    return null;
+}
+
+async function guardarBitacorasTaller(bitacoras) {
+    if (!Array.isArray(bitacoras) || bitacoras.length === 0) return false;
+    if (isPostgresAvailable && pool) {
+        const client = await pool.connect();
+        try {
+            await client.query('BEGIN');
+            for (const b of bitacoras) {
+                if (!b || !b.fecha) continue;
+                const bid = String(b.id || `snap_${String(b.fecha).replace(/-/g, '')}_2359`);
+                await client.query(`
+                    INSERT INTO taller_bitacoras
+                    (id, fecha, hora, titulo, responsable, resumen, notas_cierre, movimientos, unidades)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+                    ON CONFLICT (id) DO UPDATE SET
+                        fecha = EXCLUDED.fecha,
+                        hora = EXCLUDED.hora,
+                        titulo = EXCLUDED.titulo,
+                        responsable = EXCLUDED.responsable,
+                        resumen = EXCLUDED.resumen,
+                        notas_cierre = EXCLUDED.notas_cierre,
+                        movimientos = EXCLUDED.movimientos,
+                        unidades = EXCLUDED.unidades;
+                `, [
+                    bid,
+                    String(b.fecha),
+                    String(b.hora || '23:59:59'),
+                    b.titulo || '',
+                    b.responsable || '',
+                    JSON.stringify(b.resumen || {}),
+                    b.notas_cierre || '',
+                    JSON.stringify(Array.isArray(b.movimientos) ? b.movimientos : []),
+                    JSON.stringify(Array.isArray(b.unidades) ? b.unidades : [])
+                ]);
+            }
+            await client.query('COMMIT');
+            return true;
+        } catch (err) {
+            await client.query('ROLLBACK');
+            console.error('[PostgreSQL Save Bitacoras Error]:', err.message);
+        } finally {
+            client.release();
+        }
+    }
+    return false;
+}
+
+async function aplicarDepuracionFantasmas20261224(rootDir = __dirname) {
+    if (!isPostgresAvailable || !pool) return false;
+    const CLAVE_MIGRACION = 'taller_depuracion_fantasmas_20261224';
+    const client = await pool.connect();
+    try {
+        const chk = await client.query('SELECT valor FROM diesel_config WHERE clave = $1;', [CLAVE_MIGRACION]);
+        if (chk.rows.length > 0 && chk.rows[0].valor === 'DONE') {
+            return false;
+        }
+
+        await client.query('BEGIN');
+
+        // 1. Retirar del tablero activo las 8 unidades fantasma confirmadas (sin estampar fecha de salida falsa de hoy)
+        const fantasmas = {
+            '68': { fecha_salida: '17/11/2026', hora_salida: '05:39 p.m.', motivo_salida: 'Salida previa registrada (#4062) — depurada del tablero' },
+            '83': { fecha_salida: '19/11/2026', hora_salida: '05:44 p.m.', motivo_salida: 'Salida previa registrada (#4077) — depurada del tablero' },
+            '11': { fecha_salida: '10/12/2026', hora_salida: '11:07 a.m.', motivo_salida: 'Salida previa registrada — depurada del tablero' },
+            '30': { fecha_salida: '21/12/2026', hora_salida: '04:26 p.m.', motivo_salida: 'Salida previa registrada (#4214) — depurada del tablero' },
+            '06': { fecha_salida: '1/12/2026', hora_salida: '', motivo_salida: 'Unidad en ruta (Puebla) — depurada del tablero' },
+            '008': { fecha_salida: '', hora_salida: '', motivo_salida: 'Unidad en ruta (Querétaro) — depurada del tablero' },
+            '2505': { fecha_salida: '4/12/2026', hora_salida: '', motivo_salida: 'Unidad en ruta tras PM del 04/12 — depurada del tablero' },
+            '80': { fecha_salida: '21/12/2026', hora_salida: '', motivo_salida: 'Unidad en ruta (Querétaro) — depurada del tablero' }
+        };
+
+        for (const [uid, meta] of Object.entries(fantasmas)) {
+            const resU = await client.query('SELECT * FROM taller_unidades WHERE id = $1 LIMIT 1;', [uid]);
+            if (resU.rows.length > 0) {
+                const row = resU.rows[0];
+                // Resguardar si recibió un ingreso/evento nuevo real el 24/12/2026 o posterior
+                const histStr = JSON.stringify(row.historial || []);
+                const avStr = JSON.stringify(row.avances || []);
+                const ingresoStr = String(row.fecha_ingreso || '');
+                const esNuevaHoy = ingresoStr.includes('2026-12-24') || histStr.includes('24/12/2026') || avStr.includes('24/12/2026');
+                if (!esNuevaHoy && row.archivada === false) {
+                    await client.query(`
+                        UPDATE taller_unidades
+                        SET archivada = true,
+                            fecha_salida = $2,
+                            hora_salida = $3,
+                            motivo_salida = $4,
+                            updated_at = CURRENT_TIMESTAMP
+                        WHERE id = $1;
+                    `, [uid, meta.fecha_salida, meta.hora_salida, meta.motivo_salida]);
+
+                    await client.query(`
+                        INSERT INTO taller_unidades_archivadas
+                        (id, sucursal, estado, defecto, reporte, notas, costo, costo_refacciones, costo_preventivo, costo_correctivo, tipo_procedimiento, folio_almacen, fecha_ingreso, fecha_listo, fecha_salida, hora_salida, motivo_salida, notas_salida, km_salida, avances, piezas, historial, datos_extra, updated_at)
+                        VALUES ($1, $2, 'listo', $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, CURRENT_TIMESTAMP)
+                        ON CONFLICT (id) DO UPDATE SET
+                            folio_almacen = COALESCE(EXCLUDED.folio_almacen, taller_unidades_archivadas.folio_almacen),
+                            fecha_salida = EXCLUDED.fecha_salida,
+                            hora_salida = EXCLUDED.hora_salida,
+                            motivo_salida = EXCLUDED.motivo_salida,
+                            avances = EXCLUDED.avances,
+                            piezas = EXCLUDED.piezas,
+                            historial = EXCLUDED.historial,
+                            updated_at = CURRENT_TIMESTAMP;
+                    `, [
+                        uid, row.sucursal || 'Apodaca', row.defecto || '', row.reporte || '', row.notas || '',
+                        Number(row.costo) || 0, Number(row.costo_refacciones) || 0, Number(row.costo_preventivo) || 0, Number(row.costo_correctivo) || 0,
+                        row.tipo_procedimiento || 'correctivo', row.folio_almacen || null, row.fecha_ingreso || null, row.fecha_listo || null,
+                        meta.fecha_salida, meta.hora_salida, meta.motivo_salida, row.notas_salida || '',
+                        row.km_salida || null,
+                        JSON.stringify(row.avances || []), JSON.stringify(row.piezas || []), JSON.stringify(row.historial || []), JSON.stringify(row.datos_extra || {})
+                    ]);
+                }
+            }
+        }
+
+        // 2. Revertir sello falso del 23/12/2026 en las 5 unidades liberadas manualmente ese día (75, 94, 41, 48, 81)
+        const correcciones23 = {
+            '75': { fecha_salida: '19/11/2026', hora_salida: '09:42 p.m.', motivo_salida: 'Salida previa registrada (#4110) — corregida sin fecha del 23/12' },
+            '94': { fecha_salida: '21/11/2026', hora_salida: '06:46 p.m.', motivo_salida: 'Salida previa registrada (#4117) — corregida sin fecha del 23/12' },
+            '41': { fecha_salida: '11/12/2026', hora_salida: '', motivo_salida: 'Salida previa (corregida, no salió el 23/12/2026)' },
+            '48': { fecha_salida: '17/12/2026', hora_salida: '', motivo_salida: 'Salida previa (corregida, no salió el 23/12/2026)' },
+            '81': { fecha_salida: '', hora_salida: '', motivo_salida: 'Salida previa (corregida, no salió el 23/12/2026)' }
+        };
+
+        const limpiarRegistros23 = (avancesArr, histArr) => {
+            const avLimpios = (Array.isArray(avancesArr) ? avancesArr : []).filter(a => {
+                if (!a) return false;
+                const f = String(a.fecha || '').trim();
+                const txt = String(a.texto || '').toLowerCase();
+                return !(f === '23/12/2026' && txt.includes('unidad liberada de taller'));
+            });
+            const histLimpios = (Array.isArray(histArr) ? histArr : []).filter(h => {
+                if (!h) return false;
+                const f = String(h.fecha || '').trim();
+                const t = String(h.tipo || '');
+                return !(f.startsWith('23/12/2026') && t === 'liberacion');
+            });
+            return { avLimpios, histLimpios };
+        };
+
+        for (const [uid, meta] of Object.entries(correcciones23)) {
+            const resU = await client.query('SELECT avances, historial, folio_almacen FROM taller_unidades WHERE id = $1 LIMIT 1;', [uid]);
+            if (resU.rows.length > 0) {
+                const { avLimpios, histLimpios } = limpiarRegistros23(resU.rows[0].avances, resU.rows[0].historial);
+                await client.query(`
+                    UPDATE taller_unidades
+                    SET archivada = true,
+                        fecha_salida = $2,
+                        hora_salida = $3,
+                        motivo_salida = $4,
+                        avances = $5,
+                        historial = $6,
+                        updated_at = CURRENT_TIMESTAMP
+                    WHERE id = $1;
+                `, [uid, meta.fecha_salida, meta.hora_salida, meta.motivo_salida, JSON.stringify(avLimpios), JSON.stringify(histLimpios)]);
+            }
+
+            const resA = await client.query('SELECT avances, historial FROM taller_unidades_archivadas WHERE id = $1 LIMIT 1;', [uid]);
+            if (resA.rows.length > 0) {
+                const { avLimpios, histLimpios } = limpiarRegistros23(resA.rows[0].avances, resA.rows[0].historial);
+                await client.query(`
+                    UPDATE taller_unidades_archivadas
+                    SET fecha_salida = $2,
+                        hora_salida = $3,
+                        motivo_salida = $4,
+                        avances = $5,
+                        historial = $6,
+                        updated_at = CURRENT_TIMESTAMP
+                    WHERE id = $1;
+                `, [uid, meta.fecha_salida, meta.hora_salida, meta.motivo_salida, JSON.stringify(avLimpios), JSON.stringify(histLimpios)]);
+            }
+
+            await client.query(`
+                UPDATE almacen_folios_taller
+                SET fecha_liberacion = $2,
+                    hora_liberacion = $3,
+                    liberado_por = CASE WHEN liberado_por LIKE 'Taller%' THEN 'Salida previa (corregida)' ELSE liberado_por END
+                WHERE TRIM(unidad) = $1 AND TRIM(COALESCE(fecha_liberacion, '')) = '23/12/2026';
+            `, [uid, meta.fecha_salida || null, meta.hora_salida || null]);
+        }
+
+        await client.query(`
+            INSERT INTO diesel_config (clave, valor)
+            VALUES ($1, 'DONE')
+            ON CONFLICT (clave) DO UPDATE SET valor = 'DONE', updated_at = CURRENT_TIMESTAMP;
+        `, [CLAVE_MIGRACION]);
+
+        await client.query('COMMIT');
+        console.log('[ERP Migration] Depuración de 8 unidades fantasma y corrección de fechas del 23/12 aplicada en PostgreSQL.');
+        return true;
+    } catch (err) {
+        await client.query('ROLLBACK');
+        console.error('[ERP Migration Depuración Error]:', err.message);
+        return false;
+    } finally {
+        client.release();
+    }
 }
 
 const GASTOS_SEMANALES_LOCAL_FILE = path.join(__dirname, 'taller_gastos_semanales.json');
@@ -2195,9 +2445,13 @@ module.exports = {
     sincronizarTodoHaciaDisco,
     // Taller
     obtenerUnidadesTaller,
-  obtenerUnidadesArchivadasTaller,
+    obtenerUnidadesArchivadasTaller,
     guardarUnidadesArchivadasTaller,
+    eliminarUnidadArchivadaTaller,
     guardarUnidadesTaller,
+    obtenerBitacorasTaller,
+    guardarBitacorasTaller,
+    aplicarDepuracionFantasmas20261224,
     obtenerRemolquesTaller,
     guardarRemolquesTaller,
     obtenerRescatesTaller,
