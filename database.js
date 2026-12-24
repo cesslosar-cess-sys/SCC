@@ -2061,7 +2061,7 @@ async function aplicarDepuracionFantasmas20261224(rootDir = __dirname) {
     const client = await pool.connect();
     try {
         const chk = await client.query('SELECT valor FROM diesel_config WHERE clave = $1;', [CLAVE_MIGRACION]);
-        if (chk.rows.length > 0 && chk.rows[0].valor === 'DONE') {
+        if (chk.rows.length > 0 && (chk.rows[0].valor === 'DONE' || (chk.rows[0].valor && chk.rows[0].valor.done === true))) {
             return false;
         }
 
@@ -2117,8 +2117,8 @@ async function aplicarDepuracionFantasmas20261224(rootDir = __dirname) {
                         Number(row.costo) || 0, Number(row.costo_refacciones) || 0, Number(row.costo_preventivo) || 0, Number(row.costo_correctivo) || 0,
                         row.tipo_procedimiento || 'correctivo', row.folio_almacen || null, row.fecha_ingreso || null, row.fecha_listo || null,
                         meta.fecha_salida, meta.hora_salida, meta.motivo_salida, row.notas_salida || '',
-                        row.km_salida || null,
-                        JSON.stringify(row.avances || []), JSON.stringify(row.piezas || []), JSON.stringify(row.historial || []), JSON.stringify(row.datos_extra || {})
+                        (row.km_salida !== null && row.km_salida !== undefined && String(row.km_salida).trim() !== '' && !isNaN(Number(row.km_salida))) ? Number(row.km_salida) : null,
+                        JSON.stringify(Array.isArray(row.avances) ? row.avances : []), JSON.stringify(Array.isArray(row.piezas) ? row.piezas : []), JSON.stringify(Array.isArray(row.historial) ? row.historial : []), JSON.stringify((row.datos_extra && typeof row.datos_extra === 'object') ? row.datos_extra : {})
                     ]);
                 }
             }
@@ -2191,8 +2191,8 @@ async function aplicarDepuracionFantasmas20261224(rootDir = __dirname) {
 
         await client.query(`
             INSERT INTO diesel_config (clave, valor)
-            VALUES ($1, 'DONE')
-            ON CONFLICT (clave) DO UPDATE SET valor = 'DONE', updated_at = CURRENT_TIMESTAMP;
+            VALUES ($1, '"DONE"'::jsonb)
+            ON CONFLICT (clave) DO UPDATE SET valor = '"DONE"'::jsonb, updated_at = CURRENT_TIMESTAMP;
         `, [CLAVE_MIGRACION]);
 
         await client.query('COMMIT');
