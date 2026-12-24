@@ -2051,8 +2051,12 @@ async function guardarBitacorasTaller(bitacoras) {
     return false;
 }
 
+let depuracionPromise20261224 = null;
+
 async function aplicarDepuracionFantasmas20261224(rootDir = __dirname) {
     if (!isPostgresAvailable || !pool) return false;
+    if (depuracionPromise20261224) return depuracionPromise20261224;
+    depuracionPromise20261224 = (async () => {
     const CLAVE_MIGRACION = 'taller_depuracion_fantasmas_20261224';
     const client = await pool.connect();
     try {
@@ -2179,11 +2183,10 @@ async function aplicarDepuracionFantasmas20261224(rootDir = __dirname) {
 
             await client.query(`
                 UPDATE almacen_folios_taller
-                SET fecha_liberacion = $2,
-                    hora_liberacion = $3,
-                    liberado_por = CASE WHEN liberado_por LIKE 'Taller%' THEN 'Salida previa (corregida)' ELSE liberado_por END
-                WHERE TRIM(unidad) = $1 AND TRIM(COALESCE(fecha_liberacion, '')) = '23/12/2026';
-            `, [uid, meta.fecha_salida || null, meta.hora_salida || null]);
+                SET fecha = $2,
+                    hora = $3
+                WHERE TRIM(unidad) = $1 AND TRIM(COALESCE(fecha, '')) = '23/12/2026';
+            `, [uid, meta.fecha_salida || '', meta.hora_salida || '']);
         }
 
         await client.query(`
@@ -2202,6 +2205,8 @@ async function aplicarDepuracionFantasmas20261224(rootDir = __dirname) {
     } finally {
         client.release();
     }
+    })();
+    return depuracionPromise20261224;
 }
 
 const GASTOS_SEMANALES_LOCAL_FILE = path.join(__dirname, 'taller_gastos_semanales.json');
