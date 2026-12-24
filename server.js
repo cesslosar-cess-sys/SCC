@@ -429,7 +429,7 @@ const ALMACEN_GUARDIAN_SNIPPET = `
 `;
 
 if (ALMACEN_DIST) {
-    app.use('/almacen', express.static(ALMACEN_DIST));
+    app.use('/almacen', express.static(ALMACEN_DIST, { index: false }));
     app.get(/^\/almacen(\/.*)?$/, (req, res, next) => {
         if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) return next();
         res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
@@ -9891,8 +9891,10 @@ app.listen(PORT, '0.0.0.0', () => {
                     if (typeof cloudSync.pushTallerData === 'function') cloudSync.pushTallerData(cleanUnits).catch(() => {});
                     if (typeof cloudSync.pushTallerArchivadas === 'function') cloudSync.pushTallerArchivadas(cleanArch).catch(() => {});
                 }
-                if (almacenAppModule && typeof almacenAppModule.reloadStore === 'function') {
+                if (!pgSynced && almacenAppModule && typeof almacenAppModule.reloadStore === 'function') {
                     almacenAppModule.reloadStore();
+                } else if (pgSynced && almacenAppModule && typeof almacenAppModule.syncFromDatabase === 'function') {
+                    await almacenAppModule.syncFromDatabase();
                 }
             } catch (err) {
                 console.error(' [CloudSync] Error en sincronización inicial:', err.message);

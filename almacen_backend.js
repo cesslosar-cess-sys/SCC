@@ -607,25 +607,43 @@ function loadStore() {
   }
 }
 
-async function syncFromDatabase() {
+let isAlmacenDbSynced = false;
+let syncAlmacenInFlight = null;
+
+async function syncFromDatabase(force = false) {
+  if (syncAlmacenInFlight && !force) return syncAlmacenInFlight;
   if (dbERP && typeof dbERP.obtenerAlmacenData === 'function') {
-    try {
-      const alm = await dbERP.obtenerAlmacenData();
-      if (alm && alm.catalog && Object.keys(alm.catalog).length > 0) {
-        store.catalog = { ...store.catalog, ...alm.catalog };
-        if (Array.isArray(alm.movimientos) && alm.movimientos.length >= (store.movimientos ? store.movimientos.length : 0)) {
-          store.movimientos = alm.movimientos;
+    syncAlmacenInFlight = (async () => {
+      try {
+        const alm = await dbERP.obtenerAlmacenData();
+        if (alm && alm.catalog && Object.keys(alm.catalog).length > 0) {
+          store.catalog = { ...store.catalog, ...alm.catalog };
+          if (Array.isArray(alm.movimientos)) {
+            const movMap = new Map();
+            (Array.isArray(store.movimientos) ? store.movimientos : []).forEach(m => {
+              if (m && m.id) movMap.set(String(m.id), m);
+            });
+            alm.movimientos.forEach(m => {
+              if (m && m.id) movMap.set(String(m.id), m);
+            });
+            store.movimientos = Array.from(movMap.values());
+          }
+          if (Array.isArray(alm.folios_taller) && alm.folios_taller.length > 0) {
+            store.folios_taller = alm.folios_taller;
+          }
+          ensureAlmacenes();
+          isAlmacenDbSynced = true;
+          console.log(`[Almacen DB Sync] Sincronizado en tiempo real desde Supabase: ${Object.keys(store.catalog).length} productos, ${store.movimientos.length} movimientos.`);
+          return true;
         }
-        if (Array.isArray(alm.folios_taller) && alm.folios_taller.length > 0) {
-          store.folios_taller = alm.folios_taller;
-        }
-        ensureAlmacenes();
-        console.log(`[Almacen DB Sync] Sincronizado en tiempo real desde Supabase: ${Object.keys(store.catalog).length} productos, ${store.movimientos.length} movimientos.`);
-        return true;
+      } catch (e) {
+        console.error('[Almacen DB Sync Error]:', e.message);
+      } finally {
+        syncAlmacenInFlight = null;
       }
-    } catch (e) {
-      console.error('[Almacen DB Sync Error]:', e.message);
-    }
+      return false;
+    })();
+    return syncAlmacenInFlight;
   }
   return false;
 }
@@ -1749,7 +1767,7 @@ app.post('/api/sync-excel', (req, res) => {
 // 4. Catálogo de inventario con existencias y almacenes
 app.get('/api/inventory', async (req, res) => {
   if (dbERP && typeof dbERP.obtenerAlmacenData === 'function') {
-    if (!store.catalog || Object.keys(store.catalog).length < 878) {
+    if (!isAlmacenDbSynced || !store.catalog || Object.keys(store.catalog).length < 878) {
       await syncFromDatabase();
     }
   }
@@ -4412,7 +4430,7 @@ app.delete('/api/productos/:id', (req, res) => {
 // 8. Bitácora de movimientos (con filtros)
 app.get('/api/bitacora', async (req, res) => {
   if (dbERP && typeof dbERP.obtenerAlmacenData === 'function') {
-    if (!store.movimientos || store.movimientos.length < 698) {
+    if (!isAlmacenDbSynced || !store.movimientos || store.movimientos.length < 698) {
       await syncFromDatabase();
     }
   }
@@ -4870,8 +4888,11 @@ app.post('/api/export-excel', (req, res) => {
 // =========================================================
 // 11. REPORTES Y GRÁFICAS EJECUTIVAS PARA TOMA DE DECISIONES
 // =========================================================
-app.get('/api/reportes', (req, res) => {
+app.get('/api/reportes', async (req, res) => {
   try {
+    if (dbERP && typeof dbERP.obtenerAlmacenData === 'function' && !isAlmacenDbSynced) {
+      await syncFromDatabase();
+    }
     const { desde, hasta, unidad } = req.query;
     const hoyMx = getMxDateISO();
 
